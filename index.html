@@ -150,7 +150,7 @@
 
   .btn {
     flex: 1;
-    min-width: 100px;
+    min-width: 76px;
     padding: 8px 12px;
     font-size: clamp(0.75rem, 2vw, 0.85rem);
     font-weight: 500;
@@ -172,6 +172,16 @@
     font-weight: 600;
   }
   .btn-secondary:hover { background: var(--soft-btn-hover); }
+
+  .btn-guide {
+    background: transparent;
+    color: var(--title);
+    border: 1px solid var(--title);
+    font-weight: 600;
+  }
+  .btn-guide:hover { background: var(--title); color: #f6f1e7; }
+
+  .summary-link { display: inline-block; margin-top: 10px; padding: 6px 14px; }
 
   /* Contatori per singola app */
   .card-stats {
@@ -212,6 +222,7 @@
   <h1>ClinicalTOOLs</h1>
   <p class="subtitle">Raccolta di app a supporto della pratica in Medicina Interna</p>
   <p class="disclaimer">⚠️ Strumenti di supporto alla decisione clinica: non sostituiscono il giudizio del medico né le indicazioni delle schede tecniche e delle linee guida vigenti.</p>
+  <a class="btn btn-guide summary-link" href="guide/index.html">📚 Riepilogo e guide delle app</a>
   <p class="visits">👁️ Visite al portale: <b id="visits-total">–</b> · Utilizzi app: <b id="uses-total">–</b> · Download: <b id="downloads-total">–</b></p>
 </header>
 
@@ -230,6 +241,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="AWaRe_Antibiotici_v9.html">▶ avvia</a>
       <a class="btn btn-secondary" href="AWaRe_Antibiotici_v9.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/aware.html">📖 guida</a>
     </div>
   </div>
 
@@ -239,6 +251,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Calcolatore_posologico_antifungini.Html">▶ avvia</a>
       <a class="btn btn-secondary" href="Calcolatore_posologico_antifungini.Html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/antifungini.html">📖 guida</a>
     </div>
   </div>
 
@@ -255,6 +268,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="sepsi_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="sepsi_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/sepsi.html">📖 guida</a>
     </div>
   </div>
 
@@ -264,6 +278,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="addome_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="addome_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/addome.html">📖 guida</a>
     </div>
   </div>
 
@@ -273,6 +288,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="polmonite_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="polmonite_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/polmonite.html">📖 guida</a>
     </div>
   </div>
 
@@ -282,6 +298,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="uti_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="uti_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/uti.html">📖 guida</a>
     </div>
   </div>
 
@@ -291,6 +308,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="ssti_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="ssti_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/ssti.html">📖 guida</a>
     </div>
   </div>
 
@@ -300,6 +318,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="osteoarticolari.html">▶ avvia</a>
       <a class="btn btn-secondary" href="osteoarticolari.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/osteoarticolari.html">📖 guida</a>
     </div>
   </div>
 
@@ -316,6 +335,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Triage%20Troponina%20ESC.html">▶ avvia</a>
       <a class="btn btn-secondary" href="Triage%20Troponina%20ESC.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/troponina.html">📖 guida</a>
     </div>
   </div>
 
@@ -325,6 +345,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Score2_Cardiovascular_risk.html">▶ avvia</a>
       <a class="btn btn-secondary" href="Score2_Cardiovascular_risk.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/score2.html">📖 guida</a>
     </div>
   </div>
 
@@ -334,6 +355,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Dosaggio_DOACs.html">▶ avvia</a>
       <a class="btn btn-secondary" href="Dosaggio_DOACs.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/doacs.html">📖 guida</a>
     </div>
   </div>
 
@@ -343,6 +365,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="OrtoAnticoag.html">▶ avvia</a>
       <a class="btn btn-secondary" href="OrtoAnticoag.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/ortoanticoag.html">📖 guida</a>
     </div>
   </div>
 
@@ -359,6 +382,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="pdta_ictus_flowchart_v2.5.html">▶ avvia</a>
       <a class="btn btn-secondary" href="pdta_ictus_flowchart_v2.5.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/ictus.html">📖 guida</a>
     </div>
   </div>
 
@@ -368,6 +392,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="sincope_pdta.html">▶ avvia</a>
       <a class="btn btn-secondary" href="sincope_pdta.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/sincope.html">📖 guida</a>
     </div>
   </div>
 
@@ -377,6 +402,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="anemia_severa.html">▶ avvia</a>
       <a class="btn btn-secondary" href="anemia_severa.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/anemia.html">📖 guida</a>
     </div>
   </div>
 
@@ -386,6 +412,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Porpora_Flowchart.html">▶ avvia</a>
       <a class="btn btn-secondary" href="Porpora_Flowchart.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/porpora.html">📖 guida</a>
     </div>
   </div>
 
@@ -402,6 +429,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="mmse_italia.html">▶ avvia</a>
       <a class="btn btn-secondary" href="mmse_italia.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/mmse.html">📖 guida</a>
     </div>
   </div>
 
@@ -418,6 +446,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="Convrtitore%20Steroidi.html">▶ avvia</a>
       <a class="btn btn-secondary" href="Convrtitore%20Steroidi.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/steroidi.html">📖 guida</a>
     </div>
   </div>
 
@@ -427,6 +456,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="convertitore_oppioidi.html">▶ avvia</a>
       <a class="btn btn-secondary" href="convertitore_oppioidi.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/oppioidi.html">📖 guida</a>
     </div>
   </div>
 
@@ -443,6 +473,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="accessi_vascolari_app.html">▶ avvia</a>
       <a class="btn btn-secondary" href="accessi_vascolari_app.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/accessi.html">📖 guida</a>
     </div>
   </div>
 
@@ -459,6 +490,7 @@
     <div class="card-actions">
       <a class="btn btn-primary" href="piano_dietetico_dimissione.html">▶ avvia</a>
       <a class="btn btn-secondary" href="piano_dietetico_dimissione.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/dieta.html">📖 guida</a>
     </div>
   </div>
 
@@ -467,7 +499,7 @@
 
 <footer>
   <div>Ideato dal dr. C.Briglia (<a href="mailto:cesarebriglia@gmail.com">cesarebriglia@gmail.com</a>) con l'apporto di Claude - Anthropic</div>
-  <div class="meta">Versione 2.8 · Data di creazione: 02/11/2026 · Ultimo aggiornamento: 22/11/2026</div>
+  <div class="meta">Versione 2.9 · Data di creazione: 02/11/2026 · Ultimo aggiornamento: 02/12/2026</div>
 </footer>
 
 <script>
@@ -486,10 +518,13 @@ var GOATCOUNTER_CODE = '';
     var id = card.getAttribute('data-app');
     var avvia = card.querySelector('.btn-primary');
     var scarica = card.querySelector('.btn-secondary');
+    var guida = card.querySelector('.btn-guide');
     if (avvia)   { avvia.setAttribute('data-goatcounter-click', 'avvia-' + id);
                    avvia.setAttribute('data-goatcounter-title', 'Avvia ' + id); }
     if (scarica) { scarica.setAttribute('data-goatcounter-click', 'scarica-' + id);
                    scarica.setAttribute('data-goatcounter-title', 'Scarica ' + id); }
+    if (guida)   { guida.setAttribute('data-goatcounter-click', 'guida-' + id);
+                   guida.setAttribute('data-goatcounter-title', 'Guida ' + id); }
     var stats = document.createElement('div');
     stats.className = 'card-stats';
     stats.innerHTML = '▶ <span data-n="avvia-' + id + '">–</span> utilizzi · ⤓ <span data-n="scarica-' + id + '">–</span> download';
@@ -528,7 +563,7 @@ var GOATCOUNTER_CODE = '';
     var ev = el.getAttribute('data-n');
     return get(ev).then(function (n) {
       el.textContent = fmt(n);
-      if (ev.indexOf('avvia-') === 0) totUse += n; else totDl += n;
+      if (ev.indexOf('avvia-') === 0) totUse += n; else if (ev.indexOf('scarica-') === 0) totDl += n;
     });
   })).then(function () {
     document.getElementById('uses-total').textContent = fmt(totUse);
