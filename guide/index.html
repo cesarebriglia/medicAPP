@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riepilogo delle app | ClinicalTOOLs</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#f6f1e7; --border:#ddd2b9; --text:#3f4b49; --text-soft:#675f4f; --title:#3f5f5b;
+          --accent:#c9b27c; --accent-hover:#b59b5f; --soft-btn:#e6dac0; --soft-btn-hover:#d9c9a5; --note-border:#cdb98a; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .topbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn { padding: 8px 14px; font-size: .88rem; font-weight: 600; border-radius: 6px; text-decoration: none;
+         color: #3d3220; text-align:center; transition: background .15s ease; }
+  .btn-primary { background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--soft-btn); border: 1px solid var(--accent); }
+  .btn-secondary:hover { background: var(--soft-btn-hover); }
+  header { border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px 18px 14px; margin-bottom: 16px; }
+  .kicker { font-size: .78rem; letter-spacing: .5px; text-transform: uppercase; color: var(--text-soft); }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--title); font-weight: 600; margin: 2px 0 8px; }
+  h1 .ico { margin-right: 6px; }
+  .lead { font-size: 1rem; }
+  section { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; color: var(--title); font-weight: 600; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  ol.steps { list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 28px; height: 28px; border-radius: 50%;
+         background: var(--title); color: #f6f1e7; font-weight: 700; font-size: .85rem; display:flex; align-items:center; justify-content:center; }
+  ul.dots { padding-left: 20px; }
+  ul.dots li { margin: 4px 0; }
+  .warn { border-left: 3px solid var(--note-border); padding: 10px 14px; border-radius: 4px; font-size: .92rem; }
+  .disc { font-size: .8rem; color: var(--text-soft); font-style: italic; margin-top: 8px; }
+  footer { text-align: center; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-soft); }
+  footer a { color: var(--title); text-decoration: none; }
+  .meta { margin-top: 4px; opacity: .85; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--title); font-weight: 600; }
+  td.act { white-space: nowrap; }
+  td.act a { display:inline-block; margin: 2px 0; padding: 4px 9px; font-size: .8rem; }
+  .grp td { font-weight: 600; color: var(--title); background: #efe6d3; }
+  @media print { .topbar { display:none; } body { padding: 0; } section, header { break-inside: avoid; } }
+  @media (max-width: 560px) { body { padding: 10px; } section { padding: 14px; } td.act a { display:block; } }
+
+  .wrap { max-width: 1100px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar"><a class="btn btn-secondary" href="../index.html">← Indice</a></nav>
+  <header>
+    <div class="kicker">ClinicalTOOLs</div>
+    <h1><span class="ico">📚</span>Riepilogo delle app</h1>
+    <p class="lead">21 app a supporto della pratica in Medicina Interna. Per ciascuna è disponibile una breve guida all'uso.</p>
+  </header>
+  <section>
+    <table>
+      <thead><tr><th>App</th><th>A cosa serve</th><th></th></tr></thead>
+      <tbody>
+      <tr class="grp"><td colspan="3">Antimicrobici – posologia</td></tr>
+      <tr>
+        <td>💊 <b>Antibiotici AWaRe – Guida posologica</b></td>
+        <td>Calcolo della dose effettiva di oltre 80 antibiotici sistemici per ciascuna indicazione, in base alla funzione renale ed epatica del paziente e alla dialisi. Gli antibiotici sono ordinati secondo la classificazione AWaRe dell'OMS (Access, Watch, Reserve).</td>
+        <td class="act"><a class="btn btn-secondary" href="aware.html">📖 guida</a><br><a class="btn btn-primary" href="../AWaRe_Antibiotici_v10.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🍄 <b>Antifungini – Calcolatore posologico</b></td>
+        <td>Calcolo della dose dei 11 antifungini sistemici in uso (azoli, echinocandine, amfotericina B, flucitosina) nell'adulto, in base al peso, alla clearance della creatinina, alla dialisi e alla funzione epatica.</td>
+        <td class="act"><a class="btn btn-secondary" href="antifungini.html">📖 guida</a><br><a class="btn btn-primary" href="../Calcolatore_posologico_antifungini.Html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Infezioni – percorsi clinici</td></tr>
+      <tr>
+        <td>🦠 <b>Sepsi e shock settico</b></td>
+        <td>Supporto alla gestione della sepsi nelle prime ore: riconoscimento, calcolo del SOFA, scelta della terapia antibiotica empirica, vasopressori e steroidi, secondo la Surviving Sepsis Campaign.</td>
+        <td class="act"><a class="btn btn-secondary" href="sepsi.html">📖 guida</a><br><a class="btn btn-primary" href="../sepsi_app.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🤕 <b>Infezioni addominali</b></td>
+        <td>Piano terapeutico per le principali infezioni addominali in Medicina Interna: ascessi (epatico piogeno e amebico, splenico, perirenale), peritonite primaria (PBS) e secondaria, colangite e colecistite acuta.</td>
+        <td class="act"><a class="btn btn-secondary" href="addome.html">📖 guida</a><br><a class="btn btn-primary" href="../addome_app.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🫁 <b>Polmoniti batteriche</b></td>
+        <td>Piano terapeutico guidato per le polmoniti batteriche: acquisita in comunità (CAP), ospedaliera (HAP), associata a ventilazione (VAP) e da aspirazione (ab ingestis).</td>
+        <td class="act"><a class="btn btn-secondary" href="polmonite.html">📖 guida</a><br><a class="btn btn-primary" href="../polmonite_app.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🚽 <b>UTI – Infezioni del tratto urinario</b></td>
+        <td>Piano terapeutico per le infezioni urinarie: cistite nella donna, infezione maschile, pielonefrite, urosepsi, infezione da catetere (CAUTI) e gestione della batteriuria asintomatica.</td>
+        <td class="act"><a class="btn btn-secondary" href="uti.html">📖 guida</a><br><a class="btn btn-primary" href="../uti_app.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🧴 <b>SSTI – Infezioni di cute e tessuti molli</b></td>
+        <td>Piano terapeutico per erisipela, cellulite, ascesso cutaneo, fascite necrotizzante, piede diabetico, ferite da morso e infezioni della ferita chirurgica.</td>
+        <td class="act"><a class="btn btn-secondary" href="ssti.html">📖 guida</a><br><a class="btn btn-primary" href="../ssti_app.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🦴 <b>Infezioni osteoarticolari</b></td>
+        <td>Percorso diagnostico-terapeutico per cinque quadri: osteomielite vertebrale, artrite settica su articolazione nativa, infezione di protesi articolare (PJI), osteomielite del piede diabetico e infezione su frattura (FRI).</td>
+        <td class="act"><a class="btn btn-secondary" href="osteoarticolari.html">📖 guida</a><br><a class="btn btn-primary" href="../osteoarticolari.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Cardiologia e anticoagulazione</td></tr>
+      <tr>
+        <td>🫀 <b>Triage Troponina ESC</b></td>
+        <td>Triage biochimico del dolore toracico con sospetta sindrome coronarica acuta senza sopraslivellamento del tratto ST: algoritmo ESC con troponina ad alta sensibilità a 0/1, 0/2 o 0/3 ore, integrato con lo score HEART.</td>
+        <td class="act"><a class="btn btn-secondary" href="troponina.html">📖 guida</a><br><a class="btn btn-primary" href="../Triage%20Troponina%20ESC.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>📈 <b>SCORE2 / SCORE2-OP – Rischio cardiovascolare</b></td>
+        <td>Stima del rischio cardiovascolare a 10 anni (SCORE2 sotto i 70 anni, SCORE2-OP dai 70 anni), classificazione finale con le condizioni che modificano il rischio e scelta della terapia ipolipemizzante per raggiungere il target di LDL.</td>
+        <td class="act"><a class="btn btn-secondary" href="score2.html">📖 guida</a><br><a class="btn btn-primary" href="../Score2_Cardiovascular_risk.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🩸 <b>Dosaggio DOAC</b></td>
+        <td>Dose appropriata dei quattro anticoagulanti orali diretti (apixaban, dabigatran, edoxaban, rivaroxaban) nella fibrillazione atriale e nell'embolia polmonare o trombosi venosa profonda.</td>
+        <td class="act"><a class="btn btn-secondary" href="doacs.html">📖 guida</a><br><a class="btn btn-primary" href="../Dosaggio_DOACs.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🩼 <b>OrtoAnticoag</b></td>
+        <td>Supporto alle decisioni sulla profilassi del tromboembolismo venoso e sulla gestione dell'anticoagulante abituale nel paziente adulto con frattura, prima e dopo l'intervento.</td>
+        <td class="act"><a class="btn btn-secondary" href="ortoanticoag.html">📖 guida</a><br><a class="btn btn-primary" href="../OrtoAnticoag.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">PDTA e percorsi diagnostici</td></tr>
+      <tr>
+        <td>🧠 <b>PDTA Ictus cerebrale</b></td>
+        <td>Flow chart interattiva per la fase acuta dell'ictus: ischemico, emorragico (intraparenchimale, subaracnoideo, subdurale o epidurale) e TIA. Il percorso si costruisce sui dati del paziente e indica cosa fare in ciascuna fase.</td>
+        <td class="act"><a class="btn btn-secondary" href="ictus.html">📖 guida</a><br><a class="btn btn-primary" href="../pdta_ictus_flowchart_v2.5.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>😵‍💫 <b>PDTA Sincope</b></td>
+        <td>Percorso a passi per la perdita di coscienza transitoria (T-LOC): distinguere la sincope dalle forme non sincopali, riconoscere le cause acute gravi, stratificare il rischio e decidere la destinazione del paziente.</td>
+        <td class="act"><a class="btn btn-secondary" href="sincope.html">📖 guida</a><br><a class="btn btn-primary" href="../sincope_pdta.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🩸 <b>Anemia severa – Primo riscontro</b></td>
+        <td>Percorso guidato per il primo inquadramento dell'anemia severa: riconoscere l'acuzie e lo shock, decidere sulla trasfusione, orientare la diagnosi eziologica e impostare la terapia.</td>
+        <td class="act"><a class="btn btn-secondary" href="anemia.html">📖 guida</a><br><a class="btn btn-primary" href="../anemia_severa.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>🔴 <b>Porpora cutanea – Percorso clinico</b></td>
+        <td>Percorso a passi per l'inquadramento della porpora cutanea, dalla conferma della lesione all'ipotesi diagnostica, con particolare attenzione ai quadri urgenti (sepsi, coagulazione intravascolare disseminata, microangiopatie trombotiche).</td>
+        <td class="act"><a class="btn btn-secondary" href="porpora.html">📖 guida</a><br><a class="btn btn-primary" href="../Porpora_Flowchart.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Scale di valutazione</td></tr>
+      <tr>
+        <td>📝 <b>MMSE – Mini-Mental State Examination</b></td>
+        <td>Somministrazione e punteggio del Mini-Mental State Examination, con correzione per età e scolarità secondo le norme italiane.</td>
+        <td class="act"><a class="btn btn-secondary" href="mmse.html">📖 guida</a><br><a class="btn btn-primary" href="../mmse_italia.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Convertitori</td></tr>
+      <tr>
+        <td>⚖️ <b>Convertitore corticosteroidi</b></td>
+        <td>Conversione della dose tra i corticosteroidi sistemici sulla base della potenza antinfiammatoria equivalente.</td>
+        <td class="act"><a class="btn btn-secondary" href="steroidi.html">📖 guida</a><br><a class="btn btn-primary" href="../Convrtitore%20Steroidi.html">▶ avvia</a></td>
+      </tr>
+      <tr>
+        <td>💉 <b>Convertitore equianalgesico oppioidi</b></td>
+        <td>Stima della dose equianalgesica nel cambio da un oppioide a un altro, o tra vie di somministrazione, nell'adulto.</td>
+        <td class="act"><a class="btn btn-secondary" href="oppioidi.html">📖 guida</a><br><a class="btn btn-primary" href="../convertitore_oppioidi.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Procedure</td></tr>
+      <tr>
+        <td>🩺 <b>Accessi venosi centrali – PICC / CVC</b></td>
+        <td>Supporto alla scelta dell'accesso venoso nell'adulto: se serve un accesso centrale e quale dispositivo usare (PICC, CVC, midline, port, tunnellizzato), confrontando le raccomandazioni MAGIC e GAVeCeLT 2024, con stima dei costi.</td>
+        <td class="act"><a class="btn btn-secondary" href="accessi.html">📖 guida</a><br><a class="btn btn-primary" href="../accessi_vascolari_app.html">▶ avvia</a></td>
+      </tr>
+      <tr class="grp"><td colspan="3">Nutrizione e dimissione</td></tr>
+      <tr>
+        <td>🥗 <b>Piano dietetico alla dimissione</b></td>
+        <td>Compilazione del piano dietetico personalizzato da consegnare al paziente alla dimissione, con fabbisogni stimati, schema giornaliero delle quantità ed eventuale menù settimanale.</td>
+        <td class="act"><a class="btn btn-secondary" href="dieta.html">📖 guida</a><br><a class="btn btn-primary" href="../piano_dietetico_dimissione.html">▶ avvia</a></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+  <footer>
+  <div>Ideato dal dr. C.Briglia (<a href="mailto:cesarebriglia@gmail.com">cesarebriglia@gmail.com</a>) con l'apporto di Claude - Anthropic</div>
+  <div class="meta">Versione 1.0 · Data di creazione: 02/12/2026</div>
+</footer>
+</div>
+</body>
+</html>

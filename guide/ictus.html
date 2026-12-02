@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida – PDTA Ictus cerebrale | ClinicalTOOLs</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#f6f1e7; --border:#ddd2b9; --text:#3f4b49; --text-soft:#675f4f; --title:#3f5f5b;
+          --accent:#c9b27c; --accent-hover:#b59b5f; --soft-btn:#e6dac0; --soft-btn-hover:#d9c9a5; --note-border:#cdb98a; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .topbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn { padding: 8px 14px; font-size: .88rem; font-weight: 600; border-radius: 6px; text-decoration: none;
+         color: #3d3220; text-align:center; transition: background .15s ease; }
+  .btn-primary { background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--soft-btn); border: 1px solid var(--accent); }
+  .btn-secondary:hover { background: var(--soft-btn-hover); }
+  header { border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px 18px 14px; margin-bottom: 16px; }
+  .kicker { font-size: .78rem; letter-spacing: .5px; text-transform: uppercase; color: var(--text-soft); }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--title); font-weight: 600; margin: 2px 0 8px; }
+  h1 .ico { margin-right: 6px; }
+  .lead { font-size: 1rem; }
+  section { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; color: var(--title); font-weight: 600; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  ol.steps { list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 28px; height: 28px; border-radius: 50%;
+         background: var(--title); color: #f6f1e7; font-weight: 700; font-size: .85rem; display:flex; align-items:center; justify-content:center; }
+  ul.dots { padding-left: 20px; }
+  ul.dots li { margin: 4px 0; }
+  .warn { border-left: 3px solid var(--note-border); padding: 10px 14px; border-radius: 4px; font-size: .92rem; }
+  .disc { font-size: .8rem; color: var(--text-soft); font-style: italic; margin-top: 8px; }
+  footer { text-align: center; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-soft); }
+  footer a { color: var(--title); text-decoration: none; }
+  .meta { margin-top: 4px; opacity: .85; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--title); font-weight: 600; }
+  td.act { white-space: nowrap; }
+  td.act a { display:inline-block; margin: 2px 0; padding: 4px 9px; font-size: .8rem; }
+  .grp td { font-weight: 600; color: var(--title); background: #efe6d3; }
+  @media print { .topbar { display:none; } body { padding: 0; } section, header { break-inside: avoid; } }
+  @media (max-width: 560px) { body { padding: 10px; } section { padding: 14px; } td.act a { display:block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar">
+    <a class="btn btn-secondary" href="../index.html">← Indice</a>
+    <a class="btn btn-secondary" href="index.html">📚 Riepilogo app</a>
+    <a class="btn btn-primary" href="../pdta_ictus_flowchart_v2.5.html">▶ Apri l'app</a>
+  </nav>
+
+  <header>
+    <div class="kicker">Guida all'uso · PDTA e percorsi diagnostici</div>
+    <h1><span class="ico">🧠</span>PDTA Ictus cerebrale</h1>
+    <p class="lead">Flow chart interattiva per la fase acuta dell'ictus: ischemico, emorragico (intraparenchimale, subaracnoideo, subdurale o epidurale) e TIA. Il percorso si costruisce sui dati del paziente e indica cosa fare in ciascuna fase.</p>
+  </header>
+
+  <section>
+    <h2>Come si usa</h2>
+    <ol class="steps">
+      <li>Indicare il centro (Spoke o Hub) e i dati del paziente: età, peso, mRS precedente, fibrillazione atriale, diabete, presentazione (deficit in atto o TIA).</li>
+      <li>Inserire l'ora di esordio, oppure l'ultimo momento in cui il paziente stava bene se l'esordio è ignoto o al risveglio.</li>
+      <li>Registrare parametri vitali, glicemia e GCS, poi l'esito della TC senza contrasto.</li>
+      <li>Seguire le sezioni che si aprono in base ai dati: NIHSS (calcolatore integrato), terapia antitrombotica in corso, controindicazioni alla trombolisi, angio-TC con sede dell'occlusione e ASPECTS, imaging avanzato.</li>
+      <li>Nel caso di emorragia compilare le caratteristiche dell'ematoma (volume ABC/2, sede, inondazione ventricolare); nel TIA lo score ABCD2 e gli accertamenti entro 24 ore.</li>
+      <li>Leggere <b>Percorso del paziente</b> e <b>Cosa fare ora</b>, poi copiare il riepilogo per la cartella.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Cosa restituisce</h2>
+    <ul class="dots">
+      <li>Indicazione a trombolisi e/o trombectomia con finestre temporali e criteri di imaging</li>
+      <li>Gestione dell'emorragia (pressione, reversal degli anticoagulanti, neurochirurgia)</li>
+      <li>Stratificazione del TIA e accertamenti</li>
+      <li>Calcolatori integrati di NIHSS, mRS e GCS; riepilogo da copiare</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Riferimenti principali</h2>
+    <ul class="dots">
+      <li>Linee guida ESO (ictus ischemico, emorragia intracerebrale, ESA)</li>
+      <li>ESC per la fibrillazione atriale</li>
+      <li>NICE (TIA)</li>
+    </ul>
+    <p class="disc">L'elenco completo delle fonti è nella sezione Bibliografia dell'app.</p>
+  </section>
+
+  <section>
+    <h2>Avvertenze</h2>
+    <p class="warn">Il percorso va adattato alla rete ictus locale e ai protocolli concordati con l'Hub di riferimento.</p>
+    <p class="disc">Strumento di supporto alla decisione clinica: non sostituisce il giudizio del medico né le schede tecniche e le linee guida vigenti.</p>
+  </section>
+
+  <footer>
+  <div>Ideato dal dr. C.Briglia (<a href="mailto:cesarebriglia@gmail.com">cesarebriglia@gmail.com</a>) con l'apporto di Claude - Anthropic</div>
+  <div class="meta">Versione 1.0 · Data di creazione: 02/12/2026</div>
+</footer>
+</div>
+</body>
+</html>
