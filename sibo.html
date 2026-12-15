@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SIBO Clinical Assistant - Diagnosi differenziale e terapia del sovraccrescimento batterico dell'intestino tenue">
+<title>SIBO Clinical Assistant</title>
+<style>
+  :root {
+    --primary: #0d7377;
+    --primary-dark: #095457;
+    --secondary: #14a085;
+    --accent: #e8f6f3;
+    --danger: #c0392b;
+    --warning: #f39c12;
+    --success: #27ae60;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --border: #dce3e8;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  a { color: var(--primary); }
+  a:hover { color: var(--primary-dark); }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .app-container { max-width: 900px; margin: 0 auto; padding: 20px; }
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .header p { opacity: 0.9; font-size: 0.95rem; }
+  .disclaimer {
+    background: #fff3cd;
+    border-left: 5px solid var(--warning);
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    color: #856404;
+  }
+  .disclaimer strong { display: block; margin-bottom: 4px; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 12px 20px;
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card h2 { font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .card h3 { font-size: 1rem; color: var(--primary); margin: 16px 0 8px; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--primary); }
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 2px solid transparent;
+  }
+  .checkbox-item:hover { background: var(--accent); border-color: var(--primary); }
+  .checkbox-item input { width: 18px; height: 18px; accent-color: var(--primary); }
+  .checkbox-item span { font-size: 0.9rem; }
+  .btn {
+    padding: 14px 28px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary { background: var(--secondary); }
+  .btn-danger { background: var(--danger); }
+  .result-box {
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .result-box.success { background: #d4edda; border-left: 5px solid var(--success); color: #155724; }
+  .result-box.warning { background: #fff3cd; border-left: 5px solid var(--warning); color: #856404; }
+  .result-box.danger { background: #f8d7da; border-left: 5px solid var(--danger); color: #721c24; }
+  .result-box.info { background: #d1ecf1; border-left: 5px solid #17a2b8; color: #0c5460; }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-h2 { background: #e8f5e9; color: #2e7d32; }
+  .badge-ch4 { background: #fff3e0; color: #ef6c00; }
+  .badge-ibs { background: #e3f2fd; color: #1565c0; }
+  .badge-celiac { background: #fce4ec; color: #c2185b; }
+  .badge-danger { background: #fdecea; color: #c0392b; }
+  .badge-warning { background: #fef5e7; color: #b9770e; }
+  .table-responsive { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--accent); color: var(--primary-dark); font-weight: 700; }
+  tr:hover { background: #fafbfc; }
+  .algo-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary);
+  }
+  .algo-num {
+    width: 32px; height: 32px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .algo-content { flex: 1; }
+  .algo-content h4 { font-size: 1rem; margin-bottom: 4px; color: var(--primary-dark); }
+  .algo-content p { font-size: 0.9rem; color: #555; }
+  .therapy-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .therapy-card:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(13,115,119,0.1); }
+  .therapy-card h4 { color: var(--primary-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .dose { font-family: monospace; background: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 0.9rem; }
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.4rem; }
+  }
+  .export-box {
+    background: #f8f9fa;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .export-box code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 16px;
+    border-radius: 8px;
+    display: block;
+    text-align: left;
+    font-size: 0.75rem;
+    overflow-x: auto;
+    margin-top: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>🩺 SIBO Clinical Assistant</h1>
+    <p>Diagnosi differenziale e terapia del Sovraccrescimento Batterico dell'Intestino Tenue<br>
+    <small>Basato sulle linee guida ACG 2020 · AGA 2020 · Evidenze aggiornate</small></p>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠️ Disclaimer Medico</strong>
+    Questo strumento è destinato esclusivamente a operatori sanitari qualificati per supporto decisionale. Non sostituisce il giudizio clinico, la visita medica o la consulenza specialistica gastroenterologica. Le informazioni terapeutiche devono essere adattate al singolo paziente.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="screening" onclick="showTab('screening', event)">📋 Screening</button>
+    <button class="tab-btn" data-tab="differential" onclick="showTab('differential', event)">🔍 Diagnosi Differenziale</button>
+    <button class="tab-btn" data-tab="diagnostics" onclick="showTab('diagnostics', event)">🧪 Test Diagnostici</button>
+    <button class="tab-btn" data-tab="therapy" onclick="showTab('therapy', event)">💊 Terapia</button>
+    <button class="tab-btn" data-tab="followup" onclick="showTab('followup', event)">🔄 Follow-up</button>
+    <button class="tab-btn" data-tab="export" onclick="showTab('export', event)">💾 Esporta</button>
+  </div>
+
+  <!-- SCREENING -->
+  <div id="screening" class="panel active">
+    <div class="card">
+      <h2>📋 Questionario Sintomatico SIBO</h2>
+      <p style="margin-bottom:16px;font-size:0.9rem;color:#666;">Valuta la probabilità pre-test di SIBO. Seleziona tutti i sintomi presenti e i fattori di rischio.</p>
+      <p style="margin-bottom:16px;font-size:0.8rem;color:#856404;background:#fff3cd;padding:10px 14px;border-radius:8px;">ℹ️ Il punteggio è un'euristica interna a supporto del ragionamento clinico, <strong>non uno score validato in letteratura</strong>. Le linee guida ACG 2020 raccomandano il breath test in presenza di sospetto clinico/fattori di rischio, indipendentemente dal punteggio.</p>
+
+      <h3>🎯 Sintomi principali (ultimi 3 mesi)</h3>
+      <div class="checkbox-grid" id="symptoms-grid"></div>
+
+      <h3>⚠️ Fattori di rischio / Condizioni predisponenti</h3>
+      <div class="checkbox-grid" id="risk-grid"></div>
+
+      <h3>🔬 Esami di laboratorio suggestivi</h3>
+      <div class="checkbox-grid" id="lab-grid"></div>
+
+      <div style="margin-top:20px;display:flex;gap:12px;">
+        <button class="btn" onclick="calculateScreening()">Calcola Punteggio</button>
+        <button class="btn btn-secondary" onclick="resetScreening()">Reset</button>
+      </div>
+
+      <div id="screening-result"></div>
+    </div>
+  </div>
+
+  <!-- DIFFERENTIAL -->
+  <div id="differential" class="panel">
+    <div class="card">
+      <h2>🔍 Algoritmo Diagnosi Differenziale</h2>
+      <p style="margin-bottom:16px;font-size:0.9rem;color:#666;">Distingui SIBO da patologie sovrapponibili. Seleziona la condizione sospetta per confronto dettagliato.</p>
+
+      <div class="form-group">
+        <label>Condizione da escludere:</label>
+        <select id="diff-select" onchange="showDifferential()">
+          <option value="">-- Seleziona --</option>
+          <option value="ibs">Sindrome Intestino Irritabile (IBS)</option>
+          <option value="celiac">Malattia Celiaca</option>
+          <option value="ibd">Malattia Infiammatoria Cronica Intestinale (IBD)</option>
+          <option value="lactose">Intolleranza al Lattosio</option>
+          <option value="fructose">Intolleranza al Fruttosio</option>
+          <option value="pancreatic">Insufficienza Pancreatica Esochina</option>
+          <option value="bile">Malassorbimento Biliare</option>
+          <option value="mc">Colite Microscopica</option>
+          <option value="giardia">Giardiasi</option>
+          <option value="hypo">Ipotiroidismo</option>
+        </select>
+      </div>
+
+      <div id="diff-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Tabella Comparativa Rapida</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>Parametro</th><th>SIBO</th><th>IBS</th><th>Celiachia</th><th>IBD</th><th>Intoll. Lattosio</th></tr>
+          </thead>
+          <tbody id="compare-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTICS -->
+  <div id="diagnostics" class="panel">
+    <div class="card">
+      <h2>🧪 Test del Respiro (Breath Test)</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Glucosio-H₂</h3>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Specificità:</strong> Alta (assorbito prossimalmente)</p>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Positività:</strong> ↑ H₂ &gt;20 ppm rispetto basale entro 90 min</p>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Vantaggi:</strong> Meno falsi positivi da transito rapido colonico</p>
+          <p style="font-size:0.9rem;"><strong>Svantaggi:</strong> Non valuta ileo distale</p>
+        </div>
+        <div>
+          <h3>Lattulosio-H₂</h3>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Specificità:</strong> Moderata (substrato non assorbibile)</p>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Positività:</strong> Picco precoce H₂ (&lt;90 min) vs picco colico (&gt;90 min)</p>
+          <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Vantaggi:</strong> Valuta tutto il tenue</p>
+          <p style="font-size:0.9rem;"><strong>Svantaggi:</strong> Più falsi positivi (transito rapido)</p>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding:16px;background:var(--accent);border-radius:10px;">
+        <h3>🧪 Criteri di Positività (ACG 2020)</h3>
+        <ul style="margin-left:20px;font-size:0.9rem;">
+          <li><strong>SIBO idrogeno:</strong> Aumento H₂ ≥20 ppm rispetto al basale nei primi 90 minuti</li>
+          <li><strong>IMO (metano):</strong> CH₄ ≥10 ppm in qualsiasi momento durante il test</li>
+          <li><strong>Preparazione:</strong> No antibiotici 4 settimane, no prokinetici/lassativi 1 settimana prima</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Aspirato Duodenale (Gold Standard)</h2>
+      <p style="font-size:0.9rem;margin-bottom:12px;">Coltura quantitativa del fluido digiunale ottenuto durante EGD.</p>
+      <div class="grid-2">
+        <div class="result-box info">
+          <strong>Soglia diagnostica:</strong> ≥10³ UFC/mL (coltura quantitativa)<br>
+          <strong>Sensibilità:</strong> Limitata da colture parziali e campionamento<br>
+          <strong>Indicazioni:</strong> Sospetto clinico forte con breath test negativo, o prima di terapia empirica ripetuta
+        </div>
+        <div class="result-box warning">
+          <strong>Limitazioni:</strong><br>
+          • Invasivo e costoso<br>
+          • Contaminazione orofaringea<br>
+          • Batteri non coltivabili sfuggenti<br>
+          • Variabilità inter-segmentale
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🩸 Esami di Supporto e Diagnosi Differenziale</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>Esame</th><th>SIBO</th><th>Utilità</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Vitamina B12</td><td>Bassa</td><td>Malassorbimento; differenzia da folati (batteri producono folati)</td></tr>
+            <tr><td>Ferro / Ferritina</td><td>Bassa</td><td>Carenze da malassorbimento</td></tr>
+            <tr><td>Vitamine liposolubili (A,D,E,K)</td><td>Basse</td><td>Steatorrea da deconiugazione sali biliari</td></tr>
+            <tr><td>Transglutaminasi IgA + IgA totali</td><td>Negativa</td><td>Esclude celiachia</td></tr>
+            <tr><td>Calprotectina fecale</td><td>Normale</td><td>Esclude IBD attiva</td></tr>
+            <tr><td>CPR / VES</td><td>Normali</td><td>Non infiammatoria (a differenza di IBD)</td></tr>
+            <tr><td>Elastasi pancreatica fecale</td><td>Normale</td><td>Esclude insufficienza pancreatica</td></tr>
+            <tr><td>HbA1c / TSH</td><td>Variabile</td><td>Screening neuropatia diabetica / ipotiroidismo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- THERAPY -->
+  <div id="therapy" class="panel">
+    <div class="card">
+      <h2>💊 Protocollo Terapeutico</h2>
+      <p style="margin-bottom:16px;font-size:0.9rem;color:#666;">Seleziona il tipo di sovraccrescimento identificato per visualizzare il protocollo specifico.</p>
+
+      <div class="form-group">
+        <label>Tipo di sovraccrescimento:</label>
+        <select id="therapy-type" onchange="showTherapy()">
+          <option value="">-- Seleziona --</option>
+          <option value="hydrogen">SIBO idrogeno-dominante (H₂)</option>
+          <option value="methane">IMO metano-dominante (CH₄)</option>
+          <option value="mixed">Pattern Misto</option>
+          <option value="recurrent">Recidiva / SIBO cronico</option>
+          <option value="refractory">Refrattario (2+ cicli falliti)</option>
+        </select>
+      </div>
+
+      <div id="therapy-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>🥗 Intervento Dietetico</h2>
+      <div class="grid-2">
+        <div class="therapy-card">
+          <h4>🌾 Dieta Low-FODMAP</h4>
+          <p style="font-size:0.9rem;margin-bottom:8px;">Fase di eliminazione 4-6 settimane, poi reintroduzione graduale.</p>
+          <p style="font-size:0.9rem;"><strong>Evitare:</strong> Fruttani, galattoligosaccaridi, lattosio, sorbitolo, mannitolo, fruttosio in eccesso.</p>
+        </div>
+        <div class="therapy-card">
+          <h4>🍖 Dieta Elementare</h4>
+          <p style="font-size:0.9rem;margin-bottom:8px;">Riserva per casi refrattari o intolleranza agli antibiotici.</p>
+          <p style="font-size:0.9rem;"><strong>Durata:</strong> 2-3 settimane. Formula liquida predigerita. Remissione ~80%.</p>
+        </div>
+        <div class="therapy-card">
+          <h4>🥩 Dieta Low-Carb / High-Fat</h4>
+          <p style="font-size:0.9rem;margin-bottom:8px;">I batteri metabolizzano carboidrati, non grassi.</p>
+          <p style="font-size:0.9rem;"><strong>Approccio:</strong> Ridurre zuccheri semplici, amidi raffinati; aumentare grassi sani.</p>
+        </div>
+        <div class="therapy-card">
+          <h4>🍽️ Spacing dei Pasti</h4>
+          <p style="font-size:0.9rem;margin-bottom:8px;">Migliora la motilità migratoria del complesso (MMC).</p>
+          <p style="font-size:0.9rem;"><strong>Protocollo:</strong> 3-5 ore tra i pasti; digiuno notturno 12-14h.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏃 Prokinetici e Modulatori della Motilità</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>Farmaco</th><th>Dose</th><th>Indicazione</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="https://www.google.com/search?q=Prucalopride%20farmaco%20scheda%20tecnica" target="_blank" rel="noopener">Prucalopride (Resolor®)</a></td><td>2 mg/die (1 mg se &gt;65 anni o IRC grave)</td><td>Stipsi, MMC</td><td>Agonista 5-HT4, profilassi recidiva</td></tr>
+            <tr><td><a href="https://www.google.com/search?q=Naltrexone%20basso%20dosaggio%20farmaco" target="_blank" rel="noopener">Low-dose Naltrexone</a></td><td>4.5 mg hs</td><td>Motilità, infiammazione</td><td>Off-label, autoimmune</td></tr>
+            <tr><td><a href="https://www.google.com/search?q=Eritromicina%20farmaco%20scheda%20tecnica" target="_blank" rel="noopener">Eritromicina</a></td><td>50-200 mg hs</td><td>Stimolo MMC notturno</td><td>Effetto prokinetico a bassa dose</td></tr>
+            <tr><td><a href="https://www.google.com/search?q=Itopride%20farmaco%20scheda%20tecnica" target="_blank" rel="noopener">Itopride</a></td><td>50 mg tid</td><td>Dispepsia, motilità</td><td>Non disponibile in tutti i paesi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLLOW-UP -->
+  <div id="followup" class="panel">
+    <div class="card">
+      <h2>🔄 Gestione delle Recidive</h2>
+      <div class="algo-step">
+        <div class="algo-num">1</div>
+        <div class="algo-content">
+          <h4>Prima recidiva entro 3 mesi</h4>
+          <p>Secondo ciclo con <strong>stesso antibiotico</strong> (es. Rifaximina 550 mg tid × 14 gg). Verifica compliance dietetica e causa sottostante.</p>
+        </div>
+      </div>
+      <div class="algo-step">
+        <div class="algo-num">2</div>
+        <div class="algo-content">
+          <h4>Recidiva precoce ripetuta (&gt;2 episodi/anno)</h4>
+          <p><strong>Rotazione antibiotica</strong> ogni 2-3 mesi (Rifaximina → Metronidazolo → Ciprofloxacina). Considerare profilassi ciclica 5-10 gg ogni 2-4 settimane.</p>
+        </div>
+      </div>
+      <div class="algo-step">
+        <div class="algo-num">3</div>
+        <div class="algo-content">
+          <h4>Recidiva tardiva (&gt;3 mesi)</h4>
+          <p>Ripetere <strong>breath test</strong> prima di nuova terapia. Se negativo, rivalutare diagnosi differenziale (IBS, celiachia, IBD).</p>
+        </div>
+      </div>
+      <div class="algo-step">
+        <div class="algo-num">4</div>
+        <div class="algo-content">
+          <h4>Sospensione PPI</h4>
+          <p>Se in terapia con IPP, rivalutare indicazione. I PPI aumentano il rischio di SIBO e recidive. Tapering graduale e sostituzione con H2-blocker se indicato.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Piano di Follow-up</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>Tempistica</th><th>Azione</th><th>Obiettivo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>T0 (fine terapia)</td><td>Valutazione clinica sintomi</td><td>Risposta soggettiva</td></tr>
+            <tr><td>4-6 settimane</td><td>Breath test di controllo</td><td>Eradicazione confermata</td></tr>
+            <tr><td>3 mesi</td><td>Visita + esami nutrizionali</td><td>B12, ferro, vitamine liposolubili</td></tr>
+            <tr><td>6-12 mesi</td><td>Monitoraggio clinico</td><td>Early detection recidiva</td></tr>
+            <tr><td>Se recidiva</td><td>Repeat breath test + imaging</td><td>Escludere alterazioni anatomiche</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚠️ Red Flags - Rinvio Urgente</h2>
+      <div class="result-box danger">
+        <ul style="margin-left:20px;">
+          <li>Perdita di peso &gt;5% in 3-6 mesi non spiegata</li>
+          <li>Sangue occulto o retto positivo / melena</li>
+          <li>Anemia severa (Hb &lt;8 g/dL) non responsiva</li>
+          <li>Segni di malnutrizione severa (albumina &lt;3 g/dL)</li>
+          <li>Febbre, sudorazione notturna, astenia profonda (sospetto IBD/lymphoma)</li>
+          <li>Insorgenza &gt;50 anni con alterazione abitudini alvo (sospetto neoplasia)</li>
+          <li>Storia familiare positiva per celiachia, IBD o CRC</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div id="export" class="panel">
+    <div class="card">
+      <h2>💾 Esporta Applicazione</h2>
+      <p style="margin-bottom:16px;font-size:0.9rem;">Questa app è completamente autonoma. Puoi salvarla come file <code>.html</code> singolo e distribuirla offline su qualsiasi dispositivo (PC, tablet, smartphone). Non richiede connessione internet.</p>
+
+      <div class="export-box">
+        <p style="font-weight:600;margin-bottom:8px;">📁 Istruzioni per il download:</p>
+        <ol style="text-align:left;margin-left:20px;font-size:0.9rem;">
+          <li>Clicca con il tasto destro in questa pagina → "Salva con nome..."</li>
+          <li>Scegli formato: <strong>Pagina Web, completa</strong> o <strong>HTML solo</strong></li>
+          <li>Salva come <code>sibo_assistant.html</code></li>
+          <li>Apri il file con qualsiasi browser (Chrome, Edge, Safari, Firefox)</li>
+          <li>Funziona completamente offline!</li>
+        </ol>
+        <p style="margin-top:12px;font-size:0.85rem;color:#666;">Tutti i dati (JSON, CSS, logica) sono embedded nel singolo file. Nessuna dipendenza esterna.</p>
+      </div>
+
+      <div style="margin-top:20px;">
+        <h3>📋 Riferimenti Bibliografici Integrati</h3>
+        <ul style="font-size:0.85rem;color:#555;margin-left:20px;line-height:1.8;">
+          <li><a href="https://doi.org/10.14309/ajg.0000000000000501" target="_blank" rel="noopener" style="color:var(--primary-dark);">Pimentel M et al. ACG Clinical Guideline: Small Intestinal Bacterial Overgrowth.</a> <em>Am J Gastroenterol</em> 2020;115(2):165-178.</li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/32679220/" target="_blank" rel="noopener" style="color:var(--primary-dark);">Quigley EMM et al. AGA Clinical Practice Update on SIBO: Expert Review.</a> <em>Gastroenterology</em> 2020;159(4):1526-1532.</li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/38173154/" target="_blank" rel="noopener" style="color:var(--primary-dark);">Takakura W et al. Symptomatic Response to Antibiotics in SIBO: Systematic Review and Meta-analysis.</a> <em>J Neurogastroenterol Motil</em> 2024;30(1):7-16.</li>
+          <li><a href="https://www.msdmanuals.com/professional/gastrointestinal-disorders/malabsorption-syndromes/small-intestinal-bacterial-overgrowth-sibo" target="_blank" rel="noopener" style="color:var(--primary-dark);">MSD Manuals Professional - SIBO</a> (2025)</li>
+          <li><a href="https://www.merckmanuals.com/professional/gastrointestinal-disorders/malabsorption-syndromes/small-intestinal-bacterial-overgrowth-sibo" target="_blank" rel="noopener" style="color:var(--primary-dark);">Merck Manuals Professional - SIBO</a> (2025)</li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK546634/" target="_blank" rel="noopener" style="color:var(--primary-dark);">StatPearls - SIBO (NCBI)</a> (2023)</li>
+        </ul>
+        <p style="margin-top:10px;font-size:0.78rem;color:#888;">Nota: MSD Manual e Merck Manual pubblicano lo stesso contenuto professionale con branding regionale diverso (MSD fuori da USA/Canada).</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:16px 8px;font-size:0.78rem;color:#8a97a0;">
+    Ideato dal dr. C. Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Anthropic
+  </div>
+</div>
+
+<script>
+// ===== DATABASE JSON =====
+const DB = {
+  symptoms: [
+    { id: 'bloating', text: 'Meteorismo / distensione addominale post-prandiale', weight: 3 },
+    { id: 'gas', text: 'Flatulenza eccessiva', weight: 2 },
+    { id: 'diarrhea', text: 'Diarrea cronica / alterazione evacuatoria', weight: 2 },
+    { id: 'pain', text: 'Dolore addominale / crampi', weight: 2 },
+    { id: 'steatorrhea', text: 'Steatorrea (feci grasse, maleodoranti)', weight: 3 },
+    { id: 'reflux', text: 'Reflusso gastroesofageo / bruciore', weight: 1 },
+    { id: 'nausea', text: 'Nausea / sazietà precoce', weight: 1 },
+    { id: 'brainfog', text: 'Brain fog / confusione mentale (D-lattato?)', weight: 2 },
+    { id: 'b12def', text: 'Carenza B12 / anemia megaloblastica', weight: 3 },
+    { id: 'weightloss', text: 'Perdita di peso non intenzionale', weight: 3 },
+    { id: 'fatigue', text: 'Astenia / affaticamento cronico', weight: 1 },
+    { id: 'constipation', text: 'Stipsi cronica (sospetto IMO/metano)', weight: 3 },
+  ],
+  risks: [
+    { id: 'ppi', text: 'Uso cronico PPI / IPP', weight: 2 },
+    { id: 'surgery', text: 'Precedente chirurgia addominale (Billroth II, bypass, diverticoli)', weight: 3 },
+    { id: 'diabetes', text: 'Diabete / neuropatia autonomica', weight: 2 },
+    { id: 'scleroderma', text: 'Sclerosi sistemica / amiloidosi', weight: 3 },
+    { id: 'hypothyroid', text: 'Ipotiroidismo non controllato', weight: 2 },
+    { id: 'motility', text: 'Pseudo-ostruzione intestinale / motilità ridotta', weight: 3 },
+    { id: 'achlorhydria', text: 'Acloridria / atrofia gastrica', weight: 2 },
+    { id: 'elderly', text: 'Età >65 anni', weight: 1 },
+    { id: 'ibs', text: 'Diagnosi precedente IBS', weight: 2 },
+    { id: 'celiac', text: 'Celiachia con sintomi persistenti (despite GFD)', weight: 3 },
+  ],
+  labs: [
+    { id: 'lowb12', text: 'Vitamina B12 bassa', weight: 3 },
+    { id: 'highfolate', text: 'Folati elevati / normali (batteri producono folati)', weight: 2 },
+    { id: 'lowiron', text: 'Ferro / ferritina bassi', weight: 2 },
+    { id: 'lowvit', text: 'Vitamine liposolubili (A,D,E,K) basse', weight: 2 },
+    { id: 'lowalbumin', text: 'Albumina bassa / prealbumina bassa', weight: 2 },
+    { id: 'dxylose', text: 'Test D-xilosio anomalo', weight: 2 },
+  ],
+  differential: {
+    ibs: {
+      name: 'Sindrome Intestino Irritabile (IBS)',
+      badge: 'badge-ibs',
+      overlap: 'Molto alto (fino al 78% dei pazienti IBS può avere SIBO)',
+      distinguishing: [
+        'IBS: dolore correlato a defecazione, migliora dopo evacuazione',
+        'SIBO: dolore/distensione post-prandiale, non correlato a defecazione',
+        'IBS: breath test negativo (se SIBO assente)',
+        'SIBO: breath test positivo, carenze nutrizionali',
+        'IBS: calprotectina normale, marcatori infiammazione negativi',
+        'Risposta a rifaximina suggerisce componente SIBO in paziente IBS'
+      ],
+      tests: 'Rome IV criteria, breath test, calprotectina fecale',
+      note: 'SIBO e IBS possono coesistere. Rifaximina approvata per IBS-D (TARGET 3 trial).'
+    },
+    celiac: {
+      name: 'Malattia Celiaca',
+      badge: 'badge-celiac',
+      overlap: 'Sintomi simili: diarrea, steatorrea, malassorbimento, distensione',
+      distinguishing: [
+        'Celiachia: anti-tTG IgA positiva, EMA positiva, biopsia duodenale villous atrophy',
+        'SIBO: sierologia celiachia negativa, breath test positivo',
+        'Celiachia: risposta a dieta senza glutine (GFD)',
+        'SIBO: sintomi persistono nonostante GFD se coesistente',
+        'Celiachia: HLA-DQ2/DQ8 positività associata'
+      ],
+      tests: 'Anti-tTG IgA, EMA, biopsia duodenale, HLA typing',
+      note: 'SIBO può complicare celiachia refrattaria. Escludere sempre prima di diagnosi SIBO.'
+    },
+    ibd: {
+      name: 'Malattia Infiammatoria Cronica Intestinale (IBD)',
+      badge: 'badge-danger',
+      overlap: 'Diarrea cronica, dolore, malassorbimento (specialmente Crohn ileale)',
+      distinguishing: [
+        'IBD: calprotectina fecale elevata, CPR/VS elevate',
+        'IBD: sangue occulto/retto positivo, anemia infiammatoria',
+        'IBD: endoscopia: ulcerazioni, skip lesions, coinvolgimento ileo-cee (Crohn)',
+        'SIBO: marcatori infiammazione normali, endoscopia mucosa normale',
+        'IBD: stenosi/stricture Crohn possono causare SIBO secondario'
+      ],
+      tests: 'Calprotectina, colonscopia con biopsia, imaging (MRE/CTE)',
+      note: 'SIBO può essere complicanza di Crohn con stenosi o resezioni multiple.'
+    },
+    lactose: {
+      name: 'Intolleranza al Lattosio',
+      badge: 'badge-ibs',
+      overlap: 'Meteorismo, flatulenza, diarrea post-latticini',
+      distinguishing: [
+        'Intoll. lattosio: sintomi specifici post-ingestione lattosio',
+        'SIBO: sintomi con vari alimenti, non solo latticini',
+        'Intoll. lattosio: breath test H2 con lattosio: picco tardivo (>90 min) colico',
+        'SIBO: picco precoce (<90 min) con glucosio o lattulosio',
+        'Intoll. lattosio: test genetico LCT C/T-13910 positivo'
+      ],
+      tests: 'Breath test H2-lattosio, test genetico LCT, trial eliminazione',
+      note: 'SIBO può causare intolleranza secondaria al lattosio per danno mucosa.'
+    },
+    fructose: {
+      name: 'Intolleranza al Fruttosio',
+      badge: 'badge-ibs',
+      overlap: 'Distensione, dolore, diarrea dopo frutta/miele',
+      distinguishing: [
+        'Intoll. fruttosio: sintomi post-fruttosio isolato',
+        'SIBO: sintomi con ampio spettro di carboidrati fermentabili',
+        'Intoll. fruttosio: breath test H2-fruttosio positivo',
+        'SIBO: breath test glucosio/lattulosio positivo'
+      ],
+      tests: 'Breath test H2-fruttosio, trial eliminazione',
+      note: 'Entrambe possono coesistere; dieta Low-FODMAP utile per entrambe.'
+    },
+    pancreatic: {
+      name: 'Insufficienza Pancreatica Esochina',
+      badge: 'badge-warning',
+      overlap: 'Steatorrea, malassorbimento grassi, perdita di peso',
+      distinguishing: [
+        'IPE: elastasi pancreatica fecale <200 μg/g (bassa)',
+        'SIBO: elastasi pancreatica normale',
+        'IPE: feci voluminose, difficili da scaricare, oleose',
+        'SIBO: feci più piccole, frequenti, spesso diarroiche',
+        'IPE: storia pancreatite cronica, alcolismo, fibrosi cistica'
+      ],
+      tests: 'Elastasi pancreatica fecale, imaging pancreas (TC/MRCP)',
+      note: 'IPE e SIBO possono coesistere in pazienti con pancreatite cronica avanzata.'
+    },
+    bile: {
+      name: 'Malassorbimento Biliare',
+      badge: 'badge-warning',
+      overlap: 'Steatorrea, carenze vitamine liposolubili',
+      distinguishing: [
+        'Malass. biliare: SeHCAT test positivo (ritenzione <10% a 7 gg)',
+        'SIBO: SeHCAT normale, breath test positivo',
+        'Malass. biliare: spesso post-colecistectomia o ileo resecato',
+        'SIBO: deconiugazione sali biliari da batteri, ma SeHCAT non specifico'
+      ],
+      tests: 'SeHCAT, acidi biliari fecali (23-selena-taurocolato)',
+      note: 'Entrambe causano steatorrea; differenziazione importante per terapia (colestiramina vs antibiotici).'
+    },
+    mc: {
+      name: 'Colite Microscopica',
+      badge: 'badge-celiac',
+      overlap: 'Diarrea acquosa cronica, spesso in pazienti >50 anni',
+      distinguishing: [
+        'CM: biopsia colica: linfocitica o collagena',
+        'SIBO: biopsia normale, breath test positivo',
+        'CM: spesso associata a PPI, SSRI, NSAID',
+        'SIBO: meteorismo predominante vs diarrea acquosa isolata'
+      ],
+      tests: 'Colonscopia con biopsia (indicazioni: età >50, red flags)',
+      note: 'Escludere CM in pazienti >50 anni con diarrea cronica nuova.'
+    },
+    giardia: {
+      name: 'Giardiasi',
+      badge: 'badge-danger',
+      overlap: 'Diarrea cronica, steatorrea, malassorbimento, distensione',
+      distinguishing: [
+        'Giardia: soggiorno in zone endemiche, contatto acqua non potabile',
+        'Giardia: antigeni fecali positivi, PCR su feci',
+        'SIBO: breath test positivo, assenza di parassiti fecali',
+        'Giardia: eosinofilia possibile, IgE elevate'
+      ],
+      tests: 'Antigene Giardia fecale, PCR parassitologia, O&P',
+      note: 'Entrambe causano malassorbimento duodenale; escludere in viaggiatori.'
+    },
+    hypo: {
+      name: 'Ipotiroidismo',
+      badge: 'badge-ibs',
+      overlap: 'Stipsi, meteorismo, astenia, aumento peso',
+      distinguishing: [
+        'Ipotiroidismo: TSH elevato, FT4 bassa',
+        'SIBO: TSH normale, breath test positivo',
+        'Ipotiroidismo: pelle secca, caduta capelli, intolleranza freddo',
+        'SIBO: distensione post-prandiale predominante'
+      ],
+      tests: 'TSH, FT4, anticorpi anti-TPO',
+      note: 'Ipotiroidismo è fattore di rischio per SIBO per rallentamento motilità.'
+    }
+  },
+  therapy: {
+    hydrogen: {
+      title: 'SIBO Idrogeno-dominante (H₂)',
+      badge: 'badge-h2',
+      first: [
+        { drug: 'Rifaximina', dose: '550 mg × 3 volte/die', duration: '10-14 giorni', note: 'Farmaco di elezione. Non assorbito, efficacia ~70-80%.' },
+        { drug: 'Alternativa: Metronidazolo', dose: '250-500 mg × 3 volte/die', duration: '10-14 giorni', note: 'Se Rifaximina non disponibile o fallimento.' },
+        { drug: 'Alternativa: Ciprofloxacina', dose: '500 mg × 2 volte/die', duration: '10-14 giorni', note: 'Seconda scelta: i fluorochinoloni hanno restrizioni EMA/AIFA (tendinopatie, aneurisma aortico, QT, neuropatia) e vanno riservati ai casi senza alternative.' }
+      ],
+      diet: 'Dieta Low-FODMAP durante e 4-6 settimane post-terapia. Spacing pasti 3-5h.',
+      prokinetic: 'Considerare Prucalopride 1-2 mg/die o Eritromicina 50-200 mg hs per 3 mesi post-terapia.',
+      supplements: 'Correggere carenze: B12 IM se necessario, ferro, vitamine liposolubili.',
+      recurrence: 'Se recidiva <3 mesi: ripetere stesso ciclo. Se >3 mesi: repeat breath test prima.'
+    },
+    methane: {
+      title: 'IMO - Intestinal Methanogen Overgrowth (CH₄)',
+      badge: 'badge-ch4',
+      first: [
+        { drug: 'Rifaximina + Neomicina', dose: 'Rifaximina 550 mg tid + Neomicina 500 mg bid', duration: '14 giorni', note: 'Combinazione suggerita da ACG 2020 per IMO. La neomicina orale ha disponibilità limitata in Italia (galenico/importazione).' },
+        { drug: 'Alternativa: Rifaximina + Metronidazolo', dose: 'Rifaximina 550 mg tid + Metronidazolo 250 mg tid', duration: '14 giorni', note: 'Se Neomicina non tollerata/ disponibile.' }
+      ],
+      diet: 'Dieta Low-FODMAP + riduzione amidi. IMO spesso associata a stipsi: aumentare fibre solubili post-terapia.',
+      prokinetic: 'Prucalopride 1-2 mg/die essenziale (stimola transito, riduce stasi).',
+      supplements: 'Magnesio ossido 300-400 mg/die per stipsi. B12 se carenza.',
+      recurrence: 'IMO più refrattaria. Considerare terapia ciclica prolungata o dieta elementare.'
+    },
+    mixed: {
+      title: 'Pattern Misto (H₂ + CH₄)',
+      badge: 'badge-warning',
+      first: [
+        { drug: 'Rifaximina + Neomicina', dose: 'Rifaximina 550 mg tid + Neomicina 500 mg bid', duration: '14 giorni', note: 'Trattare per prima la componente metano-dominante.' }
+      ],
+      diet: 'Low-FODMAP rigorosa. Monitorare transito: diarrea + stipsi alternanti.',
+      prokinetic: 'Prucalopride o low-dose Naltrexone per modulazione motilità.',
+      supplements: 'Personalizzare in base a carenze ematiche documentate.',
+      recurrence: 'Breath test a 4-6 settimane. Se persistente, considerare aspirato per coltura.'
+    },
+    recurrent: {
+      title: 'SIBO Recidivo / Cronico',
+      badge: 'badge-danger',
+      first: [
+        { drug: 'Rotazione antibiotica', dose: 'Ciclo 1: Rifaximina → Ciclo 2: Metronidazolo → Ciclo 3: Doxiciclina', duration: '10-14 gg ogni ciclo', note: 'Evitare resistenze. Cambiare classe ogni 2-3 mesi.' },
+        { drug: 'Profilassi ciclica', dose: 'Rifaximina 550 mg bid', duration: '5-10 gg ogni 2-4 settimane', note: 'Riservato a >4 episodi/anno. Valutare rapporto rischio/beneficio.' }
+      ],
+      diet: 'Dieta elementare 2-3 settimane come "reset" microbiota. Poi Low-FODMAP mantenimento.',
+      prokinetic: 'Prokinetico a lungo termine (3-6 mesi). Prucalopride o low-dose Erythromycin.',
+      supplements: 'Supporto nutrizionale aggressivo. Considerare TPN breve se malnutrizione severa.',
+      recurrence: 'Indagare causa anatomica: TC/MRE enterografia, valutazione chirurgica se stricture/diverticoli.'
+    },
+    refractory: {
+      title: 'SIBO Refrattario (2+ Cicli Falliti)',
+      badge: 'badge-danger',
+      first: [
+        { drug: 'Dieta Elementare', dose: 'Formula liquida predigerita', duration: '2-3 settimane', note: 'Remissione ~80% nei refrattari. Monitorare nutrizione.' },
+        { drug: 'Antibiotici alternativi', dose: 'Amoxicillina/Ac. Clavulanico 875/125 mg bid', duration: '14 giorni', note: 'Oppure TMP-SMX, doxiciclina o metronidazolo; fluorochinoloni solo se non ci sono alternative (restrizioni EMA).' },
+        { drug: 'Aspirato + coltura', dose: 'EGD con aspirato duodenale', duration: '1 seduta', note: 'Identificare ceppi e sensibilità per terapia mirata.' }
+      ],
+      diet: 'Dieta elementare o semi-elementare. Poi graduale reintroduzione Low-FODMAP.',
+      prokinetic: 'Combinazione prokinetici + stimolanti motilità. Escludere cause anatomiche correggibili (anse cieche, stenosi, diverticoli digiunali).',
+      supplements: 'Replezione completa: B12 IM, ferro IV, vitamine liposolubili, albumina se necessario.',
+      recurrence: 'Valutazione multidisciplinare (gastroenterologo, nutrizionista, chirurgo). Imaging avanzato.'
+    }
+  },
+  compareTable: [
+    ['Sintomo principale', 'Meteorismo post-prandiale', 'Dolore correlato a defecazione', 'Diarrea + steatorrea', 'Diarrea + sangue', 'Meteorismo post-lattosio'],
+    ['Esame chiave', 'Breath test H2/CH4', 'Rome IV, breath test', 'Anti-tTG, biopsia', 'Calprotectina, endoscopia', 'Breath test H2-lattosio'],
+    ['Marcatori infiamm.', 'Normali', 'Normali', 'Normali', 'Elevati (CPR, VS)', 'Normali'],
+    ['Carenze nutrizionali', 'B12, ferro, liposolubili', 'Rari', 'Folati↑, ferro↓', 'Ferro, B12, albumina', 'No'],
+    ['Risposta a GFD', 'No', 'No', 'Sì', 'No', 'No'],
+    ['Risposta a Rifaximina', 'Sì', 'Sì (sottogruppo)', 'No', 'No', 'No'],
+    ['Età tipica', 'Tutte le età', 'Giovane-adulto', 'Tutte (spesso giovane)', '15-35 anni', 'Tutte le età'],
+    ['Sierologia specifica', 'No', 'No', 'Anti-tTG, EMA', 'p-ANCA, ASCA', 'No']
+  ]
+};
+
+// ===== HELPER: link di ricerca web per farmaci =====
+function drugLink(name) {
+  const query = encodeURIComponent(name + ' farmaco scheda tecnica');
+  return `<a href="https://www.google.com/search?q=${query}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px;">${name}</a>`;
+}
+
+// ===== INIT =====
+function init() {
+  renderCheckboxes('symptoms-grid', DB.symptoms);
+  renderCheckboxes('risk-grid', DB.risks);
+  renderCheckboxes('lab-grid', DB.labs);
+  renderCompareTable();
+}
+
+function renderCheckboxes(containerId, items) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = items.map(item => `
+    <label class="checkbox-item">
+      <input type="checkbox" value="${item.weight}" data-id="${item.id}">
+      <span>${item.text}</span>
+    </label>
+  `).join('');
+}
+
+function renderCompareTable() {
+  const tbody = document.getElementById('compare-table');
+  tbody.innerHTML = DB.compareTable.map((row, i) => `
+    <tr><td><strong>${row[0]}</strong></td>${row.slice(1).map(cell => `<td>${cell}</td>`).join('')}</tr>
+  `).join('');
+}
+
+// ===== TABS =====
+function showTab(id, evt) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btn = evt ? evt.currentTarget : document.querySelector(`.tab-btn[data-tab="${id}"]`);
+  if (btn) btn.classList.add('active');
+}
+
+// ===== SCREENING =====
+function calculateScreening() {
+  let score = 0;
+  let checked = 0;
+  document.querySelectorAll('#symptoms-grid input:checked, #risk-grid input:checked, #lab-grid input:checked').forEach(cb => {
+    score += parseInt(cb.value);
+    checked++;
+  });
+
+  const resultDiv = document.getElementById('screening-result');
+  let html = '';
+
+  if (checked === 0) {
+    html = `<div class="result-box warning"><strong>⚠️ Nessun elemento selezionato</strong><br>Seleziona almeno un sintomo o fattore di rischio per calcolare il punteggio.</div>`;
+  } else if (score <= 4) {
+    html = `<div class="result-box success">
+      <strong>🟢 Probabilità Bassa (Punteggio: ${score})</strong><br>
+      Probabilità pre-test di SIBO bassa. Se il sospetto clinico persiste, considerare breath test se fattori di rischio specifici sono presenti.<br>
+      <strong>Prossimi passi:</strong> Escludere diagnosi differenziali comuni (IBS, intolleranze). Monitoraggio clinico.
+    </div>`;
+  } else if (score <= 8) {
+    html = `<div class="result-box warning">
+      <strong>🟡 Probabilità Moderata (Punteggio: ${score})</strong><br>
+      Sospetto clinico intermedio. Il breath test è indicato per confermare o escludere SIBO.<br>
+      <strong>Prossimi passi:</strong> 
+      <ul style="margin-left:20px;margin-top:8px;">
+        <li>Breath test al glucosio o lattulosio</li>
+        <li>Esami ematici: B12, ferro, folati, vitamine liposolubili</li>
+        <li>Valutare causa sottostante (PPI, motilità, chirurgia)</li>
+      </ul>
+    </div>`;
+  } else {
+    html = `<div class="result-box danger">
+      <strong>🔴 Probabilità Alta (Punteggio: ${score})</strong><br>
+      Forte sospetto di SIBO. Breath test fortemente indicato. Valutare terapia empirica solo se test non praticabile e sospetto molto forte.<br>
+      <strong>Prossimi passi:</strong>
+      <ul style="margin-left:20px;margin-top:8px;">
+        <li>Breath test al glucosio (alta specificità)</li>
+        <li>Esami nutrizionali completi</li>
+        <li>Valutazione endoscopia con aspirato se breath test negativo ma sospetto forte</li>
+        <li>Escludere celiachia (anti-tTG), IBD (calprotectina)</li>
+      </ul>
+    </div>`;
+  }
+
+  resultDiv.innerHTML = html;
+}
+
+function resetScreening() {
+  document.querySelectorAll('#symptoms-grid input, #risk-grid input, #lab-grid input').forEach(cb => cb.checked = false);
+  document.getElementById('screening-result').innerHTML = '';
+}
+
+// ===== DIFFERENTIAL =====
+function showDifferential() {
+  const key = document.getElementById('diff-select').value;
+  const container = document.getElementById('diff-result');
+  if (!key) { container.innerHTML = ''; return; }
+
+  const d = DB.differential[key];
+  container.innerHTML = `
+    <div class="result-box info">
+      <h3 style="margin-bottom:12px;"><span class="badge ${d.badge}">${d.name}</span></h3>
+
+      <p style="margin-bottom:12px;"><strong>Sovrapposizione clinica:</strong> ${d.overlap}</p>
+
+      <h4 style="color:var(--primary);margin:16px 0 8px;">🔑 Elementi Distinguenti</h4>
+      <ul style="margin-left:20px;line-height:1.8;">
+        ${d.distinguishing.map(item => `<li>${item}</li>`).join('')}
+      </ul>
+
+      <h4 style="color:var(--primary);margin:16px 0 8px;">🧪 Test Diagnostici</h4>
+      <p>${d.tests}</p>
+
+      <div style="margin-top:16px;padding:12px;background:rgba(255,255,255,0.5);border-radius:8px;">
+        <strong>💡 Nota clinica:</strong> ${d.note}
+      </div>
+    </div>
+  `;
+}
+
+// ===== THERAPY =====
+function showTherapy() {
+  const key = document.getElementById('therapy-type').value;
+  const container = document.getElementById('therapy-result');
+  if (!key) { container.innerHTML = ''; return; }
+
+  const t = DB.therapy[key];
+  container.innerHTML = `
+    <div class="result-box info">
+      <h3 style="margin-bottom:16px;"><span class="badge ${t.badge}">${t.title}</span></h3>
+
+      <h4 style="color:var(--primary);margin-bottom:12px;">💊 Terapia di Prima Linea</h4>
+      ${t.first.map(tx => `
+        <div class="therapy-card" style="margin-bottom:12px;">
+          <h4>💊 ${drugLink(tx.drug)} <span class="dose">${tx.dose}</span></h4>
+          <p style="font-size:0.9rem;margin:4px 0;"><strong>Durata:</strong> ${tx.duration}</p>
+          <p style="font-size:0.9rem;color:#555;">${tx.note}</p>
+        </div>
+      `).join('')}
+
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="result-box success">
+          <strong>🥗 Dieta</strong><br>${t.diet}
+        </div>
+        <div class="result-box warning">
+          <strong>🏃 Prokinetici</strong><br>${t.prokinetic}
+        </div>
+        <div class="result-box info">
+          <strong>💉 Integrazione</strong><br>${t.supplements}
+        </div>
+        <div class="result-box danger">
+          <strong>🔄 Recidiva</strong><br>${t.recurrence}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Run init
+init();
+</script>
+
+<div class="ctf-credit" style="text-align:center;font:12.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5b6663;padding:14px 12px 70px">Versione 1.1 · aggiornata il 15/12/2026 (flowchart interattiva stampabile; versione precedente del 22/08/2026)</div>
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "SIBO Clinical Assistant", "title": "Sovraccrescita batterica del tenue", "src": "ACG 2020; AGA 2020; North American Consensus 2017", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Sintomi suggestivi", "k": "start", "s": "gonfiore, diarrea, carenze, fattori di rischio", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "Red flags?", "k": "dec", "s": "calo ponderale, sangue, anemia, età >50", "w": 3}, {"id": "c", "r": 2, "c": 2, "t": "Indagini urgenti", "k": "al", "s": "endoscopia, imaging"}, {"id": "d", "r": 2, "c": 0, "t": "Diagnosi differenziale", "k": "step", "s": "celiachia, IBD, IBS, intolleranze", "w": 2}, {"id": "e", "r": 3, "c": 0, "t": "Breath test", "k": "step", "s": "glucosio o lattulosio, preparazione corretta", "d": "H₂ ≥20 ppm entro 90 min; CH₄ ≥10 ppm in qualsiasi momento.", "w": 2}, {"id": "f", "r": 3, "c": 2, "t": "Aspirato digiunale", "k": "step", "s": "≥10³ UFC/mL"}, {"id": "g", "r": 4, "c": 0, "t": "SIBO (H₂)", "k": "tx", "s": "rifaximina 550 mg x3, 14 gg"}, {"id": "h", "r": 4, "c": 1, "t": "IMO (CH₄)", "k": "tx", "s": "rifaximina + neomicina"}, {"id": "i", "r": 4, "c": 2, "t": "Negativo", "k": "ok", "s": "rivedere la diagnosi"}, {"id": "j", "r": 5, "c": 0, "t": "Causa predisponente", "k": "step", "s": "IPP, motilità, anatomia", "w": 2}, {"id": "k", "r": 5, "c": 2, "t": "Recidiva", "k": "warn", "s": "ripetere test, rotazione"}, {"id": "l", "r": 6, "c": 0, "t": "Follow-up", "k": "ok", "s": "sintomi, nutrizione, procinetici", "w": 3}], "edges": [["a", "b"], ["b", "c", "sì"], ["b", "d", "no"], ["d", "e"], ["e", "f", "dubbio"], ["e", "g"], ["e", "h"], ["e", "i"], ["g", "j"], ["h", "j"], ["j", "k"], ["j", "l"], ["k", "l"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>

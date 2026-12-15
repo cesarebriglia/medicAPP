@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitamina D e Nota AIFA 96 — Percorso a passi</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+    --primary:#1d4ed8; --primary-soft:#eff6ff;
+    --ok:#166534; --ok-bg:#f0fdf4; --ok-bd:#86efac;
+    --warn:#854d0e; --warn-bg:#fefce8; --warn-bd:#fde047;
+    --stop:#991b1b; --stop-bg:#fef2f2; --stop-bd:#fca5a5;
+    --info:#1e3a8a; --info-bg:#eff6ff; --info-bd:#bfdbfe;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding:16px}
+  .wrap{max-width:860px;margin:0 auto}
+  header{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  header h1{font-size:1.35rem;color:var(--primary)}
+  header .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .disclaimer{margin-top:10px;font-size:.84rem;color:#92400e;background:#fffbeb;border-left:4px solid #f59e0b;padding:8px 10px;border-radius:6px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:12px;animation:fade .25s ease}
+  .hidden{display:none!important}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .step h2{font-size:1.05rem}
+  .q{font-size:.95rem;margin-bottom:8px}
+  .hint{font-size:.83rem;color:var(--muted);margin-bottom:8px}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opts.row{flex-direction:row;flex-wrap:wrap}
+  .opt{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:.93rem;background:#fff;transition:.15s}
+  .opt:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .opt input{margin-top:3px;accent-color:var(--primary)}
+  .opt.none{border-style:dashed}
+  .opt small{color:var(--muted)}
+  .field{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=number],select{padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:1rem}
+  input[type=number]{width:140px}
+  input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+  .out{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:.92rem;border:1px solid;display:none}
+  .out.show{display:block}
+  .out.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok)}
+  .out.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+  .out.stop{background:var(--stop-bg);border-color:var(--stop-bd);color:var(--stop)}
+  .out.info{background:var(--info-bg);border-color:var(--info-bd);color:var(--info)}
+  .out strong{display:block;margin-bottom:3px}
+  .out ul{margin:4px 0 0 18px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9}
+  tr.hl td{background:#fef9c3;font-weight:600}
+  .btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .rx{background:#f8fafc;border:1px dashed var(--muted);padding:10px 12px;border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem;white-space:pre-wrap;margin-top:8px}
+  details{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 18px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:600}
+  details ol,details ul{margin:8px 0 0 20px;font-size:.86rem}
+  details li{margin-bottom:5px}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:14px 8px 4px;border-top:1px solid var(--border);margin-top:8px}
+  footer .sig{color:var(--text);font-weight:600}
+  .print-sign{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    .btns,.disclaimer,.opt input,.no-print{display:none!important}
+    .step{break-inside:avoid;border-color:#bbb}
+    .opt{border:none;padding:2px 0}
+    .opt:not(.checked){display:none}
+    .print-sign{display:flex;justify-content:space-between;margin-top:30px;font-size:.88rem}
+  }
+  @media (max-width:560px){.opts.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Vitamina D — Prescrizione secondo Nota AIFA 96</h1>
+  <div class="sub">Percorso guidato a passi per l'adulto · testo vigente: Det. AIFA 48/2023 (GU n. 43 del 20/02/2023)</div>
+  <div class="disclaimer"><b>Supporto decisionale.</b> Riassume la Nota 96 e il suo Allegato 1; non li sostituisce. Verificare sempre il testo ufficiale, le eventuali disposizioni regionali/ASL e l'RCP del prodotto prescritto. Non sostituisce il giudizio clinico.</div>
+</header>
+
+<!-- PASSO 0: DEFINIZIONE -->
+<section class="step" id="s0">
+  <div class="step-head"><div class="num">0</div><h2>Definizione e soglie di riferimento</h2></div>
+  <p class="q">Lo stato vitaminico D si valuta con la <b>25-idrossivitamina D sierica [25(OH)D]</b>, forma circolante di deposito. La forma attiva (1,25(OH)<sub>2</sub>D, calcitriolo) <b>non</b> va dosata per valutare la carenza.</p>
+  <table>
+    <tr><th>25(OH)D ng/mL</th><th>nmol/L</th><th>Interpretazione (Nota 96 / Allegato 1)</th></tr>
+    <tr><td>&lt; 12</td><td>&lt; 30</td><td><b>Carenza grave</b> — unica fascia in cui la Nota ammette la prescrizione anche per il solo sintomo o per il rilievo occasionale</td></tr>
+    <tr><td>12 – 19,9</td><td>30 – 49</td><td><b>Carenza</b> — rimborsabile solo con farmaci interferenti, malassorbimento, iperparatiroidismo o osteopatie da trattare</td></tr>
+    <tr><td>20 – 29,9</td><td>50 – 74</td><td>Adeguato per la popolazione generale; sotto soglia solo per iperparatiroidismo e osteopatie candidate a terapia remineralizzante</td></tr>
+    <tr><td>20 – 40</td><td>50 – 100</td><td><b>Intervallo desiderabile</b>: efficacia sugli esiti scheletrici sopra 20, sicurezza sotto 40</td></tr>
+    <tr><td>&gt; ~45</td><td>&gt; ~112</td><td>Nessun beneficio aggiuntivo; relazione a "V" con eventi avversi (cadute, fratture)</td></tr>
+  </table>
+  <p class="hint">Conversione: 1 ng/mL = 2,496 nmol/L. Una variazione di 2–3 ng/mL tra due dosaggi è compatibile con la stagionalità e la variabilità analitica.</p>
+  <p class="hint"><b>Farmaci in Nota 96:</b> colecalciferolo, colecalciferolo + sali di calcio, calcifediolo. <b>Non</b> in Nota 96: calcitriolo, alfacalcidolo, paricalcitolo (indicazioni specifiche, es. iperparatiroidismo secondario nella malattia renale cronica, ipoparatiroidismo).</p>
+  <div class="btns"><button class="btn" id="startBtn" onclick="start()">Inizia il percorso ▸</button></div>
+</section>
+
+<!-- PASSO 1: ETÀ -->
+<section class="step hidden" id="s1">
+  <div class="step-head"><div class="num">1</div><h2>Età del paziente</h2></div>
+  <p class="q">Il paziente ha almeno 18 anni?</p>
+  <div class="opts row">
+    <label class="opt"><input type="radio" name="age" value="adult"> Sì, adulto (≥ 18 anni)</label>
+    <label class="opt"><input type="radio" name="age" value="minor"> No, &lt; 18 anni</label>
+  </div>
+  <div class="out" id="o1"></div>
+</section>
+
+<!-- PASSO 2: ESCLUSIONI -->
+<section class="step hidden" id="s2">
+  <div class="step-head"><div class="num">2</div><h2>Condizioni che escludono il percorso della Nota</h2></div>
+  <p class="q">È presente una di queste condizioni?</p>
+  <p class="hint">In queste situazioni l'Allegato 1 della Nota rimanda alla valutazione specialistica.</p>
+  <div class="opts" data-group="ex">
+    <label class="opt"><input type="checkbox" value="ckd"> Insufficienza renale con eGFR &lt; 30 mL/min/1,73 m²</label>
+    <label class="opt"><input type="checkbox" value="lit"> Urolitiasi</label>
+    <label class="opt"><input type="checkbox" value="ca"> Ipercalcemia</label>
+    <label class="opt"><input type="checkbox" value="sarc"> Sarcoidosi o altra granulomatosi</label>
+    <label class="opt"><input type="checkbox" value="neo"> Neoplasia metastatica o linfoma</label>
+    <label class="opt none"><input type="checkbox" value="none"> Nessuna di queste</label>
+  </div>
+  <div class="out" id="o2"></div>
+</section>
+
+<!-- PASSO 3: SCENARIO A -->
+<section class="step hidden" id="s3">
+  <div class="step-head"><div class="num">3</div><h2>Scenari senza obbligo di dosaggio (Nota 96 — gruppo A)</h2></div>
+  <p class="q">Il paziente rientra in uno di questi scenari?</p>
+  <div class="opts" data-group="a">
+    <label class="opt"><input type="checkbox" value="ist"> Persona istituzionalizzata (RSA, lungodegenza, casa di riposo)</label>
+    <label class="opt"><input type="checkbox" value="bed"> Persona con gravi deficit motori o allettata che vive a domicilio</label>
+    <label class="opt"><input type="checkbox" value="preg"> Donna in gravidanza o in allattamento</label>
+    <label class="opt"><input type="checkbox" value="opnr"> Osteoporosi di qualsiasi causa <b>non candidata</b> a terapia remineralizzante (cfr. Nota 79)</label>
+    <label class="opt none"><input type="checkbox" value="none"> Nessuno di questi</label>
+  </div>
+  <div class="out" id="o3"></div>
+</section>
+
+<!-- PASSO 4: SCENARIO B -->
+<section class="step hidden" id="s4">
+  <div class="step-head"><div class="num">4</div><h2>Motivo del dosaggio (Nota 96 — gruppo B)</h2></div>
+  <p class="q">Quale condizione giustifica il dosaggio della 25(OH)D? (anche più di una)</p>
+  <div class="opts" data-group="b">
+    <label class="opt"><input type="checkbox" value="sym" data-thr="12"> Sintomi attribuibili a carenza: astenia intensa, mialgie, dolori diffusi o localizzati, cadute frequenti e immotivate <small>· soglia &lt; 12 ng/mL</small></label>
+    <label class="opt"><input type="checkbox" value="occ" data-thr="12"> Paziente asintomatico con rilievo occasionale <small>· soglia &lt; 12 ng/mL</small></label>
+    <label class="opt"><input type="checkbox" value="drug" data-thr="20"> Terapia di lunga durata con farmaci che interferiscono col metabolismo della vitamina D (antiepilettici, glucocorticoidi, antiretrovirali, antimicotici, colestiramina, orlistat…) <small>· soglia &lt; 20 ng/mL</small></label>
+    <label class="opt"><input type="checkbox" value="mal" data-thr="20"> Malattia che può causare malassorbimento (es. fibrosi cistica, celiachia, malattia di Crohn, chirurgia bariatrica) <small>· soglia &lt; 20 ng/mL</small></label>
+    <label class="opt"><input type="checkbox" value="pth" data-thr="30"> Iperparatiroidismo primario o secondario <small>· soglia &lt; 30 ng/mL</small></label>
+    <label class="opt"><input type="checkbox" value="opr" data-thr="30"> Osteoporosi od osteopatia accertata <b>candidata</b> a terapia remineralizzante (la correzione precede l'avvio della terapia) <small>· soglia &lt; 30 ng/mL</small></label>
+    <label class="opt none"><input type="checkbox" value="none"> Nessuna: richiesta per prevenzione generica / benessere</label>
+  </div>
+  <div class="out" id="o4"></div>
+</section>
+
+<!-- PASSO 5: 25(OH)D -->
+<section class="step hidden" id="s5">
+  <div class="step-head"><div class="num">5</div><h2>Valore di 25(OH)D</h2></div>
+  <div id="availBox" class="hidden">
+    <p class="q">Nello scenario A il dosaggio non è obbligatorio. È disponibile un valore recente?</p>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="avail" value="yes"> Sì, lo inserisco</label>
+      <label class="opt"><input type="radio" name="avail" value="no"> No, procedo senza dosaggio</label>
+    </div>
+  </div>
+  <div id="valBox">
+    <p class="q">Inserire il valore di 25(OH)D:</p>
+    <div class="field">
+      <input type="number" id="vitd" min="0" max="400" step="0.1" placeholder="es. 9,5">
+      <select id="unit"><option value="ng">ng/mL</option><option value="nmol">nmol/L</option></select>
+    </div>
+  </div>
+  <div class="out" id="o5"></div>
+</section>
+
+<!-- PASSO 6: FORMULAZIONE -->
+<section class="step hidden" id="s6">
+  <div class="step-head"><div class="num">6</div><h2>Schema di somministrazione</h2></div>
+  <p class="q">Quale modalità si preferisce?</p>
+  <p class="hint">La Nota ammette dosi giornaliere, settimanali o mensili, con dose singola mai superiore a 100.000 UI.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="form" value="day"> Colecalciferolo giornaliero (gocce)</label>
+    <label class="opt"><input type="radio" name="form" value="week"> Colecalciferolo settimanale</label>
+    <label class="opt"><input type="radio" name="form" value="month"> Colecalciferolo a intervalli mensili</label>
+    <label class="opt"><input type="radio" name="form" value="cfd"> Calcifediolo capsule 0,266 mg</label>
+  </div>
+  <div class="out" id="o6"></div>
+</section>
+
+<!-- PASSO 7: RIEPILOGO -->
+<section class="step hidden" id="s7">
+  <div class="step-head"><div class="num">7</div><h2>Riepilogo, controlli e prescrizione</h2></div>
+  <div id="summary"></div>
+  <p class="q" style="margin-top:10px"><b>Testo per cartella / ricetta</b></p>
+  <div class="rx" id="rx"></div>
+  <div class="btns">
+    <button class="btn" onclick="copyRx(this)">📋 Copia testo</button>
+    <button class="btn ghost" onclick="window.print()">🖨️ Stampa / PDF</button>
+    <button class="btn ghost" onclick="resetAll()">↺ Nuovo paziente</button>
+  </div>
+  <div class="print-sign"><span>Medico: ____________________</span><span>Data ___/___/______ Firma ____________</span></div>
+</section>
+
+<details class="no-print">
+  <summary>Rischi dell'uso improprio (Nota 96, aggiornamento 2023)</summary>
+  <ul>
+    <li>Ipercalcemia (infrequente) e aumento della calciuria con rischio di litiasi, soprattutto se si associa calcio.</li>
+    <li>Boli elevati (≥ 300.000–500.000 UI) associati ad aumento di cadute e fratture: mai superare 100.000 UI per singola dose.</li>
+    <li>Relazione a "V" tra 25(OH)D ed eventi: il rischio risale sopra l'intervallo fisiologico (indicativamente 20–45 ng/mL).</li>
+    <li>Nessuna efficacia dimostrata nella prevenzione di malattie cardiovascolari, cerebrovascolari, oncologiche o di infezioni respiratorie.</li>
+    <li>Livello massimo tollerabile di assunzione (EFSA 2023): 100 µg/die = 4.000 UI/die nell'adulto, anche in gravidanza e allattamento.</li>
+  </ul>
+</details>
+
+<details class="no-print">
+  <summary>Bibliografia</summary>
+  <ol>
+    <li>AIFA. Determinazione n. 1533/2019 — Istituzione della Nota 96. GU Serie Generale n. 252 del 26/10/2019.</li>
+    <li>AIFA. Determinazione n. 48/2023 — Aggiornamento della Nota 96. GU Serie Generale n. 43 del 20/02/2023; Nota 96 e Allegato 1 "Guida alla misurazione della 25(OH)D e alla successiva prescrizione della vitamina D" (aifa.gov.it).</li>
+    <li>KDIGO 2017 Clinical Practice Guideline Update for the Diagnosis, Evaluation, Prevention, and Treatment of CKD-MBD. Kidney Int Suppl 2017;7:1-59 (racc. 3.1.3 e 4.2.2).</li>
+    <li>Demay MB, Pittas AG, Bikle DD, et al. Vitamin D for the Prevention of Disease: An Endocrine Society Clinical Practice Guideline. J Clin Endocrinol Metab 2024;109(8):1907-1947.</li>
+    <li>EFSA NDA Panel. Scientific opinion on the tolerable upper intake level for vitamin D. EFSA Journal 2023;21(8):e08145.</li>
+  </ol>
+</details>
+
+<footer>
+  <div class="sig">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</div>
+  <div>Versione 5.1 · Data di creazione: 09/12/2026 · aggiornata il 15/12/2026 · Riferimento normativo: Nota AIFA 96 (Det. 48/2023)</div>
+</footer>
+</div>
+
+<script>
+/* ---------- utilità ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('it-IT');
+function show(id, on){ $(id).classList.toggle('hidden', !on); }
+function out(id, type, html){
+  const o = $(id);
+  if(!type){ o.className = 'out'; o.innerHTML = ''; return; }
+  o.className = 'out show ' + type; o.innerHTML = html;
+}
+function group(name){ return [...document.querySelectorAll('[data-group="'+name+'"] input')]; }
+function checked(name){ return group(name).filter(i => i.checked).map(i => i.value); }
+function radio(name){ const r = document.querySelector('input[name="'+name+'"]:checked'); return r ? r.value : null; }
+
+/* testo delle opzioni in un unico blocco (evita la frammentazione nel layout flex) */
+document.querySelectorAll('.opt').forEach(l => {
+  const span = document.createElement('span');
+  [...l.childNodes].filter(n => n.nodeName !== 'INPUT').forEach(n => span.appendChild(n));
+  l.appendChild(span);
+});
+
+/* "Nessuna" è esclusiva rispetto alle altre voci */
+document.querySelectorAll('[data-group]').forEach(box => {
+  box.addEventListener('change', e => {
+    const inp = e.target;
+    if(inp.value === 'none' && inp.checked) group(box.dataset.group).forEach(i => { if(i !== inp) i.checked = false; });
+    else if(inp.checked) group(box.dataset.group).forEach(i => { if(i.value === 'none') i.checked = false; });
+    refresh();
+  });
+});
+document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', refresh));
+$('vitd').addEventListener('input', refresh);
+$('unit').addEventListener('change', refresh);
+
+let started = false;
+function start(){ started = true; $('startBtn').style.display = 'none'; refresh(); $('s1').scrollIntoView({behavior:'smooth', block:'center'}); }
+
+const A_LABEL = {ist:'persona istituzionalizzata', bed:'gravi deficit motori/allettamento a domicilio', preg:'gravidanza o allattamento', opnr:'osteoporosi non candidata a terapia remineralizzante'};
+const B_LABEL = {sym:'sintomi attribuibili a carenza', occ:'rilievo occasionale in asintomatico', drug:'terapia cronica con farmaci interferenti', mal:'malattia da malassorbimento', pth:'iperparatiroidismo primario o secondario', opr:'osteopatia candidata a terapia remineralizzante'};
+const B_THR = {sym:12, occ:12, drug:20, mal:20, pth:30, opr:30};
+
+function readVitD(){
+  const raw = $('vitd').value;
+  if(raw === '') return null;
+  const v = parseFloat(raw);
+  if(isNaN(v) || v < 0) return NaN;
+  return $('unit').value === 'nmol' ? v / 2.496 : v;
+}
+function classify(v){
+  if(v < 12) return 'carenza grave (< 12 ng/mL)';
+  if(v < 20) return 'carenza (12–19,9 ng/mL)';
+  if(v < 30) return 'adeguato per la popolazione generale (20–29,9 ng/mL)';
+  if(v <= 40) return 'intervallo desiderabile (30–40 ng/mL)';
+  if(v <= 100) return 'superiore al necessario (> 40 ng/mL)';
+  return 'elevato, possibile tossicità (> 100 ng/mL)';
+}
+
+/* ---------- motore del percorso ---------- */
+let S = {};
+function refresh(){
+  S = {};
+  // passo 1
+  show('s1', started);
+  const age = started ? radio('age') : null;
+  if(age === 'minor') out('o1','stop','<strong>Fuori ambito della Nota 96.</strong>La Nota disciplina solo l\'adulto (&gt; 18 anni). In età pediatrica fare riferimento alle indicazioni pediatriche e all\'RCP; il percorso termina qui.');
+  else if(age === 'adult') out('o1','ok','<strong>Adulto: si applica la Nota 96.</strong>Procedere con il passo successivo.');
+  else out('o1');
+
+  // passo 2
+  const p2 = age === 'adult';
+  show('s2', p2);
+  const ex = p2 ? checked('ex') : [];
+  const exOk = ex.length === 1 && ex[0] === 'none';
+  if(!p2 || ex.length === 0) out('o2');
+  else if(exOk) out('o2','ok','<strong>Nessuna esclusione.</strong>Il paziente può seguire il percorso della Nota 96.');
+  else {
+    let h = '<strong>Valutazione specialistica (Allegato 1, Nota 96).</strong>Il percorso standard non si applica: la supplementazione va decisa dallo specialista di riferimento.';
+    if(ex.includes('ckd')) h += '<ul><li><b>Malattia renale cronica (KDIGO 2017):</b> la carenza di vitamina D va corretta con le stesse strategie della popolazione generale (colecalciferolo). Calcitriolo e analoghi attivi <b>non</b> vanno usati di routine nell\'adulto con CKD G3a–G5 non in dialisi; riservarli a CKD G4–G5 con iperparatiroidismo grave e progressivo, sotto controllo di calcemia e fosforemia. Il calcitriolo non rientra nella Nota 96.</li></ul>';
+    if(ex.includes('ca') || ex.includes('sarc') || ex.includes('neo')) h += '<ul><li>Ipercalcemia, granulomatosi e linfomi possono aumentare la produzione di calcitriolo: la supplementazione può aggravare l\'ipercalcemia.</li></ul>';
+    if(ex.includes('lit')) h += '<ul><li>Urolitiasi: la vitamina D, specie se associata a calcio, aumenta la calciuria.</li></ul>';
+    out('o2','stop', h);
+  }
+
+  // passo 3
+  const p3 = p2 && exOk;
+  show('s3', p3);
+  const a = p3 ? checked('a') : [];
+  const aNone = a.length === 1 && a[0] === 'none';
+  const aAny = a.length > 0 && !aNone;
+  if(!p3 || a.length === 0) out('o3');
+  else if(aAny) out('o3','ok','<strong>Rimborsabile SSN indipendentemente dal dosaggio della 25(OH)D.</strong>Scenario: ' + a.map(k => A_LABEL[k]).join('; ') + '.');
+  else out('o3','info','<strong>Nessuno scenario A.</strong>La rimborsabilità dipende dal motivo del dosaggio e dal valore di 25(OH)D (gruppo B).');
+
+  // passo 4
+  const p4 = p3 && aNone;
+  show('s4', p4);
+  const b = p4 ? checked('b') : [];
+  const bNone = b.length === 1 && b[0] === 'none';
+  const bAny = b.length > 0 && !bNone;
+  const thr = bAny ? Math.max(...b.map(k => B_THR[k])) : null;
+  if(!p4 || b.length === 0) out('o4');
+  else if(bNone) out('o4','stop','<strong>Dosaggio non appropriato; supplementazione non rimborsabile.</strong>La Nota esclude lo screening di routine e la supplementazione nel soggetto sano senza condizioni di rischio. Anche le linee guida Endocrine Society 2024 sconsigliano dosaggio di routine e supplementazione empirica sotto i 75 anni (fanno eccezione gravidanza e prediabete ad alto rischio). Il percorso termina qui.');
+  else out('o4','info','<strong>Soglia di rimborsabilità applicabile: 25(OH)D &lt; ' + thr + ' ng/mL.</strong>Con più condizioni si applica la soglia più favorevole al paziente. Inserire ora il valore.');
+
+  // passo 5
+  const p5 = (p3 && aAny) || (p4 && bAny);
+  show('s5', p5);
+  show('availBox', p5 && aAny);
+  const avail = aAny ? radio('avail') : 'yes';
+  show('valBox', p5 && avail === 'yes');
+  const v = (p5 && avail === 'yes') ? readVitD() : null;
+  let eligible = false, attack = false, noSupp = false;
+
+  if(!p5) out('o5');
+  else if(aAny && avail === null) out('o5');
+  else if(aAny && avail === 'no'){ eligible = true; out('o5','ok','<strong>Si procede senza dosaggio.</strong>Nello scenario A è indicata la dose di mantenimento, senza fase di attacco.'); }
+  else if(v === null) out('o5');
+  else if(isNaN(v) || v > 200) out('o5','warn','<strong>Valore non plausibile.</strong>Controllare il dato e l\'unità di misura.');
+  else {
+    const vs = v.toFixed(1).replace('.', ',');
+    const conv = $('unit').value === 'nmol' ? ' (= ' + vs + ' ng/mL)' : ' (= ' + (v*2.496).toFixed(0) + ' nmol/L)';
+    let h = '<strong>25(OH)D ' + $('vitd').value.replace('.', ',') + ' ' + ($('unit').value === 'nmol' ? 'nmol/L' : 'ng/mL') + conv + ': ' + classify(v) + '.</strong>';
+    let type;
+    if(aAny){
+      if(v >= 40){ noSupp = true; type = 'warn'; h += 'Pur rientrando nello scenario A, con livelli ≥ 40 ng/mL la supplementazione non è necessaria e, oltre ~45 ng/mL, il rischio di eventi avversi risale. Non prescrivere; rivalutare solo se cambia il quadro clinico.'; }
+      else { eligible = true; attack = v < 12; type = 'ok'; h += attack ? 'Rimborsabile (scenario A). Indicata fase di attacco seguita da mantenimento.' : 'Rimborsabile (scenario A). Indicata la sola dose di mantenimento.'; }
+    } else {
+      if(v < thr){ eligible = true; attack = v < 12; type = 'ok'; h += '<b>Rimborsabile SSN (Nota 96)</b>: valore inferiore alla soglia di ' + thr + ' ng/mL. ' + (attack ? 'Indicata fase di attacco seguita da mantenimento.' : 'Indicata la sola dose di mantenimento.'); }
+      else {
+        noSupp = true; type = 'stop';
+        h += '<b>Non rimborsabile</b>: valore ≥ soglia di ' + thr + ' ng/mL per le condizioni indicate.';
+        if(b.includes('sym')) h += ' Con sintomi persistenti cercare altre cause (es. polimialgia, miopatie, ipotiroidismo, farmaci, neoplasie).';
+        h += ' Il percorso termina qui.';
+      }
+    }
+    out('o5', type, h);
+  }
+
+  // passo 6
+  const p6 = p5 && eligible;
+  show('s6', p6);
+  const form = p6 ? radio('form') : null;
+  if(!p6 || !form) out('o6');
+  else out('o6','ok', schemaHTML(form, attack));
+
+  // passo 7
+  const p7 = p6 && !!form;
+  show('s7', p7);
+  if(p7) buildSummary({a, b, aAny, thr, v, avail, attack, form});
+
+  // stampa: evidenzia solo le opzioni scelte
+  document.querySelectorAll('.opt').forEach(l => l.classList.toggle('checked', l.querySelector('input').checked));
+}
+
+/* ---------- schemi posologici (Allegato 1, Nota 96) ---------- */
+const SCHEMA = {
+  day:   {att:'Colecalciferolo gocce ~3.500 UI/die per 12 settimane (≈ 294.000 UI cumulative)', man:'Colecalciferolo 750–1.000 UI/die', note:'Con gocce da 10.000 UI/mL (250 UI/goccia): 14 gocce/die in attacco, 3–4 gocce/die in mantenimento. Verificare la concentrazione nell\'RCP del prodotto.'},
+  week:  {att:'Colecalciferolo 25.000 UI/settimana per 12 settimane (300.000 UI cumulative)', man:'Colecalciferolo ~7.000 UI/settimana (≈ 1.000 UI/die)', note:'Es. 25.000 UI/settimana in attacco; in mantenimento 7.000 UI/settimana (28 gocce da 250 UI) oppure 25.000 UI ogni 4 settimane.'},
+  month: {att:'Colecalciferolo 100.000 UI/mese per 3 mesi (300.000 UI cumulative)', man:'Colecalciferolo 25.000 UI ogni 4 settimane (≈ 900 UI/die)', note:'100.000 UI è la dose singola massima ammessa dalla Nota; non usare flaconi da 300.000 UI in dose unica.'},
+  cfd:   {att:'Calcifediolo 0,266 mg: 1 capsula 2 volte al mese', man:'Calcifediolo 0,266 mg: 1 capsula al mese', note:'Il calcifediolo non richiede l\'idrossilazione epatica e ha un\'emivita più breve: razionale nelle epatopatie gravi e nel malassorbimento. Rispetto al colecalciferolo aumenta più rapidamente la 25(OH)D: maggiore attenzione a calcemia e calciuria.'}
+};
+function schemaHTML(form, attack){
+  const s = SCHEMA[form];
+  let h = '<strong>Schema secondo Allegato 1 della Nota 96</strong><ul>';
+  if(attack) h += '<li><b>Attacco</b> (25(OH)D &lt; 12 ng/mL; massimo 300.000 UI in non più di 12 settimane): ' + s.att + '.</li>';
+  h += '<li><b>Mantenimento</b>' + (attack ? ' (al termine dell\'attacco)' : '') + ': ' + s.man + '.</li>';
+  h += '<li>' + s.note + '</li></ul>';
+  return h;
+}
+
+function durationText(a, b){
+  const cont = ['drug','mal','pth','opr'].filter(k => b.includes(k)).map(k => B_LABEL[k]);
+  const items = [];
+  if(a.includes('preg')) items.push('in gravidanza/allattamento: per la durata della gravidanza e dell\'allattamento');
+  if(a.includes('ist') || a.includes('bed') || a.includes('opnr')) items.push('negli scenari A: proseguire finché persiste la condizione');
+  if(cont.length) items.push('proseguire il mantenimento per tutta la durata della condizione (' + cont.join('; ') + ')');
+  if(b.includes('sym') || b.includes('occ')) items.push('con sintomi o rilievo occasionale: sospendere alla risoluzione dei sintomi; riprendere il mantenimento solo se ricompaiono');
+  items.push('raggiunti livelli adeguati, preferire la dose minima efficace; è possibile una pausa estiva');
+  return items;
+}
+
+function buildSummary(c){
+  const basis = c.aAny ? 'Scenario A — ' + c.a.map(k => A_LABEL[k]).join('; ') : 'Scenario B — ' + c.b.map(k => B_LABEL[k]).join('; ') + ' (soglia < ' + c.thr + ' ng/mL)';
+  const vtxt = c.v === null ? 'non determinata (non richiesta nello scenario A)' : c.v.toFixed(1).replace('.', ',') + ' ng/mL';
+  const s = SCHEMA[c.form];
+  const extra = [];
+  if(c.b.includes('opr') || c.a.includes('opnr')) extra.push('Osteoporosi: assicurare un apporto totale di calcio di ~1.000–1.200 mg/die, preferibilmente con la dieta; supplementare solo la quota mancante (il calcio aumenta la calciuria).');
+  if(c.b.includes('opr')) extra.push('Avviare la terapia remineralizzante (Nota 79) dopo la correzione della carenza.');
+  if(c.b.includes('pth')) extra.push('Iperparatiroidismo: ricontrollare calcemia e PTH dopo la correzione; nel primario la gestione è specialistica.');
+  if(c.b.includes('mal')) extra.push('Malassorbimento: se la via orale risulta inefficace, la via parenterale è ammessa sempre entro 100.000 UI per dose.');
+  if(c.a.includes('preg')) extra.push('Gravidanza/allattamento: non superare 4.000 UI/die complessive (EFSA 2023).' + (c.form === 'cfd' ? ' Preferire il colecalciferolo: verificare nell\'RCP del calcifediolo le avvertenze per gravidanza e allattamento.' : ''));
+
+  $('summary').innerHTML =
+    '<table>' +
+    '<tr><th style="width:34%">Base di rimborsabilità</th><td>' + basis + '</td></tr>' +
+    '<tr><th>25(OH)D</th><td>' + vtxt + '</td></tr>' +
+    (c.attack ? '<tr><th>Attacco</th><td>' + s.att + '</td></tr>' : '') +
+    '<tr><th>Mantenimento</th><td>' + s.man + '</td></tr>' +
+    '<tr><th>Durata</th><td><ul style="margin-left:16px">' + durationText(c.a, c.b).map(x => '<li>' + x + '</li>').join('') + '</ul></td></tr>' +
+    '<tr><th>Controlli</th><td>25(OH)D a circa 3 mesi, soprattutto se i sintomi non si risolvono. Non è indicato il monitoraggio periodico sistematico: ripetere solo se cambia il quadro clinico o terapeutico. Sospendere se compare ipercalcemia.</td></tr>' +
+    (extra.length ? '<tr><th>Note</th><td><ul style="margin-left:16px">' + extra.map(x => '<li>' + x + '</li>').join('') + '</ul></td></tr>' : '') +
+    '<tr><th>Ricetta SSN</th><td>Riportare il riferimento alla <b>Nota 96</b> nell\'apposito campo della ricetta.</td></tr>' +
+    '</table>';
+
+  let rx = 'VITAMINA D — prescrizione secondo Nota AIFA 96\n';
+  rx += 'Indicazione: ' + basis + '\n';
+  rx += '25(OH)D: ' + vtxt + '\n';
+  if(c.attack) rx += 'Attacco: ' + s.att + '\n';
+  rx += 'Mantenimento: ' + s.man + '\n';
+  rx += 'Controllo 25(OH)D a ~3 mesi; sospendere se ipercalcemia.\n';
+  rx += 'Ricetta SSN: Nota 96.';
+  $('rx').textContent = rx;
+}
+
+function copyRx(b){
+  const t = $('rx').textContent;
+  const done = () => { const o = b.textContent; b.textContent = '✓ Copiato'; setTimeout(() => b.textContent = o, 1500); };
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => {});
+}
+function resetAll(){
+  document.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(i => i.checked = false);
+  $('vitd').value = ''; $('unit').value = 'ng';
+  refresh();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+refresh();
+</script>
+
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "Vitamina D — Nota AIFA 96", "title": "Prescrizione di vitamina D (Nota AIFA 96)", "src": "Nota AIFA 96 (Det. 48/2023) e Allegato 1; EFSA 2023", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Adulto ≥18 anni", "k": "start", "s": "richiesta di vitamina D", "w": 2}, {"id": "x", "r": 0, "c": 2, "t": "Esclusioni", "k": "al", "s": "eGFR <30, urolitiasi, ipercalcemia, granulomatosi, neoplasia metastatica", "d": "L’Allegato 1 rimanda alla valutazione specialistica."}, {"id": "b", "r": 1, "c": 0, "t": "Gruppo A", "k": "ok", "s": "istituzionalizzati, allettati a domicilio, gravidanza/allattamento, osteoporosi non candidata a terapia remineralizzante", "d": "Prescrivibile senza dosaggio della 25(OH)D."}, {"id": "c", "r": 1, "c": 1, "t": "Gruppo B: dosare 25(OH)D", "k": "dec", "s": "motivo del dosaggio", "w": 2}, {"id": "d", "r": 2, "c": 0, "t": "<12 ng/mL", "k": "warn", "s": "sintomi o rilievo occasionale"}, {"id": "e", "r": 2, "c": 1, "t": "<20 ng/mL", "k": "warn", "s": "farmaci interferenti, malassorbimento"}, {"id": "f", "r": 2, "c": 2, "t": "<30 ng/mL", "k": "warn", "s": "iperparatiroidismo, osteopatia candidata a terapia"}, {"id": "g", "r": 3, "c": 0, "t": "Schema di somministrazione", "k": "tx", "s": "colecalciferolo giornaliero, settimanale o mensile; calcifediolo", "d": "Dose singola mai superiore a 100.000 UI; limite massimo tollerabile 4.000 UI/die.", "w": 3}, {"id": "h", "r": 4, "c": 0, "t": "Controllo", "k": "ok", "s": "25(OH)D dopo almeno 3 mesi se indicato", "w": 2}, {"id": "i", "r": 4, "c": 2, "t": "Sopra soglia o prevenzione generica", "k": "ok", "s": "non prescrivibile in Nota 96"}], "edges": [["a", "x"], ["a", "b"], ["a", "c"], ["c", "d"], ["c", "e"], ["c", "f"], ["b", "g"], ["d", "g"], ["e", "g"], ["f", "g"], ["g", "h"], ["c", "i"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connettiviti: percorso diagnostico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinico, sobrio, preciso come un referto di laboratorio
+   IDEA: il percorso si legge come un referto d'immunologia che si compila riga per riga
+   PICTURE: campo di immunofluorescenza HEp-2 (nuclei granulari FITC, una mitosi) nella testata
+   COLOUR and TYPE: carta bianca e inchiostro; nero da microscopio con verde FITC solo nella testata; esiti in 4 toni; Public Sans
+   LAYOUT: una colonna di schede-domanda, ognuna con il suo esito, stepper delle fasi in alto */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f1312);--ink:light-dark(#15201d,#e4ebe8);--mute:light-dark(#56635f,#9aa8a3);--line:light-dark(#dfe3e0,#2a3330);--panel:light-dark(#ffffff,#171d1b);--chip:light-dark(#f1f3f1,#1f2725);--sel:light-dark(#15201d,#e4ebe8);--selink:light-dark(#fff,#0f1312);
+--ok:light-dark(#17663f,#7fd4a4);--okb:light-dark(#e9f5ee,#13261c);--in:light-dark(#1c5694,#8ebcf0);--inb:light-dark(#eaf1fa,#132030);--wa:light-dark(#8a5300,#f0c06a);--wab:light-dark(#fdf3e2,#2a2010);--al:light-dark(#a8201a,#ff9a8f);--alb:light-dark(#fdecea,#311614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.top{background:#050807;color:#eef5ef;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
+.top .tx{padding:clamp(24px,4vw,52px) max(5vw,16px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.top h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+.top p{margin:0;color:#b9c9be;max-width:46ch}
+.meta{font-size:13px;color:#8fa496}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{display:flex;gap:10px;align-items:center;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.sl{display:flex;gap:6px;overflow-x:auto;flex:1}
+.sl span{flex:none;font-size:13px;padding:5px 10px;border-radius:99px;background:var(--chip);color:var(--mute)}
+.sl span.on{background:var(--sel);color:var(--selink)}.sl span.done{color:var(--ink)}
+.schbtn{flex:none;font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:16px}.modal[hidden]{display:none}
+.sheet{background:var(--panel);max-width:760px;width:100%;border-radius:14px;padding:18px 20px;margin:auto 0}
+svg.sch{width:100%;height:auto;display:block;margin:8px 0}
+.sch .th{font:600 14px "Public Sans",system-ui,sans-serif;fill:var(--t1)}.sch .ts{font:12px "Public Sans",system-ui,sans-serif;fill:var(--t2)}.sch .tl{font:12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.sch .ln{stroke:#8a948f;stroke-width:1.2}
+.k-ex{--f:light-dark(#E1F5EE,#085041);--s:light-dark(#0F6E56,#5DCAA5);--t1:light-dark(#085041,#E1F5EE);--t2:light-dark(#0F6E56,#9FE1CB)}
+.k-dec{--f:light-dark(#F1EFE8,#444441);--s:light-dark(#5F5E5A,#B4B2A9);--t1:light-dark(#2C2C2A,#F1EFE8);--t2:light-dark(#5F5E5A,#D3D1C7)}
+.k-out{--f:light-dark(#EEEDFE,#3C3489);--s:light-dark(#534AB7,#AFA9EC);--t1:light-dark(#26215C,#EEEDFE);--t2:light-dark(#534AB7,#CECBF6)}
+.fn rect{fill:var(--f);stroke:var(--s);stroke-width:.6}.fn{opacity:.38;transition:opacity .25s}.fn.done,.fn.cur{opacity:1}
+.fn.cur rect{stroke:var(--ink);stroke-width:3}.fn.met rect{stroke:var(--ok);stroke-width:3}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.leg span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:14px;border-radius:4px;background:var(--chip);border:1px solid var(--line);opacity:.6}.sw.done{opacity:1;background:var(--okb);border-color:var(--ok)}.sw.cur{opacity:1;border:3px solid var(--ink)}.sw.met{opacity:1;border:3px solid var(--ok)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 14px}
+.card.active{border-color:var(--ink);box-shadow:0 6px 22px -14px rgba(0,0,0,.5)}
+.sec{font-size:13px;color:var(--mute);margin:0 0 2px}
+h2{font-size:20px;line-height:1.25;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+.help{font-size:14px;color:var(--mute);margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.op{font:inherit;font-size:15px;min-height:44px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;text-align:left}
+.op[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.op small{opacity:.75;margin-left:6px;white-space:nowrap}
+.op:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--in);outline-offset:2px}
+.dom{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.n{font:inherit;font-size:16px;width:9em;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.unit{color:var(--mute);white-space:nowrap}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+.btn.gh{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.es{margin-top:12px;display:grid;gap:8px}
+.e{border-radius:9px;padding:10px 13px;font-size:15px;border-left:4px solid}
+.e.ok{background:var(--okb);border-color:var(--ok)}.e.in{background:var(--inb);border-color:var(--in)}.e.wa{background:var(--wab);border-color:var(--wa)}.e.al{background:var(--alb);border-color:var(--al)}
+.e b.k{display:block;font-size:13px;margin-bottom:2px}
+.e.ok b.k{color:var(--ok)}.e.in b.k{color:var(--in)}.e.wa b.k{color:var(--wa)}.e.al b.k{color:var(--al)}
+.rq{margin-top:12px;border:1px dashed var(--line);border-radius:9px;padding:10px 13px;font-size:15px}.rq b.k{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.rq ul{margin:0;padding-left:20px}.rq li{margin:2px 0}.rq li.got{color:var(--mute)}.rq li small{font-size:13px}
+.tot{font-size:clamp(26px,5vw,36px);font-weight:700;line-height:1.1}
+.def p{margin:0 0 10px}.def ul{margin:0 0 10px;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dot.ok{background:var(--ok)}.dot.in{background:var(--in)}.dot.wa{background:var(--wa)}.dot.al{background:var(--al)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.bib li{font-size:14px;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:22px max(5vw,16px) 40px;font-size:14px;color:var(--mute);text-align:center}
+footer strong{color:var(--ink)}
+@media(max-width:600px){.top{grid-template-columns:1fr}.fig{min-height:170px;order:-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.card.active{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+.schph{display:none}
+@media print{html.schprint body>*:not(#schema){display:none!important}html.schprint #schema{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}html.schprint .sheet{max-width:none;padding:0;box-shadow:none}html.schprint #schPrint,html.schprint #schClose{display:none!important}html.schprint .schph{display:block;font-size:12px;color:#333}html.schprint svg.sch{break-inside:avoid}html.schprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="tx">
+    <h1>Connettiviti: percorso diagnostico guidato dal laboratorio</h1>
+    <p>Dagli indici di flogosi agli ANA, poi agli anticorpi specifici e infine ai criteri classificativi ACR/EULAR. Una domanda alla volta: ogni risposta si registra da sola e mostra subito l'esito e gli esami da richiedere.</p>
+    <div class="meta">Versione 1.3 · creata il 28/11/2026 · aggiornata il 15/12/2026</div>
+  </div>
+  <div class="fig" aria-hidden="true"><svg id="hep2"></svg></div>
+</header>
+<nav class="steps" aria-label="Fasi del percorso"><div class="sl" id="steps"></div><button class="schbtn" id="schOpen" aria-haspopup="dialog">Schema</button></nav>
+<div class="modal" id="schema" hidden role="dialog" aria-modal="true" aria-labelledby="schT"><div class="sheet">
+<div class="row" style="justify-content:space-between"><h2 id="schT" style="margin:0">Schema del percorso</h2><span class="row"><button class="btn" id="schPrint" type="button">🖨 Stampa</button><button class="btn gh" id="schClose">Chiudi</button></span></div>
+<p class="schph">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic · Connettiviti: percorso diagnostico · Versione 1.3 · stampato il <span id="schDate"></span></p>
+<p class="help" style="margin-top:8px">Lo schema si aggiorna con le risposte inserite.</p>
+<div class="leg"><span><i class="sw done"></i>Passo completato</span><span><i class="sw cur"></i>Passo attuale</span><span><i class="sw"></i>Non ancora raggiunto o non pertinente</span></div>
+<svg class="sch" viewBox="0 0 680 800" role="img" aria-label="Flowchart del percorso diagnostico"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8a948f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g class="fn k-dec" data-n="sosp"><rect x="200" y="30" width="280" height="56" rx="8"/><text class="th" x="340" y="48" text-anchor="middle" dominant-baseline="central">Sospetto clinico</text><text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">Segni o sintomi suggestivi?</text></g><g class="fn k-out" data-n="nosint"><rect x="500" y="30" width="140" height="56" rx="8"/><text class="th" x="570" y="48" text-anchor="middle" dominant-baseline="central">Nessun sintomo</text><text class="ts" x="570" y="68" text-anchor="middle" dominant-baseline="central">ANA non indicati</text></g><line x1="482" y1="58" x2="496" y2="58" class="ln" marker-end="url(#ar)"/><line x1="340" y1="86" x2="340" y2="122" class="ln" marker-end="url(#ar)"/><g class="fn k-ex" data-n="l1"><rect x="200" y="126" width="280" height="56" rx="8"/><text class="th" x="340" y="144" text-anchor="middle" dominant-baseline="central">Primo livello</text><text class="ts" x="340" y="164" text-anchor="middle" dominant-baseline="central">VES, PCR, emocromo, urine, CK</text></g><line x1="340" y1="182" x2="340" y2="218" class="ln" marker-end="url(#ar)"/><g class="fn k-ex" data-n="ana"><rect x="200" y="222" width="280" height="56" rx="8"/><text class="th" x="340" y="240" text-anchor="middle" dominant-baseline="central">ANA su HEp-2</text><text class="ts" x="340" y="260" text-anchor="middle" dominant-baseline="central">Titolo e pattern ICAP</text></g><path d="M340 278 L340 300 L140 300 L140 326" class="ln" fill="none" marker-end="url(#ar)"/><path d="M340 300 L540 300 L540 326" class="ln" fill="none" marker-end="url(#ar)"/><g class="fn k-dec" data-n="neg"><rect x="40" y="330" width="200" height="56" rx="8"/><text class="th" x="140" y="348" text-anchor="middle" dominant-baseline="central">ANA negativi</text><text class="ts" x="140" y="368" text-anchor="middle" dominant-baseline="central">LES molto improbabile</text></g><g class="fn k-dec" data-n="pos"><rect x="440" y="330" width="200" height="56" rx="8"/><text class="th" x="540" y="348" text-anchor="middle" dominant-baseline="central">ANA ≥1:80</text><text class="ts" x="540" y="368" text-anchor="middle" dominant-baseline="central">Il pattern guida i test</text></g><line x1="140" y1="386" x2="140" y2="422" class="ln" marker-end="url(#ar)"/><line x1="540" y1="386" x2="540" y2="422" class="ln" marker-end="url(#ar)"/><g class="fn k-dec" data-n="fen"><rect x="40" y="426" width="200" height="56" rx="8"/><text class="th" x="140" y="444" text-anchor="middle" dominant-baseline="central">Fenotipo specifico?</text><text class="ts" x="140" y="464" text-anchor="middle" dominant-baseline="central">Sicca, miosite, ILD</text></g><g class="fn k-ex" data-n="l2"><rect x="440" y="426" width="200" height="56" rx="8"/><text class="th" x="540" y="444" text-anchor="middle" dominant-baseline="central">Secondo livello</text><text class="ts" x="540" y="464" text-anchor="middle" dominant-baseline="central">Anti-dsDNA, ENA</text></g><text class="tl" x="256" y="444">sì</text><path d="M240 454 L340 454 L340 550 L436 550" class="ln" fill="none" marker-end="url(#ar)"/><text class="tl" x="150" y="504">no</text><line x1="140" y1="482" x2="140" y2="518" class="ln" marker-end="url(#ar)"/><line x1="540" y1="482" x2="540" y2="518" class="ln" marker-end="url(#ar)"/><g class="fn k-out" data-n="nope"><rect x="40" y="522" width="200" height="56" rx="8"/><text class="th" x="140" y="540" text-anchor="middle" dominant-baseline="central">CTD improbabile</text><text class="ts" x="140" y="560" text-anchor="middle" dominant-baseline="central">Diagnosi alternative</text></g><g class="fn k-ex" data-n="l3"><rect x="440" y="522" width="200" height="56" rx="8"/><text class="th" x="540" y="540" text-anchor="middle" dominant-baseline="central">Terzo livello</text><text class="ts" x="540" y="560" text-anchor="middle" dominant-baseline="central">C3/C4, aPL, pannelli</text></g><line x1="540" y1="578" x2="540" y2="614" class="ln" marker-end="url(#ar)"/><g class="fn k-out" data-n="crit"><rect x="440" y="618" width="200" height="56" rx="8"/><text class="th" x="540" y="636" text-anchor="middle" dominant-baseline="central">Criteri ACR/EULAR</text><text class="ts" x="540" y="656" text-anchor="middle" dominant-baseline="central">Punteggio per malattia</text></g><line x1="540" y1="674" x2="540" y2="710" class="ln" marker-end="url(#ar)"/><g class="fn k-out" data-n="sint"><rect x="440" y="714" width="200" height="56" rx="8"/><text class="th" x="540" y="732" text-anchor="middle" dominant-baseline="central">Sintesi</text><text class="ts" x="540" y="752" text-anchor="middle" dominant-baseline="central">Orientamento, invio</text></g></svg>
+<h3>Dagli anticorpi ai criteri classificativi</h3>
+<div class="leg"><span><i class="sw done"></i>Anticorpo positivo o criteri valutati</span><span><i class="sw met"></i>Criteri soddisfatti</span></div>
+<svg class="sch" viewBox="0 0 680 420" role="img" aria-label="Dagli anticorpi specifici ai criteri classificativi"><defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8a948f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g class="fn k-ex" data-n="ab-le"><rect x="40" y="30" width="250" height="56" rx="8"/><text class="th" x="165" y="48" text-anchor="middle" dominant-baseline="central">Anti-dsDNA, anti-Sm</text><text class="ts" x="165" y="68" text-anchor="middle" dominant-baseline="central">Pattern omogeneo AC-1</text></g><line x1="292" y1="58" x2="386" y2="58" class="ln" marker-end="url(#ar2)"/><g class="fn k-out" data-n="cr-le"><rect x="390" y="30" width="250" height="56" rx="8"/><text class="th" x="515" y="48" text-anchor="middle" dominant-baseline="central">LES</text><text class="ts" x="515" y="68" text-anchor="middle" dominant-baseline="central">EULAR/ACR 2019, ≥10 punti</text></g><g class="fn k-ex" data-n="ab-ssc"><rect x="40" y="106" width="250" height="56" rx="8"/><text class="th" x="165" y="124" text-anchor="middle" dominant-baseline="central">Scl-70, CENP-B, RNAP III</text><text class="ts" x="165" y="144" text-anchor="middle" dominant-baseline="central">AC-29, AC-3, nucleolare</text></g><line x1="292" y1="134" x2="386" y2="134" class="ln" marker-end="url(#ar2)"/><g class="fn k-out" data-n="cr-ssc"><rect x="390" y="106" width="250" height="56" rx="8"/><text class="th" x="515" y="124" text-anchor="middle" dominant-baseline="central">Sclerosi sistemica</text><text class="ts" x="515" y="144" text-anchor="middle" dominant-baseline="central">ACR/EULAR 2013, ≥9 punti</text></g><g class="fn k-ex" data-n="ab-sjo"><rect x="40" y="182" width="250" height="56" rx="8"/><text class="th" x="165" y="200" text-anchor="middle" dominant-baseline="central">Anti-SSA/Ro60</text><text class="ts" x="165" y="220" text-anchor="middle" dominant-baseline="central">Granulare fine AC-4</text></g><line x1="292" y1="210" x2="386" y2="210" class="ln" marker-end="url(#ar2)"/><g class="fn k-out" data-n="cr-sjo"><rect x="390" y="182" width="250" height="56" rx="8"/><text class="th" x="515" y="200" text-anchor="middle" dominant-baseline="central">Malattia di Sjögren</text><text class="ts" x="515" y="220" text-anchor="middle" dominant-baseline="central">ACR/EULAR 2016, ≥4 punti</text></g><g class="fn k-ex" data-n="ab-iim"><rect x="40" y="258" width="250" height="56" rx="8"/><text class="th" x="165" y="276" text-anchor="middle" dominant-baseline="central">Anti-Jo-1 e altri MSA</text><text class="ts" x="165" y="296" text-anchor="middle" dominant-baseline="central">Spesso citoplasmatico</text></g><line x1="292" y1="286" x2="386" y2="286" class="ln" marker-end="url(#ar2)"/><g class="fn k-out" data-n="cr-iim"><rect x="390" y="258" width="250" height="56" rx="8"/><text class="th" x="515" y="276" text-anchor="middle" dominant-baseline="central">Miopatie infiammatorie</text><text class="ts" x="515" y="296" text-anchor="middle" dominant-baseline="central">EULAR/ACR 2017, ≥55%</text></g><g class="fn k-ex" data-n="ab-mctd"><rect x="40" y="334" width="250" height="56" rx="8"/><text class="th" x="165" y="352" text-anchor="middle" dominant-baseline="central">Anti-U1-RNP alto titolo</text><text class="ts" x="165" y="372" text-anchor="middle" dominant-baseline="central">Granulare AC-5</text></g><line x1="292" y1="362" x2="386" y2="362" class="ln" marker-end="url(#ar2)"/><g class="fn k-out" data-n="cr-mctd"><rect x="390" y="334" width="250" height="56" rx="8"/><text class="th" x="515" y="352" text-anchor="middle" dominant-baseline="central">Connettivite mista</text><text class="ts" x="515" y="372" text-anchor="middle" dominant-baseline="central">Alarcón-Segovia</text></g></svg>
+<p class="help">Le associazioni sono prevalenti, non esclusive: per esempio gli anti-SSA/Ro60 si trovano anche nel LES, gli anti-centromero anche nel Sjögren e nella colangite biliare primitiva.</p>
+</div></div>
+<main>
+  <section class="card def" id="def">
+    <div class="sec">Definizione</div>
+    <h2>Che cosa sono le connettiviti</h2>
+    <p>Le <strong>connettiviti</strong> (malattie autoimmuni sistemiche del connettivo, CTD; nella letteratura sugli ANA, SARD) sono un gruppo eterogeneo di malattie infiammatorie croniche immuno-mediate. Hanno in comune la perdita della tolleranza verso antigeni propri, soprattutto nucleari, la produzione di autoanticorpi e un danno multiorgano su base infiammatoria, vascolare e/o fibrotica.</p>
+    <ul>
+      <li>Lupus eritematoso sistemico (LES)</li>
+      <li>Sclerosi sistemica (SSc)</li>
+      <li>Malattia di Sjögren</li>
+      <li>Miopatie infiammatorie idiopatiche: dermatomiosite, sindrome anti-sintetasi, miopatia necrotizzante immuno-mediata, miosite da corpi inclusi</li>
+      <li>Connettivite mista (MCTD), connettivite indifferenziata (UCTD) e sindromi overlap</li>
+    </ul>
+    <p>Nella diagnosi differenziale entrano l'artrite reumatoide, le vasculiti sistemiche e la sindrome da anticorpi antifosfolipidi.</p>
+    <p><strong>Due principi guidano il percorso.</strong> 1) Gli ANA sono un test di screening da richiedere solo se c'è un sospetto clinico: senza sintomi il loro valore predittivo positivo è basso. 2) I criteri ACR/EULAR sono <em>classificativi</em>: servono a selezionare popolazioni omogenee per gli studi, non sono criteri diagnostici. La diagnosi resta clinica e spetta allo specialista.</p>
+    <div class="row"><button class="btn" id="start">Inizia il percorso</button><button class="btn gh" id="schOpen2" aria-haspopup="dialog">Schema del percorso</button></div>
+  </section>
+  <div id="app"></div>
+  <section class="card">
+    <details>
+      <summary>Note bibliografiche e linee guida</summary>
+      <ol class="bib">
+        <li>Aringer M, et al. 2019 EULAR/ACR classification criteria for systemic lupus erythematosus. <em>Ann Rheum Dis</em> 2019;78:1151-9.</li>
+        <li>van den Hoogen F, et al. 2013 classification criteria for systemic sclerosis: an ACR/EULAR collaborative initiative. <em>Ann Rheum Dis</em> 2013;72:1747-55.</li>
+        <li>Shiboski CH, et al. 2016 ACR/EULAR classification criteria for primary Sjögren's syndrome. <em>Ann Rheum Dis</em> 2017;76:9-16.</li>
+        <li>Lundberg IE, et al. 2017 EULAR/ACR classification criteria for adult and juvenile idiopathic inflammatory myopathies. <em>Ann Rheum Dis</em> 2017;76:1955-64.</li>
+        <li>Barbhaiya M, et al. 2023 ACR/EULAR antiphospholipid syndrome classification criteria. <em>Ann Rheum Dis</em> 2023;82:1258-70.</li>
+        <li>Aletaha D, et al. 2010 RA classification criteria: an ACR/EULAR collaborative initiative. <em>Arthritis Rheum</em> 2010;62:2569-81.</li>
+        <li>Alarcón-Segovia D, Villarreal M. Classification and diagnostic criteria for MCTD. In: Kasukawa R, Sharp GC (eds). Elsevier, 1987:33-40. Tanaka Y, et al. 2019 diagnostic criteria for MCTD (Japan). <em>Mod Rheumatol</em> 2021;31:29-33.</li>
+        <li>Mosca M, et al. Undifferentiated connective tissue diseases (UCTD): a review of the literature and a proposal for preliminary classification criteria. <em>Clin Exp Rheumatol</em> 1999;17:615-20.</li>
+        <li>Damoiseaux J, et al. Clinical relevance of HEp-2 indirect immunofluorescent patterns: the International Consensus on ANA Patterns (ICAP) perspective. <em>Ann Rheum Dis</em> 2019;78:879-89. Chan EKL, et al. ICAP nomenclature, <em>anapatterns.org</em>.</li>
+        <li>Agmon-Levin N, et al. International recommendations for the assessment of autoantibodies to cellular antigens referred to as anti-nuclear antibodies. <em>Ann Rheum Dis</em> 2014;73:17-23.</li>
+        <li>Tan EM, et al. Range of antinuclear antibodies in "healthy" individuals. <em>Arthritis Rheum</em> 1997;40:1601-11.</li>
+        <li>Mahler M, et al. Anti-DFS70 antibodies: an update on our current understanding and their clinical usefulness. <em>Expert Rev Clin Immunol</em> 2019;15:241-50.</li>
+        <li>Johnson SR, et al. 2023 ACR/CHEST guideline for the screening and monitoring of ILD in people with systemic autoimmune rheumatic diseases. <em>Arthritis Rheumatol</em> 2024;76:1182-1200.</li>
+        <li>Oldroyd AGS, et al. International guideline for idiopathic inflammatory myopathy-associated cancer screening (IMACS). <em>Nat Rev Rheumatol</em> 2023;19:805-17.</li>
+        <li>KDIGO 2024 Clinical Practice Guideline for the management of lupus nephritis. <em>Kidney Int</em> 2024;105(1S):S1-S69.</li>
+        <li>Avouac J, et al. Preliminary criteria for the very early diagnosis of systemic sclerosis (VEDOSS). <em>Ann Rheum Dis</em> 2011;70:476-81.</li>
+        <li>Inker LA, et al. New creatinine- and cystatin C-based equations to estimate GFR without race (CKD-EPI 2021). <em>N Engl J Med</em> 2021;385:1737-49.</li>
+        <li>Fischer A, et al. ERS/ATS research statement: interstitial pneumonia with autoimmune features (IPAF). <em>Eur Respir J</em> 2015;46:976-87.</li>
+      </ol>
+      <p class="help">Strumento di supporto alla decisione per medici. Non sostituisce il giudizio clinico né la valutazione reumatologica. I range di riferimento possono variare tra laboratori.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <strong>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</strong><br>
+  Connettiviti: percorso diagnostico · Versione 1.3 · Data di creazione 28/11/2026 · aggiornata il 15/12/2026
+</footer>
+<script>
+{
+const A={};let vis={},started=false;
+const $=s=>document.querySelector(s);
+const E=(c,k,t)=>({c,k,t});
+const v=id=>vis[id]?A[id]:undefined;
+const has=(id,k)=>{const x=v(id);return Array.isArray(x)&&x.includes(k)};
+const num=id=>{const x=v(id);return typeof x==='number'?x:null};
+const S=k=>has('sintomi',k);
+const anaPos=()=>['80','160','320'].includes(v('ana'));
+const ckUp=()=>['1','2','3'].includes(v('ck'));
+const ena=k=>has('ena',k);
+const anemia=()=>{const h=num('hb');if(h==null)return false;return h<(v('sesso')==='M'?13:12)};
+const protU=()=>['p','ps'].includes(v('urine'));
+const lupusF=()=>['rash','ulcere','alopecia','sierosite','artrite','febbre','neuro'].some(S);
+const sscF=()=>['raynaud','cute','dita'].some(S);
+const citop=()=>(num('gb')!=null&&num('gb')<4)||(num('plt')!=null&&num('plt')<100);
+const dsPos=()=>['p','c'].includes(v('dsdna'));
+const lupusPath=()=>anaPos()&&(lupusF()||dsPos()||ena('sm')||citop()||protU());
+const synth=()=>ena('jo1')||['pl7','pl12','ej','oj'].some(k=>has('msa',k));
+const msaAny=()=>{const x=v('msa');return Array.isArray(x)&&x.some(k=>k!=='nessuno')};
+const vesLim=()=>{const a=num('eta'),s=v('sesso');if(a!=null&&s)return Math.round(s==='F'?(a+10)/2:a/2);return 20};
+const egfr=()=>{const c=num('creat'),a=num('eta'),s=v('sesso');if(c==null||a==null||!s)return null;const f=s==='F',k=f?0.7:0.9,al=f?-0.241:-0.302;return Math.round(142*Math.min(c/k,1)**al*Math.max(c/k,1)**(-1.2)*0.9938**a*(f?1.012:1))};
+
+/* ---------- calcolatori classificativi ---------- */
+const CALC={
+ sle:{dom:[
+  {d:'Costituzionale',clin:1,it:[['febbre','Febbre >38,3 °C',2]]},
+  {d:'Ematologico',clin:1,it:[['leuco','Leucopenia <4000/µL',3],['plt','Piastrinopenia <100.000/µL',4],['emol','Emolisi autoimmune',4]]},
+  {d:'Neuropsichiatrico',clin:1,it:[['delir','Delirium',2],['psic','Psicosi',3],['conv','Convulsioni',5]]},
+  {d:'Mucocutaneo',clin:1,it:[['alop','Alopecia non cicatriziale',2],['ulc','Ulcere orali',2],['scle','Lupus cutaneo subacuto o discoide',4],['acle','Lupus cutaneo acuto',6]]},
+  {d:'Sierose',clin:1,it:[['vers','Versamento pleurico o pericardico',5],['peric','Pericardite acuta',6]]},
+  {d:'Muscoloscheletrico',clin:1,it:[['art','Interessamento articolare: sinovite in ≥2 articolazioni, o dolorabilità in ≥2 articolazioni con rigidità mattutina ≥30 min',6]]},
+  {d:'Renale',clin:1,it:[['prot','Proteinuria >0,5 g/24 h',4],['b25','Biopsia: nefrite lupica classe II o V',8],['b34','Biopsia: nefrite lupica classe III o IV',10]]},
+  {d:'Antifosfolipidi (immunologico)',it:[['apl','aCL o anti-β2GPI o LAC positivi',2]]},
+  {d:'Complemento (immunologico)',it:[['c1','C3 oppure C4 basso',3],['c2','C3 e C4 bassi',4]]},
+  {d:'Anticorpi specifici (immunologico)',it:[['ab','Anti-dsDNA (test con specificità ≥90%) o anti-Sm',6]]}],
+  pre:()=>{const p=[];if(S('febbre'))p.push('febbre');if(num('gb')!=null&&num('gb')<4)p.push('leuco');if(num('plt')!=null&&num('plt')<100)p.push('plt');if(v('coombs')==='e')p.push('emol');if(S('alopecia'))p.push('alop');if(S('ulcere'))p.push('ulc');if(S('artrite'))p.push('art');if(num('upcr')!=null&&num('upcr')>0.5)p.push('prot');const a=v('apl');if(Array.isArray(a)&&a.some(k=>k!=='nessuno'))p.push('apl');if(v('compl')==='1')p.push('c1');if(v('compl')==='2')p.push('c2');if(dsPos()||ena('sm'))p.push('ab');return p},
+  verdict:(t,clin)=>t>=10&&clin?E('al','Criteri soddisfatti',`Punteggio ${t} (≥10) con almeno un criterio clinico e criterio d'ingresso ANA ≥1:80: <strong>classificabile come LES</strong>. Verificare che ogni criterio non abbia una spiegazione più probabile (infezioni, farmaci, neoplasie).`):t>=10?E('wa','Manca un criterio clinico',`Punteggio ${t} raggiunto solo con criteri immunologici: la classificazione richiede almeno un criterio clinico.`):E(t>=6?'wa':'in','Criteri non soddisfatti',`Punteggio ${t}/10. ${t>=6?'Quadro sospetto: rivalutare nel tempo, i criteri possono comparire anche in momenti diversi.':'LES non classificabile allo stato attuale.'}`),
+  note:`Criterio d'ingresso: ANA ≥1:80 su HEp-2 (anche una sola volta). In ogni dominio conta solo il criterio di peso maggiore. Un criterio basta che si sia presentato almeno una volta.`},
+ ssc:{dom:[
+  {d:'Criterio sufficiente',it:[['prox','Ispessimento cutaneo delle dita di entrambe le mani esteso prossimalmente alle MCF',9]]},
+  {d:'Ispessimento cutaneo delle dita',it:[['puffy','Dita gonfie (puffy fingers)',2],['sclerod','Sclerodattilia (distale alle MCF, prossimale alle IFP)',4]]},
+  {d:'Lesioni dei polpastrelli',it:[['dulc','Ulcere digitali',2],['pit','Cicatrici puntiformi (pitting scars)',3]]},
+  {d:'Teleangectasie',it:[['tel','Teleangectasie',2]]},
+  {d:'Capillaroscopia',it:[['cap','Alterazioni capillaroscopiche tipiche',2]]},
+  {d:'Polmone',it:[['pl','Ipertensione arteriosa polmonare e/o interstiziopatia',2]]},
+  {d:'Raynaud',it:[['ray','Fenomeno di Raynaud',3]]},
+  {d:'Autoanticorpi',it:[['ab','Anti-centromero, anti-Scl-70 o anti-RNA polimerasi III',3]]}],
+  pre:()=>{const p=[];if(S('dita'))p.push('puffy');if(v('capill')==='s')p.push('cap');if(v('hrct')==='ild')p.push('pl');if(S('raynaud'))p.push('ray');if(ena('scl70')||ena('cenpb')||has('sscab','rnap3'))p.push('ab');return p},
+  verdict:t=>t>=9?E('al','Criteri soddisfatti',`Punteggio ${t} (≥9): <strong>classificabile come sclerosi sistemica</strong>. Completare la stadiazione: ecocardiogramma, PFR con DLCO, HRCT torace, creatinina e pressione arteriosa.`):E(t>=5?'wa':'in','Criteri non soddisfatti',`Punteggio ${t}/9. ${S('raynaud')&&(S('dita')||v('capill')==='s'||ena('scl70')||ena('cenpb'))?'Raynaud con dita gonfie, capillaroscopia tipica o anticorpi SSc-specifici: quadro di SSc molto precoce (VEDOSS), da seguire nel tempo.':'Rivalutare nel tempo.'}`),
+  note:`Non applicabili se l'ispessimento cutaneo risparmia le dita o se il quadro è meglio spiegato da un disturbo sclerodermiforme (fibrosi nefrogenica, scleredema, morfea generalizzata, sclerodermia da farmaci). In ogni dominio conta il punteggio più alto.`},
+ sjo:{dom:[
+  {d:'Inclusione (obbligatoria)',it:[['incl','Almeno un sintomo di secchezza oculare o orale (>3 mesi) oppure sospetto da attività sistemica',0]]},
+  {d:'Biopsia ghiandole salivari minori',it:[['focus','Scialoadenite linfocitaria focale con focus score ≥1 foco/4 mm²',3]]},
+  {d:'Sierologia',it:[['ro','Anti-SSA/Ro positivi',3]]},
+  {d:'Superficie oculare',it:[['oss','Ocular Staining Score ≥5 (o van Bijsterveld ≥4) in almeno un occhio',1]]},
+  {d:'Test di Schirmer',it:[['sch','≤5 mm in 5 minuti in almeno un occhio',1]]},
+  {d:'Flusso salivare',it:[['flow','Flusso salivare totale non stimolato ≤0,1 mL/min',1]]}],
+  pre:()=>{const p=[];if(S('sicca'))p.push('incl');if(ena('ro60'))p.push('ro');return p},
+  verdict:(t,c,sel)=>!sel.includes('incl')?E('wa','Inclusione mancante','Senza sintomi di secchezza (o sospetto sistemico) i criteri non si applicano.'):t>=4?E('al','Criteri soddisfatti',`Punteggio ${t} (≥4): <strong>classificabile come malattia di Sjögren</strong>. Monitorare il rischio di linfoma: tumefazione parotidea persistente, crioglobulinemia, C4 basso, componente monoclonale.`):E('in','Criteri non soddisfatti',`Punteggio ${t}/4. ${!sel.includes('focus')&&!sel.includes('ro')?'Con anti-SSA negativi serve la biopsia delle ghiandole salivari minori.':'Completare Schirmer, OSS e flusso salivare.'}`),
+  note:`Esclusioni: radioterapia di testa o collo, HCV attiva (PCR positiva), AIDS, sarcoidosi, amiloidosi, GVHD, malattia IgG4-correlata. Sospendere anticolinergici prima dei test di secchezza.`},
+ iim:{sum:1,dom:[
+  {d:'Età di esordio dei sintomi',max:1,it:[['a1','18–39 anni',[1.3,1.5]],['a2','≥40 anni',[2.1,2.2]]]},
+  {d:'Debolezza muscolare (obiettiva)',it:[['w1','Debolezza prossimale simmetrica, in genere progressiva, degli arti superiori',[0.7,0.7]],['w2','Debolezza prossimale simmetrica, in genere progressiva, degli arti inferiori',[0.8,0.5]],['w3','Flessori del collo relativamente più deboli degli estensori',[1.9,1.6]],['w4','Negli arti inferiori, muscoli prossimali più deboli dei distali',[0.9,1.2]]]},
+  {d:'Cute',it:[['s1','Eritema eliotropo',[3.1,3.2]],['s2','Papule di Gottron',[2.1,2.7]],['s3','Segno di Gottron',[3.3,3.7]]]},
+  {d:'Altre manifestazioni',it:[['dis','Disfagia o dismotilità esofagea',[0.7,0.6]]]},
+  {d:'Laboratorio',it:[['jo','Anti-Jo-1 positivi',[3.9,3.8]],['enz','CK, LDH, AST o ALT aumentati',[1.3,1.4]]]},
+  {d:'Biopsia muscolare',it:[['bx','Biopsia muscolare eseguita (attiva il punteggio con biopsia)',[0,0]],['h1','Infiltrato endomisiale mononucleato perifibrale, non invasivo',[null,1.7]],['h2','Infiltrato perimisiale e/o perivascolare',[null,1.2]],['h3','Atrofia perifascicolare',[null,1.9]],['h4','Vacuoli bordati (rimmed vacuoles)',[null,3.1]]]}],
+  pre:()=>{const p=[],a=num('eta');if(a!=null&&a>=18&&a<40)p.push('a1');if(a!=null&&a>=40)p.push('a2');if(S('disfagia'))p.push('dis');if(ena('jo1'))p.push('jo');if(ckUp()||v('transam')==='u')p.push('enz');return p},
+  verdict:(t,c,sel)=>{const bx=sel.includes('bx'),P=1/(1+Math.exp((bx?6.49:5.33)-t)),pc=P>0.995?'>99':Math.round(P*100),f1=String(t.toFixed(1)).replace('.',','),dm=sel.some(k=>['s1','s2','s3'].includes(k));
+   const sub=dm?' Le lesioni cutanee tipiche orientano verso dermatomiosite (o DM amiopatica se senza debolezza).':sel.includes('h4')?' I vacuoli bordati orientano verso miosite da corpi inclusi.':'';
+   return P>=0.9?E('al','Miopatia infiammatoria definita',`Punteggio ${f1}, probabilità ${pc}% (≥90%).${sub}`):P>=0.55?E('al','Miopatia infiammatoria probabile',`Punteggio ${f1}, probabilità ${pc}% (55–89%).${sub}`):P>=0.5?E('wa','Miopatia infiammatoria possibile',`Punteggio ${f1}, probabilità ${pc}% (50–54%).${sub}`):E('in','Criteri non soddisfatti',`Punteggio ${f1}, probabilità ${pc}% (<50%). ${bx?'':'Se il sospetto persiste valutare RM muscolare, EMG e biopsia.'}`)},
+  note:`Pesi diversi con e senza biopsia muscolare. Probabilità = 1/(1+e^(5,33−punteggio)) senza biopsia; 1/(1+e^(6,49−punteggio)) con biopsia. L'età va considerata all'esordio dei sintomi (precompilata dall'età attuale: correggere se serve). Escludere miopatie tossiche, endocrine, metaboliche e distrofie.`},
+ mctd:{dom:[
+  {d:'Sierologico (obbligatorio)',it:[['rnp','Anti-U1-RNP ad alto titolo (emoagglutinazione ≥1:1600 o titolo alto in ELISA/CLIA)',0]]},
+  {d:'Clinici (ne servono ≥3)',sum:1,it:[['ede','Edema delle mani',1],['syn','Sinovite',1],['myo','Miosite (biologica o istologica)',1],['ray','Fenomeno di Raynaud',1],['acro','Acrosclerosi',1]]}],
+  pre:()=>{const p=['rnp'];if(S('dita'))p.push('ede');if(S('artrite'))p.push('syn');if(ckUp())p.push('myo');if(S('raynaud'))p.push('ray');return p},
+  verdict:(t,c,sel)=>{const cl=['ede','syn','myo','ray','acro'].filter(k=>sel.includes(k));const onlyVasc=cl.length===3&&['ede','ray','acro'].every(k=>cl.includes(k));
+   if(!sel.includes('rnp'))return E('in','Criterio sierologico assente','Senza anti-U1-RNP ad alto titolo non si pone diagnosi di MCTD.');
+   if(cl.length>=3&&!onlyVasc)return E('al','Criteri di Alarcón-Segovia soddisfatti',`Anti-U1-RNP con ${cl.length} criteri clinici: <strong>compatibile con connettivite mista</strong>. Screening dell'ipertensione polmonare (ecocardio, DLCO) e dell'interstiziopatia. Circa 1 paziente su 4 evolve verso un'altra connettivite definita: rivalutare nel tempo.`);
+   if(onlyVasc)return E('wa','Criteri incompleti','Edema delle mani, Raynaud e acrosclerosi da soli non bastano: serve anche sinovite o miosite.');
+   return E('in','Criteri non soddisfatti',`${cl.length} criteri clinici su 3 necessari.`)},
+  note:`Non esistono criteri internazionali condivisi per la MCTD. Qui si usano quelli di Alarcón-Segovia (buona sensibilità e specificità); in alternativa i criteri giapponesi 2019.`}
+};
+function scoreOf(key,sel){const def=CALC[key];let t=0,clin=false;for(const dm of def.dom){let m=0,s=0;for(const it of dm.it){if(!sel.includes(it[0]))continue;let p=it[2];if(Array.isArray(p))p=p[sel.includes('bx')?1:0];if(p==null)continue;s+=p;if(p>m)m=p}const add=(def.sum&&!dm.max)||dm.sum?s:m;t+=add;if(dm.clin&&add>0)clin=true}return{t:Math.round(t*10)/10,clin}}
+const calcEval=key=>sel=>{const{t,clin}=scoreOf(key,sel);return[CALC[key].verdict(t,clin,sel),E('in','Come si applica',CALC[key].note)]};
+
+/* ---------- domande ---------- */
+const Q=[
+{id:'eta',sec:'Paziente',t:'Età del paziente',type:'num',unit:'anni',ev:x=>x<16?E('wa','Età pediatrica','Criteri e soglie di questa app sono per l\'adulto: in età pediatrica fare riferimento alla reumatologia pediatrica.'):x>=65?E('in','Paziente anziano','Gli ANA a basso titolo sono più frequenti con l\'età. Considerare anche lupus da farmaci, sindromi paraneoplastiche e polimialgia reumatica.'):E('ok','Registrato',`Età ${x} anni.`)},
+{id:'sesso',sec:'Paziente',t:'Sesso',type:'radio',o:[['F','Femmina'],['M','Maschio']],ev:x=>[x==='F'?E('in','Epidemiologia','Le connettiviti prevalgono nel sesso femminile: LES circa 9:1 in età fertile, Sjögren circa 9:1, sclerosi sistemica circa 4:1.'):E('in','Epidemiologia','Le connettiviti sono meno frequenti nel maschio ma spesso più severe (nefrite lupica, sclerosi sistemica diffusa).'),E('ok','Limite superiore della VES',`Stimato con la formula di Miller: ${vesLim()} mm/h${num('eta')==null?' (età non nota: valore indicativo)':''}.`)]},
+{id:'sintomi',sec:'Clinica',t:'Quali segni o sintomi sono presenti?',help:'Selezionare tutti quelli presenti: la scelta si registra subito.',type:'multi',o:[['raynaud','Fenomeno di Raynaud'],['artrite','Artralgie infiammatorie o sinovite'],['rash','Rash malare, fotosensibilità o lesioni discoidi'],['ulcere','Ulcere orali o nasali'],['alopecia','Alopecia non cicatriziale'],['sierosite','Pleurite o pericardite'],['sicca','Secchezza oculare e/o orale da >3 mesi'],['debolezza','Debolezza muscolare prossimale simmetrica'],['cutederm','Eritema eliotropo o papule di Gottron'],['cute','Ispessimento cutaneo o sclerodattilia'],['dita','Dita gonfie (puffy fingers)'],['disfagia','Disfagia o reflusso severo'],['ild','Dispnea o tosse secca, crepitii "a velcro"'],['febbre','Febbre >38,3 °C non spiegata'],['trombosi','Trombosi o morbilità ostetrica'],['neuro','Convulsioni, psicosi o delirium'],['nessuno','Nessuno di questi']],
+ ev:x=>{if(!x.length)return E('in','In attesa','Selezionare almeno una voce.');if(x.includes('nessuno'))return E('wa','Sospetto clinico assente','Senza segni o sintomi suggestivi la ricerca degli ANA non è raccomandata: sono positivi a 1:80 in circa il 13% dei sani e a 1:160 in circa il 5%. Il percorso prosegue con gli esami di base.');
+  const has=k=>x.includes(k),f=[];if(['rash','ulcere','alopecia','sierosite','febbre','neuro'].some(has))f.push('lupus-like');if(['raynaud','cute','dita'].some(has))f.push('sclerodermico');if(has('sicca'))f.push('sicca/Sjögren');if(has('debolezza')||has('cutederm'))f.push('miositico');if(has('artrite'))f.push('artritico');if(has('trombosi'))f.push('antifosfolipidi');if(has('ild'))f.push('interstiziopatia');
+  const r=[E(x.length>=3||has('cutederm')||has('sierosite')?'wa':'in','Probabilità pre-test',`${x.length>=3?'Intermedia-alta':'Bassa-intermedia'}. Fenotipi orientativi: <strong>${f.join(', ')||'aspecifico'}</strong>.`)];
+  if(x.length===1&&has('raynaud'))r.push(E('in','Raynaud isolato','Nella maggior parte dei casi è primario. Segni di una forma secondaria: esordio dopo i 30-40 anni, asimmetria, ulcere digitali, capillaroscopia patologica, ANA positivi.'));
+  if(has('neuro'))r.push(E('al','Manifestazioni neuropsichiatriche','Escludere prima cause infettive, metaboliche, tossiche e vascolari (imaging, rachicentesi se indicata).'));
+  if(has('ild'))r.push(E('wa','Sospetta interstiziopatia','Saturimetria, PFR con DLCO e HRCT torace: l\'interstiziopatia può essere la prima manifestazione di una connettivite (SSc, anti-sintetasi, MCTD).'));return r}},
+{id:'ves',sec:'Flogosi',t:'VES',type:'num',unit:'mm/h',ev:x=>{const L=vesLim();return x>100?E('al','VES >100 mm/h','Oltre alle connettiviti considerare infezioni (endocardite, osteomielite, tubercolosi), neoplasie (mieloma, linfoma), arterite a cellule giganti e polimialgia. Eseguire elettroforesi sieroproteica.'):x>L?E('wa','VES aumentata',`Oltre il limite stimato (${L} mm/h). Dato aspecifico: anche anemia, ipergammaglobulinemia, insufficienza renale e gravidanza aumentano la VES.`):E('ok','VES nei limiti',`Entro ${L} mm/h. Una VES normale non esclude una connettivite: sclerosi sistemica, miositi e Sjögren possono decorrere con VES normale.`)}},
+{id:'pcr',sec:'Flogosi',t:'Proteina C reattiva',help:'In mg/L. Se il referto è in mg/dL, moltiplicare per 10.',type:'num',unit:'mg/L',ev:x=>{const r=[],ve=num('ves'),vu=ve!=null&&ve>vesLim();
+  r.push(x<=5?E('ok','PCR nei limiti','≤5 mg/L.'):x<=10?E('in','PCR lievemente aumentata','5-10 mg/L: aspecifica.'):x<=50?E('wa','PCR aumentata',`${x} mg/L: flogosi in atto.`):E('al','PCR molto aumentata',`${x} mg/L: escludere prima un'infezione. Valori così alti sono più tipici di artrite reumatoide, vasculiti, polimialgia, malattia di Still o sepsi che di LES.`));
+  if(vu&&x<=10)r.push(E('wa','Dissociazione VES/PCR','VES alta con PCR normale è tipica di LES e Sjögren: l\'interferone di tipo I frena la sintesi di PCR e l\'ipergammaglobulinemia aumenta la VES.'));
+  if(x>50&&lupusF())r.push(E('in','Nota per il sospetto LES','Nel LES la PCR è di solito normale o poco aumentata: valori elevati fanno pensare a infezione, sierosite o artrite.'));return r}},
+{id:'hb',sec:'Primo livello',t:'Emoglobina',type:'num',unit:'g/dL',ev:x=>x<(v('sesso')==='M'?13:12)?E('wa','Anemia',`Hb ${x} g/dL. Distinguere anemia da malattia cronica, sideropenica ed emolitica autoimmune: reticolociti, LDH, bilirubina indiretta, aptoglobina, test di Coombs diretto.`):E('ok','Emoglobina nei limiti',`${x} g/dL.`)},
+{id:'gb',sec:'Primo livello',t:'Globuli bianchi',type:'num',unit:'×10³/µL',ev:x=>x<4?E('wa','Leucopenia',`${x}×10³/µL: criterio EULAR/ACR 2019 per il LES (3 punti) se non spiegata da farmaci o infezioni.`):x>11?E('in','Leucocitosi','Più suggestiva di infezione, malattia di Still, vasculite o terapia steroidea che di LES.'):E('ok','Leucociti nei limiti',`${x}×10³/µL.`)},
+{id:'linf',sec:'Primo livello',t:'Linfociti',type:'num',unit:'×10³/µL',ev:x=>x<1?E('wa','Linfopenia',`${x}×10³/µL: frequente nel LES (criterio SLICC 2012, non incluso nei criteri EULAR/ACR 2019); anche nel Sjögren, nelle infezioni virali e in corso di steroidi.`):E('ok','Linfociti nei limiti',`${x}×10³/µL.`)},
+{id:'plt',sec:'Primo livello',t:'Piastrine',type:'num',unit:'×10³/µL',ev:x=>x<100?E(x<50?'al':'wa','Piastrinopenia',`${x}×10³/µL: criterio EULAR/ACR 2019 per il LES (4 punti). Escludere pseudopiastrinopenia da EDTA, farmaci, HIT, microangiopatia trombotica (striscio periferico, schistociti) e sindrome da antifosfolipidi.`):x<150?E('in','Piastrinopenia lieve',`${x}×10³/µL: non raggiunge la soglia del criterio (100.000).`):x>450?E('in','Piastrinosi','Di solito reattiva (flogosi, sideropenia).'):E('ok','Piastrine nei limiti',`${x}×10³/µL.`)},
+{id:'urine',sec:'Primo livello',t:'Esame delle urine con sedimento',type:'radio',o:[['n','Normale'],['p','Proteinuria'],['s','Ematuria dismorfica o cilindri'],['ps','Proteinuria con sedimento attivo']],ev:x=>x==='n'?E('ok','Urine nella norma','Nessun segno di interessamento renale.'):x==='p'?E('wa','Proteinuria','Quantificare con proteinuria delle 24 h o rapporto proteine/creatinina urinario.'):E('al','Sedimento attivo','Eritrociti dismorfici e cilindri eritrocitari indicano glomerulonefrite: nefrite lupica o vasculite. Richiedere quantificazione della proteinuria, ANCA, C3/C4 e consulenza nefrologica.')},
+{id:'upcr',sec:'Primo livello',t:'Proteinuria quantitativa',help:'Proteinuria delle 24 h (g/die) oppure rapporto proteine/creatinina urinario (g/g).',type:'num',unit:'g/die o g/g',show:()=>protU(),ev:x=>x>=0.5?E('al','Proteinuria significativa',`${x} g: oltre 0,5 g/24 h è criterio EULAR/ACR 2019 (4 punti). Nel sospetto di LES con proteinuria ≥0,5 g/g è indicata la biopsia renale (KDIGO 2024).`):E('in','Proteinuria lieve',`${x} g: sotto la soglia di 0,5. Ripetere e monitorare.`)},
+{id:'creat',sec:'Primo livello',t:'Creatinina',type:'num',unit:'mg/dL',ev:x=>{const g=egfr();if(g==null)return E(x>1.2?'wa':'ok','Creatinina',`${x} mg/dL (età o sesso mancanti: eGFR non calcolabile).`);return g<60?E(g<30?'al':'wa','Funzione renale ridotta',`eGFR ${g} mL/min/1,73 m² (CKD-EPI 2021). Con sedimento attivo o proteinuria sospettare nefrite lupica o vasculite; con ipertensione e anti-RNA polimerasi III, crisi renale sclerodermica.`):E('ok','Funzione renale conservata',`eGFR ${g} mL/min/1,73 m² (CKD-EPI 2021).`)}},
+{id:'ck',sec:'Primo livello',t:'Creatinchinasi (CK)',type:'radio',o:[['n','Normale'],['1','Fino a 3 volte il limite superiore'],['2','Da 3 a 10 volte'],['3','Oltre 10 volte']],ev:x=>x==='n'?E('ok','CK normale','Non esclude una miosite: la dermatomiosite amiopatica (anti-MDA5) decorre con CK normali; in alcune fasi aumentano solo aldolasi o LDH.'):x==='1'?E('in','CK lievemente aumentate','Aspecifico: esercizio, traumi, iniezioni intramuscolari, farmaci (statine), ipotiroidismo, razza nera (valori fisiologicamente più alti).'):x==='2'?E('wa','CK aumentate','Compatibile con miopatia infiammatoria. Escludere statine, ipotiroidismo e miopatie tossiche.'):E('al','CK molto aumentate','Considerare miopatia necrotizzante immuno-mediata (anti-SRP, anti-HMGCR), rabdomiolisi e miosite attiva. Controllare funzione renale, potassio, mioglobina urinaria e troponina (interessamento cardiaco).')},
+{id:'transam',sec:'Primo livello',t:'AST, ALT, LDH',type:'radio',o:[['n','Normali'],['u','Aumentate']],ev:x=>x==='n'?E('ok','Nei limiti','Nessuna alterazione.'):ckUp()?E('in','Probabile origine muscolare','Con CK aumentate le transaminasi sono probabilmente di origine muscolare: lo conferma una GGT normale.'):E('wa','Enzimi epatici aumentati','Con CK normali considerare epatite autoimmune, colangite biliare primitiva (AMA), epatiti virali (HCV e HBV causano anche crioglobulinemia e fattore reumatoide positivo) e farmaci.')},
+{id:'tsh',sec:'Primo livello',t:'TSH',type:'num',unit:'mUI/L',show:()=>ckUp(),ev:x=>x>4.5?E('wa','TSH aumentato','L\'ipotiroidismo causa miopatia con CK elevate: correggerlo e ripetere le CK prima di attribuirle a una miosite.'):E('ok','TSH nei limiti','L\'ipotiroidismo è escluso come causa delle CK elevate.')},
+{id:'elfo',sec:'Primo livello',t:'Elettroforesi sieroproteica',type:'radio',o:[['n','Normale'],['poly','Ipergammaglobulinemia policlonale'],['mc','Componente monoclonale'],['hypo','Ipogammaglobulinemia']],ev:x=>x==='n'?E('ok','Elettroforesi normale','Nessuna alterazione delle gammaglobuline.'):x==='poly'?E('wa','Ipergammaglobulinemia policlonale','Frequente in Sjögren e LES (spiega la VES alta), ma anche in epatopatie e infezioni croniche.'):x==='mc'?E('wa','Componente monoclonale','Inquadrare la gammopatia (MGUS, mieloma, Waldenström). Nel Sjögren il rischio di linfoma è aumentato: dosare crioglobuline, fattore reumatoide e C4.'):E('wa','Ipogammaglobulinemia','Escludere un immunodeficit (l\'immunodeficienza comune variabile può presentarsi con autoimmunità). Gli autoanticorpi vanno interpretati con cautela.')},
+{id:'ana',sec:'ANA',t:'ANA in immunofluorescenza indiretta su cellule HEp-2',help:'Metodo di riferimento (EULAR/ACR). I test in fase solida non lo sostituiscono come screening.',type:'radio',o:[['neg','Negativo (<1:80)'],['80','1:80'],['160','1:160'],['320','≥1:320']],ev:x=>{const r=[];if(x==='neg')r.push(E('ok','ANA negativi','LES molto improbabile: il criterio d\'ingresso EULAR/ACR 2019 non è soddisfatto (sensibilità degli ANA nel LES circa 98%). Attenzione: anti-SSA/Ro, anti-Jo-1 e gli altri anti-sintetasi, anti-SRP e anti-ribosoma P possono dare solo un pattern citoplasmatico o ANA negativi. Con sospetto di sicca o di miosite proseguire con i test specifici.'));
+  if(x==='80')r.push(E('in','Positività a basso titolo','Presente in circa il 13% dei sani. Ha significato solo se coerente con la clinica.'));
+  if(x==='160')r.push(E('wa','Positività a titolo medio','Presente in circa il 5% dei sani: con clinica compatibile proseguire con dsDNA ed ENA.'));
+  if(x==='320')r.push(E('wa','Positività ad alto titolo','Presente in circa il 3% dei sani: aumenta la probabilità di malattia autoimmune sistemica, soprattutto con clinica compatibile.'));
+  if(x!=='neg'&&S('nessuno'))r.push(E('in','Senza clinica','Evitare la cascata indiscriminata di test: rivalutare se compaiono sintomi. Il pattern può comunque aiutare a decidere.'));return r}},
+{id:'cito',sec:'ANA',t:'Il referto segnala un pattern citoplasmatico (AC-15…AC-23)?',type:'radio',show:()=>v('ana')==='neg',o:[['si','Sì'],['no','No']],ev:x=>x==='si'?E('wa','Pattern citoplasmatico','Considerare anti-sintetasi (Jo-1: AC-20, granulare fine), anti-ribosoma P (AC-19), AMA (AC-21, reticolare: colangite biliare primitiva) e anti-SRP. Proseguire con ENA e pannello miositi.'):E('ok','Nessun pattern citoplasmatico',S('sicca')||S('debolezza')||S('cutederm')||S('raynaud')||S('cute')||S('ild')?'Il sospetto clinico giustifica comunque la ricerca di anticorpi specifici.':'Con ANA negativi e senza un fenotipo specifico una connettivite è improbabile.')},
+{id:'pattern',sec:'ANA',t:'Pattern ANA (nomenclatura ICAP)',type:'radio',show:anaPos,o:[['AC1','Omogeneo (AC-1)'],['AC2','Granulare denso fine, DFS (AC-2)'],['AC45','Granulare fine o grossolano (AC-4/5)'],['AC3','Centromerico (AC-3)'],['AC810','Nucleolare (AC-8/9/10)'],['AC29','Topo I-like (AC-29)'],['AC6','Punti nucleari multipli (AC-6)'],['cito','Prevalentemente citoplasmatico'],['mix','Misto o altro']],
+ ev:x=>({AC1:E('in','Omogeneo','Antigeni: dsDNA, nucleosomi, istoni. Associato a LES e lupus da farmaci. Richiedere anti-dsDNA ed ENA; se dsDNA negativi e farmaci a rischio, anti-istoni.'),
+ AC2:E('in','Granulare denso fine (DFS)','Antigene DFS70/LEDGF, frequente nei soggetti sani. Se anti-DFS70 è monospecifico (isolato, senza altri anticorpi), la probabilità di connettivite è molto bassa. Confermare anti-DFS70 ed eseguire ENA e dsDNA.'),
+ AC45:E('in','Granulare','AC-4: SSA/Ro, SSB/La, Mi-2, TIF1γ, Ku. AC-5: Sm, U1-RNP, RNA polimerasi III. Associato a Sjögren, LES, MCTD e miositi. Richiedere ENA (Sm, U1-RNP, Ro60, Ro52, La).'),
+ AC3:E('wa','Centromerico','Anti-CENP-B: sclerosi sistemica cutanea limitata, ma anche Sjögren e colangite biliare primitiva. Eseguire capillaroscopia e screening dell\'ipertensione polmonare.'),
+ AC810:E('wa','Nucleolare','AC-8 omogeneo: PM/Scl, Th/To. AC-9 a zolle: fibrillarina (U3-RNP). AC-10 puntato: RNA polimerasi I, NOR-90. Associato a sclerosi sistemica e overlap SSc-miosite. Richiedere pannello sclerodermia esteso e capillaroscopia.'),
+ AC29:E('wa','Topo I-like','Suggerisce anti-Scl-70 (topoisomerasi I): sclerosi sistemica diffusa e interstiziopatia. Richiedere anti-Scl-70, HRCT, PFR con DLCO.'),
+ AC6:E('in','Punti nucleari multipli','Sp100, PML: colangite biliare primitiva. Controllare fosfatasi alcalina, GGT, AMA-M2, anti-sp100 e anti-gp210.'),
+ cito:E('wa','Citoplasmatico','AC-19/20: ribosoma P, Jo-1 e altre sintetasi, SRP. AC-21: AMA. Richiedere ENA con Jo-1 e ribosoma P, pannello miositi e AMA.'),
+ mix:E('in','Misto','Interpretare ogni componente separatamente e proseguire con dsDNA ed ENA.')})[x]},
+{id:'dsdna',sec:'Secondo livello',t:'Anticorpi anti-dsDNA',type:'radio',show:anaPos,o:[['n','Negativi'],['p','Positivi in ELISA o CLIA'],['c','Positivi confermati (Crithidia o Farr)']],ev:x=>x==='n'?E('ok','Anti-dsDNA negativi','Non escludono il LES (sensibilità circa 50-70%).'):x==='p'?E('wa','Anti-dsDNA positivi in fase solida','Possibili falsi positivi a basso titolo: confermare con Crithidia luciliae (CLIFT), molto specifico. Nei criteri 2019 conta un test con specificità ≥90% per il LES.'):E('al','Anti-dsDNA confermati','Elevata specificità per il LES (criterio EULAR/ACR 2019, 6 punti). Correlano con l\'attività di malattia e con la nefrite: monitorare con C3/C4 ed esame urine.')},
+{id:'ena',sec:'Secondo livello',t:'Pannello ENA: quali anticorpi sono positivi?',help:'Selezionare i positivi oppure "Tutti negativi".',type:'multi',show:()=>anaPos()||v('cito')==='si'||['sicca','debolezza','cutederm','raynaud','cute','ild'].some(S),o:[['sm','Sm'],['rnp','U1-RNP'],['ro60','SSA/Ro60'],['ro52','Ro52 (TRIM21)'],['la','SSB/La'],['scl70','Scl-70'],['cenpb','CENP-B'],['jo1','Jo-1'],['ribp','Ribosoma P'],['ist','Istoni'],['nessuno','Tutti negativi']],
+ ev:x=>{if(!x.length)return E('in','In attesa','Selezionare i positivi o "Tutti negativi".');const T={sm:E('al','Anti-Sm','Molto specifico per il LES (>95%), poco sensibile (10-30%, di più nei soggetti africani e asiatici). Criterio 2019, 6 punti.'),
+ rnp:E('wa','Anti-U1-RNP','Necessario per la diagnosi di connettivite mista (ad alto titolo). Presente anche nel 25-40% dei LES. Associato a Raynaud, dita gonfie e ipertensione polmonare.'),
+ ro60:E('wa','Anti-SSA/Ro60','Criterio di Sjögren (3 punti). Presente anche nel LES (lupus cutaneo subacuto). Rischio di lupus neonatale e blocco AV congenito: fare counseling in caso di gravidanza.'),
+ ro52:E('in','Anti-Ro52','Isolato è poco specifico (miositi, SSc, colangite biliare, interstiziopatie): nei criteri 2016 conta l\'anti-SSA/Ro60. Associato ad anti-sintetasi o anti-MDA5 indica un\'interstiziopatia più severa.'),
+ la:E('in','Anti-SSB/La','Quasi sempre insieme ad anti-SSA. Isolato ha poco valore e dal 2016 non è più criterio di Sjögren.'),
+ scl70:E('al','Anti-Scl-70','Specifico di sclerosi sistemica (3 punti). Associato alla forma diffusa e all\'interstiziopatia: HRCT torace e PFR con DLCO.'),
+ cenpb:E('wa','Anti-centromero','Sclerosi sistemica cutanea limitata (3 punti) e rischio di ipertensione arteriosa polmonare: ecocardiogramma, DLCO, NT-proBNP. Presente anche nel Sjögren e nella colangite biliare.'),
+ jo1:E('al','Anti-Jo-1','Sindrome anti-sintetasi: miosite, interstiziopatia, artrite, mani da meccanico, Raynaud, febbre. Criterio EULAR/ACR 2017 (3,9 punti). HRCT e PFR.'),
+ ribp:E('wa','Anti-ribosoma P','Specifico del LES. Associato a manifestazioni neuropsichiatriche, epatite e nefrite (non incluso nei criteri 2019).'),
+ ist:E('in','Anti-istoni','Presenti in oltre il 95% dei lupus da farmaci (idralazina, procainamide, isoniazide, minociclina, anti-TNF) ma anche nel 50-70% dei LES idiopatici. Hanno valore solo con dsDNA negativi e un farmaco compatibile.')};
+ if(x.includes('nessuno')){const r=[E('ok','ENA negativi','Nessun anticorpo del pannello di base.')];if(v('pattern')==='AC2'&&v('dsdna')==='n')r.push(E('ok','Probabile anti-DFS70 isolato','Pattern DFS con ENA e dsDNA negativi: ricercare anti-DFS70 monospecifico. Se isolato, la probabilità di connettivite è molto bassa.'));else if(v('ana')==='320')r.push(E('in','ANA alti con ENA negativi','Possibile anticorpo non incluso nel pannello (nucleolari, anti-sintetasi diversi da Jo-1, DFS70): usare pannelli estesi guidati dal pattern.'));return r}
+ const r=x.map(k=>T[k]);if(x.includes('ro60')&&x.includes('la'))r.push(E('in','SSA + SSB','Associazione tipica della malattia di Sjögren.'));return r}},
+{id:'compl',sec:'Terzo livello',t:'Complemento C3 e C4',type:'radio',show:lupusPath,o:[['0','Normali'],['1','C3 oppure C4 basso'],['2','C3 e C4 bassi']],ev:x=>x==='0'?E('ok','Complemento normale','Non c\'è consumo di complemento.'):E('wa','Ipocomplementemia',`Consumo da immunocomplessi: LES attivo, nefrite. Un C4 molto basso con C3 conservato suggerisce crioglobulinemia o un deficit congenito di C4. Criterio 2019: ${x==='1'?'3 punti':'4 punti'}.`)},
+{id:'coombs',sec:'Terzo livello',t:'Test di Coombs diretto',type:'radio',show:anemia,o:[['n','Negativo'],['e','Positivo con emolisi (reticolociti e LDH alti, aptoglobina bassa)'],['p','Positivo senza emolisi']],ev:x=>x==='e'?E('al','Anemia emolitica autoimmune','Criterio EULAR/ACR 2019 (4 punti). Escludere farmaci, sindromi linfoproliferative e infezioni (Mycoplasma, EBV).'):x==='p'?E('in','Coombs positivo senza emolisi','Non costituisce criterio di classificazione.'):E('ok','Coombs negativo','L\'emolisi autoimmune è improbabile.')},
+{id:'apl',sec:'Terzo livello',t:'Anticorpi antifosfolipidi',type:'multi',show:()=>S('trombosi')||lupusPath()||(num('plt')!=null&&num('plt')<100),o:[['lac','Lupus anticoagulant positivo'],['acl','Anticardiolipina IgG/IgM a titolo medio-alto (≥40 U)'],['b2','Anti-β2-glicoproteina I a titolo medio-alto (≥40 U)'],['nessuno','Tutti negativi']],
+ ev:x=>{if(!x.length)return E('in','In attesa','Selezionare.');if(x.includes('nessuno'))return E('ok','Antifosfolipidi negativi','Nessuna positività.');const r=[E('wa','Antifosfolipidi positivi','Confermare dopo almeno 12 settimane. Criterio 2019 per il LES (2 punti). I criteri ACR/EULAR 2023 per la sindrome da antifosfolipidi richiedono un criterio clinico d\'ingresso, ≥3 punti clinici e ≥3 punti di laboratorio: le IgG a titolo moderato-alto pesano più delle IgM.')];
+ if(x.includes('lac'))r.push(E('in','Lupus anticoagulant','Falsi positivi possibili in corso di anticoagulanti (DOAC, AVK, eparina) e in fase acuta: interpretare con lo specialista dell\'emostasi.'));if(x.length===3)r.push(E('al','Tripla positività','Profilo ad alto rischio trombotico e ostetrico.'));return r}},
+{id:'sscab',sec:'Terzo livello',t:'Pannello sclerodermia esteso',type:'multi',show:()=>anaPos()&&(sscF()||['AC810','AC3','AC29'].includes(v('pattern'))),o:[['rnap3','RNA polimerasi III'],['pmscl','PM/Scl'],['th','Th/To'],['fib','Fibrillarina (U3-RNP)'],['ku','Ku'],['nessuno','Tutti negativi']],
+ ev:x=>{if(!x.length)return E('in','In attesa','Selezionare.');if(x.includes('nessuno'))return E('ok','Pannello negativo','Nessun anticorpo aggiuntivo.');const T={rnap3:E('al','Anti-RNA polimerasi III','Sclerosi sistemica diffusa rapidamente progressiva e rischio di crisi renale sclerodermica: monitorare pressione e creatinina, evitare prednisone ≥15 mg/die. Associazione con neoplasie all\'esordio.'),pmscl:E('wa','Anti-PM/Scl','Overlap sclerodermia-miosite, interstiziopatia.'),th:E('wa','Anti-Th/To','Sclerosi sistemica limitata con rischio di interstiziopatia e ipertensione polmonare.'),fib:E('wa','Anti-fibrillarina','Sclerosi sistemica diffusa, ipertensione polmonare, interessamento cardiaco.'),ku:E('in','Anti-Ku','Sindromi overlap (miosite, SSc, LES).')};return x.map(k=>T[k])}},
+{id:'msa',sec:'Terzo livello',t:'Pannello miositi (anticorpi miosite-specifici)',type:'multi',show:()=>S('debolezza')||S('cutederm')||ckUp()||ena('jo1')||S('ild')||v('pattern')==='cito'||v('cito')==='si',o:[['pl7','PL-7'],['pl12','PL-12'],['ej','EJ'],['oj','OJ'],['mi2','Mi-2'],['tif1','TIF1-γ'],['nxp2','NXP-2'],['mda5','MDA5'],['sae','SAE'],['srp','SRP'],['hmgcr','HMGCR'],['nessuno','Tutti negativi']],
+ ev:x=>{if(!x.length)return E('in','In attesa','Selezionare.');if(x.includes('nessuno'))return E('ok','Pannello negativo','Una miosite sieronegativa è possibile: se il sospetto persiste proseguire con RM, EMG e biopsia.');const sy=['pl7','pl12','ej','oj'].filter(k=>x.includes(k)),r=[];
+ if(sy.length)r.push(E('al','Anti-sintetasi non-Jo-1','Sindrome anti-sintetasi, spesso con interstiziopatia predominante e miosite lieve: HRCT e PFR.'));
+ const T={mi2:E('wa','Anti-Mi-2','Dermatomiosite classica, buona risposta alla terapia.'),tif1:E('al','Anti-TIF1-γ','Dermatomiosite dell\'adulto fortemente associata a neoplasie: screening oncologico esteso secondo IMACS 2023.'),nxp2:E('al','Anti-NXP-2','Dermatomiosite con calcinosi ed edema, rischio neoplastico aumentato: screening oncologico.'),mda5:E('al','Anti-MDA5: urgenza','Dermatomiosite amiopatica con ulcere cutanee e interstiziopatia rapidamente progressiva. Subito HRCT, PFR e ferritina, con valutazione pneumologica e reumatologica immediata.'),sae:E('wa','Anti-SAE','Dermatomiosite con disfagia; possibile associazione neoplastica.'),srp:E('al','Anti-SRP','Miopatia necrotizzante immuno-mediata severa: CK molto alte, disfagia, possibile interessamento cardiaco.'),hmgcr:E('al','Anti-HMGCR','Miopatia necrotizzante, spesso dopo esposizione a statine e progressiva anche dopo la sospensione.')};
+ x.filter(k=>T[k]).forEach(k=>r.push(T[k]));return r}},
+{id:'rfccp',sec:'Terzo livello',t:'Fattore reumatoide e anti-CCP',type:'radio',show:()=>S('artrite'),o:[['n','Entrambi negativi'],['rf','FR positivo, anti-CCP negativo'],['ccp','Anti-CCP positivo (con o senza FR)']],ev:x=>x==='ccp'?E('wa','Anti-CCP positivo','Specificità circa 95% per l\'artrite reumatoide (sierologia fino a 3 punti nei criteri ACR/EULAR 2010). Con ANA e dsDNA positivi considerare un overlap (rhupus).'):x==='rf'?E('in','Solo FR positivo','Poco specifico: frequente nel Sjögren, nella crioglobulinemia mista (HCV), nel LES, nelle infezioni croniche e negli anziani.'):E('ok','Sieronegativo','Un\'artrite reumatoide sieronegativa resta possibile; l\'artropatia del LES è di solito non erosiva.')},
+{id:'capill',sec:'Terzo livello',t:'Videocapillaroscopia periungueale',type:'radio',show:()=>S('raynaud'),o:[['n','Normale'],['s','Pattern sclerodermico (early, active o late)'],['a','Alterazioni aspecifiche']],ev:x=>x==='s'?E('al','Pattern sclerodermico','Criterio ACR/EULAR 2013 (2 punti). Raynaud secondario: con anticorpi SSc-specifici configura una sclerosi sistemica molto precoce (VEDOSS).'):x==='n'?E('ok','Capillaroscopia normale',anaPos()?'Con ANA positivi ripetere nel tempo.':'Con ANA negativi è probabile un Raynaud primario.'):E('in','Alterazioni aspecifiche','Ripetere nel tempo, integrando con gli autoanticorpi.')},
+{id:'hrct',sec:'Terzo livello',t:'HRCT torace',type:'radio',show:()=>S('ild')||ena('scl70')||synth()||has('msa','mda5')||has('sscab','pmscl')||has('sscab','th'),o:[['n','Normale'],['ild','Interstiziopatia (NSIP, UIP, OP)']],ev:x=>x==='ild'?E('al','Interstiziopatia','Interstiziopatia associata a connettivite: PFR con DLCO e valutazione multidisciplinare (ACR/CHEST 2023). Se i criteri di connettivite non sono soddisfatti, valutare IPAF (ERS/ATS 2015).'):E('ok','HRCT normale','Screening negativo. Monitorare con PFR e DLCO nei profili a rischio.')},
+{id:'c_sle',sec:'Criteri',t:'Criteri EULAR/ACR 2019: lupus eritematoso sistemico',type:'score',calc:'sle',show:anaPos},
+{id:'c_ssc',sec:'Criteri',t:'Criteri ACR/EULAR 2013: sclerosi sistemica',type:'score',calc:'ssc',show:()=>sscF()||ena('scl70')||ena('cenpb')||has('sscab','rnap3')||v('capill')==='s'},
+{id:'c_sjo',sec:'Criteri',t:'Criteri ACR/EULAR 2016: malattia di Sjögren',type:'score',calc:'sjo',show:()=>S('sicca')||ena('ro60')},
+{id:'c_iim',sec:'Criteri',t:'Criteri EULAR/ACR 2017: miopatie infiammatorie idiopatiche',type:'score',calc:'iim',show:()=>S('debolezza')||S('cutederm')||ckUp()||ena('jo1')||msaAny()},
+{id:'c_mctd',sec:'Criteri',t:'Criteri di Alarcón-Segovia: connettivite mista',type:'score',calc:'mctd',show:()=>ena('rnp')}
+];
+/* ---------- esami da richiedere ---------- */
+const TK={flog:['VES e PCR','pcr'],emo:['Emocromo con formula','plt'],creat:['Creatinina con eGFR','creat'],urine:['Esame urine con sedimento','urine'],upcr:['Proteinuria 24 h o rapporto proteine/creatinina urinario','upcr'],ck:['CK','ck'],transam:['AST, ALT, LDH','transam'],elfo:['Elettroforesi sieroproteica','elfo'],tsh:['TSH','tsh'],ana:['ANA in IIF su HEp-2 (titolo e pattern ICAP)','ana'],dsdna:['Anti-dsDNA (conferma con Crithidia se positivi)','dsdna'],ena:['Pannello ENA (Sm, U1-RNP, SSA/Ro60, Ro52, SSB/La, Scl-70, CENP-B, Jo-1, ribosoma P)','ena'],compl:['C3 e C4','compl'],coombs:['Coombs diretto, reticolociti, LDH, aptoglobina, bilirubina indiretta','coombs'],apl:['Antifosfolipidi: LAC, aCL e anti-β2GPI IgG/IgM','apl'],sscab:['Pannello sclerodermia esteso (RNA pol III, PM/Scl, Th/To, fibrillarina)','sscab'],msa:['Pannello miositi (anticorpi miosite-specifici e associati)','msa'],rfccp:['Fattore reumatoide e anti-CCP','rfccp'],capill:['Videocapillaroscopia periungueale','capill'],hrct:['HRCT torace','hrct']};
+const ECO='Ecocardiogramma, NT-proBNP, PFR con DLCO';
+const RQ={
+ sintomi:x=>{const h=k=>x.includes(k);if(!x.length)return[];const r=['flog','emo','creat','urine','ck','transam','elfo'];if(!h('nessuno'))r.push('ana');if(h('raynaud'))r.push('capill');if(h('artrite'))r.push('rfccp');if(h('trombosi'))r.push('apl');if(h('ild'))r.push('hrct','PFR con DLCO e saturimetria');if(h('sicca'))r.push('Test di Schirmer');if(h('neuro'))r.push('RM encefalo; EEG e rachicentesi secondo indicazione');if(h('febbre'))r.push('Emocolture e ricerca di focolai infettivi');return r},
+ ves:x=>x>100?['elfo','Immunofissazione sierica e urinaria']:[],
+ pcr:x=>x>50?['Emocolture, procalcitonina e ricerca di focolai infettivi']:[],
+ hb:x=>x<(v('sesso')==='M'?13:12)?['coombs','Ferritina, sideremia, transferrina, vitamina B12, folati']:[],
+ gb:x=>x<4?['Striscio di sangue periferico']:[],
+ plt:x=>x<100?['Striscio periferico (schistociti) e conta su citrato','apl']:[],
+ urine:x=>x==='p'?['upcr']:['s','ps'].includes(x)?['upcr','compl','ANCA (MPO, PR3)','Consulenza nefrologica']:[],
+ upcr:x=>x>=0.5?['compl','dsdna','Valutazione nefrologica per biopsia renale']:[],
+ creat:()=>{const g=egfr();return g!=null&&g<60?['Ecografia renale']:[]},
+ ck:x=>x==='1'?['tsh','Ripetere le CK dopo alcuni giorni di riposo']:['2','3'].includes(x)?['tsh','msa','Aldolasi','Troponina ed ECG',...(x==='3'?['Potassio, mioglobina urinaria']:[]),'RM muscolare ed EMG']:[],
+ transam:x=>x!=='u'?[]:ckUp()?['GGT (normale se l\'origine è muscolare)']:['GGT, fosfatasi alcalina, bilirubina','AMA-M2, ASMA, anti-LKM1','HBsAg, anti-HBc, anti-HCV'],
+ tsh:x=>x>4.5?['FT4 e anticorpi anti-TPO']:[],
+ elfo:x=>x==='mc'?['Immunofissazione sierica e urinaria, catene leggere libere','Crioglobuline, FR, C4']:x==='poly'?['IgG, IgA, IgM']:x==='hypo'?['IgG, IgA, IgM, sottopopolazioni linfocitarie']:[],
+ ana:x=>{if(x==='neg'){const r=[];if(['sicca','debolezza','cutederm','ild'].some(S))r.push('ena');if(S('debolezza')||S('cutederm'))r.push('msa');return r}const r=['dsdna','ena'];if(lupusF())r.push('compl');return r},
+ cito:x=>x==='si'?['ena','msa','AMA-M2']:[],
+ pattern:x=>({AC1:['dsdna','ena',...(dsPos()?[]:['Anti-istoni (se dsDNA negativi e farmaci a rischio)'])],AC2:['Anti-DFS70 monospecifico','dsdna','ena'],AC45:['dsdna','ena'],AC3:['ena','capill',ECO],AC810:['ena','sscab','capill'],AC29:['ena','hrct','PFR con DLCO'],AC6:['Fosfatasi alcalina, GGT, AMA-M2, anti-sp100, anti-gp210'],cito:['ena','msa','AMA-M2'],mix:['dsdna','ena']})[x]||[],
+ dsdna:x=>x==='p'?['Conferma con Crithidia luciliae (CLIFT)','compl']:x==='c'?['compl','urine','upcr']:[],
+ ena:x=>{const h=k=>x.includes(k),r=[];if(h('sm'))r.push('compl','urine');if(h('rnp'))r.push('capill',ECO);if(h('ro60'))r.push('Test di Schirmer, Ocular Staining Score, flusso salivare','Biopsia delle ghiandole salivari minori, se necessaria','In gravidanza: monitoraggio ecocardiografico fetale (16-26 settimane)');if(h('scl70'))r.push('hrct','PFR con DLCO','Ecocardiogramma');if(h('cenpb'))r.push('capill',ECO);if(h('jo1'))r.push('hrct','PFR con DLCO','msa');if(h('ribp'))r.push('compl');if(h('nessuno')){if(v('pattern')==='AC2')r.push('Anti-DFS70 monospecifico');else if(v('ana')==='320')r.push('Pannelli estesi guidati dal pattern (sclerodermia, miositi)')}return r},
+ compl:x=>x!=='0'?['Crioglobuline','urine','upcr']:[],
+ apl:x=>x.length&&!x.includes('nessuno')?['Ripetere gli antifosfolipidi dopo almeno 12 settimane']:[],
+ sscab:x=>{const h=k=>x.includes(k),r=[];if(h('rnap3'))r.push('Monitoraggio di pressione arteriosa e creatinina','Screening oncologico');if(h('pmscl'))r.push('ck','msa');if(h('th')||h('fib'))r.push(ECO);return r},
+ msa:x=>{const h=k=>x.includes(k),r=[];if(['pl7','pl12','ej','oj'].some(h))r.push('hrct','PFR con DLCO');if(h('mda5'))r.push('HRCT e PFR urgenti','Ferritina');if(h('tif1')||h('nxp2')||h('sae'))r.push('Screening oncologico secondo IMACS 2023 (TC torace-addome-pelvi ed esami per età e sesso)');if(h('srp')||h('hmgcr'))r.push('Ecocardiogramma, troponina, RM muscolare');if(h('nessuno'))r.push('RM muscolare, EMG e biopsia muscolare se la diagnosi resta incerta');return r},
+ rfccp:x=>x==='ccp'?['RX mani e piedi, ecografia articolare']:x==='rf'?['Crioglobuline','HBsAg, anti-HCV']:[],
+ capill:x=>x==='s'?['ena','sscab',ECO]:[],
+ hrct:x=>x==='ild'?['PFR con DLCO, test del cammino di 6 minuti','Consulenza pneumologica']:[],
+ c_ssc:s=>scoreOf('ssc',s).t>=9?[ECO,'hrct']:[],
+ c_sjo:s=>{if(scoreOf('sjo',s).t>=4)return[];const r=[];if(!s.includes('focus')&&!s.includes('ro'))r.push('Biopsia delle ghiandole salivari minori');if(!s.includes('sch'))r.push('Test di Schirmer');if(!s.includes('oss'))r.push('Ocular Staining Score (visita oculistica)');if(!s.includes('flow'))r.push('Flusso salivare non stimolato');return r},
+ c_iim:s=>{const bx=s.includes('bx'),t=scoreOf('iim',s).t,P=1/(1+Math.exp((bx?6.49:5.33)-t)),r=[];if(!bx&&P<0.9&&P>=0.3)r.push('RM muscolare, EMG, biopsia muscolare');if(P>=0.55)r.push('Screening oncologico secondo IMACS 2023','hrct','PFR con DLCO');return r},
+ c_mctd:s=>asArr(calcEval('mctd')(s))[0].c==='al'?[ECO,'hrct']:[]
+};
+Q.forEach(q=>{if(q.type==='score')q.ev=calcEval(q.calc);q.rq=RQ[q.id]});
+const SECS=['Definizione','Paziente','Clinica','Flogosi','Primo livello','ANA','Secondo livello','Terzo livello','Criteri','Sintesi'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const asArr=r=>r==null?[]:Array.isArray(r)?r:[r];
+const esHTML=r=>`<div class="es" aria-live="polite">${asArr(r).map(e=>`<div class="e ${e.c}"><b class="k">${e.k}</b>${e.t}</div>`).join('')}</div>`;
+const curVal=q=>A[q.id];
+const isDone=qid=>vis[qid]&&A[qid]!==undefined&&A[qid]!=='nd';
+function reqOf(q){const x=A[q.id];if(x===undefined||x==='nd'||!q.rq)return[];let r=[];try{r=q.rq(x)||[]}catch(e){}return[...new Set(r)]}
+const reqLabel=k=>TK[k]?TK[k][0]:k;
+const reqDone=k=>TK[k]?isDone(TK[k][1]):false;
+function reqHTML(list){if(!list.length)return'';return`<div class="rq"><b class="k">Esami da richiedere</b><ul>${list.map(k=>`<li class="${reqDone(k)?'got':''}">${reqLabel(k)}${reqDone(k)?' <small>già inserito</small>':''}</li>`).join('')}</ul></div>`}
+function evalQ(q){const x=curVal(q);if(x===undefined)return null;if(x==='nd')return E('in','Non disponibile','Dato non disponibile: il percorso prosegue. Interpretare con cautela i passi successivi.');try{return q.ev(x)}catch(err){return E('in','—','Esito non calcolabile.')}}
+const RAW={};
+function card(q,active){const x=curVal(q);let b='';
+ if(q.type==='num')b=`<div class="row"><input class="n" id="in-${q.id}" inputmode="decimal" autocomplete="off" value="${esc(RAW[q.id]!==undefined?RAW[q.id]:typeof A[q.id]==='number'?String(A[q.id]).replace('.',','):'')}" aria-label="${esc(q.t)}"><span class="unit">${q.unit}</span><button class="btn gh" id="nd-${q.id}" data-nd="${q.id}" aria-pressed="${A[q.id]==='nd'}">Non disponibile</button></div>`;
+ else if(q.type==='radio')b=`<div class="opts" role="radiogroup">${q.o.map(([k,l])=>`<button class="op" id="b-${q.id}-${k}" data-r="${q.id}" data-v="${k}" aria-pressed="${A[q.id]===k}">${l}</button>`).join('')}<button class="op" id="nd-${q.id}" data-nd="${q.id}" aria-pressed="${A[q.id]==='nd'}">Non eseguito</button></div>`;
+ else if(q.type==='multi'){const s=Array.isArray(x)?x:[];b=`<div class="opts">${q.o.map(([k,l])=>`<button class="op" id="b-${q.id}-${k}" data-m="${q.id}" data-v="${k}" aria-pressed="${s.includes(k)}">${l}</button>`).join('')}${q.id==='sintomi'?'':`<button class="op" id="nd-${q.id}" data-nd="${q.id}" aria-pressed="${A[q.id]==='nd'}">Non eseguito</button>`}</div>`}
+ else if(q.type==='score'){const s=Array.isArray(x)?x:[];const bx=s.includes('bx');const{t}=scoreOf(q.calc,s);
+  b=`<p class="help">Voci precompilate dai dati inseriti: verificare e completare.${q.calc==='sle'?' Criterio d\'ingresso ANA ≥1:80: soddisfatto.':''}</p>`+CALC[q.calc].dom.map(dm=>`<div class="dom">${dm.d}</div><div class="opts">${dm.it.map(([k,l,p])=>{const pp=Array.isArray(p)?p[bx?1:0]:p;const lab=q.calc==='mctd'||k==='incl'||k==='bx'?'':pp==null?'<small>solo con biopsia</small>':`<small>${String(pp).replace('.',',')} pt</small>`;return`<button class="op" id="b-${q.id}-${k}" data-m="${q.id}" data-v="${k}" aria-pressed="${s.includes(k)}">${l}${lab}</button>`}).join('')}</div>`).join('')+
+  (q.calc==='mctd'?'':`<div style="margin-top:12px" class="tot">${String(t).replace('.',',')} punti</div>`)}
+ const ev=evalQ(q);
+ return `<section class="card${active?' active':''}" id="q-${q.id}"><div class="sec">${q.sec}</div><h2>${q.t}</h2>${q.help?`<p class="help">${q.help}</p>`:''}${b}${ev?esHTML(ev):''}${reqHTML(reqOf(q))}</section>`}
+function ansLabel(q){const x=A[q.id];if(x==='nd')return'n.d.';if(q.type==='num')return`${String(x).replace('.',',')} ${q.unit}`;if(q.type==='radio')return(q.o.find(o=>o[0]===x)||['',x])[1];if(q.type==='multi')return x.map(k=>(q.o.find(o=>o[0]===k)||['',k])[1]).join(', ');if(q.type==='score'){const{t}=scoreOf(q.calc,x);return q.calc==='mctd'?`${x.filter(k=>k!=='rnp').length} criteri clinici`:`${String(t).replace('.',',')} punti`}return''}
+const rank={al:3,wa:2,in:1,ok:0};
+function worst(q){const r=asArr(evalQ(q));return r.reduce((m,e)=>rank[e.c]>rank[m]?e.c:m,'ok')}
+function pendingReq(){const all=[];for(const q of Q){if(!vis[q.id])continue;for(const k of reqOf(q))if(!all.includes(k)&&!reqDone(k))all.push(k)}return all}
+function summary(){const rows=[],cls=[],flags=[];
+ for(const q of Q){if(!vis[q.id]||A[q.id]===undefined)continue;const w=worst(q);rows.push({q,w});if(q.type==='score'&&A[q.id]!=='nd'){const r=asArr(evalQ(q))[0];cls.push({t:q.t.split(': ')[1],r})}}
+ const met=cls.filter(c=>c.r.c==='al');
+ if(has('msa','mda5'))flags.push('Anti-MDA5: rischio di interstiziopatia rapidamente progressiva, valutazione urgente.');
+ if(has('sscab','rnap3'))flags.push('Anti-RNA polimerasi III: monitorare pressione arteriosa e creatinina (crisi renale sclerodermica).');
+ if(['s','ps'].includes(v('urine'))||(num('upcr')!=null&&num('upcr')>=0.5))flags.push('Interessamento renale: consulenza nefrologica e valutazione della biopsia.');
+ if(egfr()!=null&&egfr()<30)flags.push('eGFR <30 mL/min/1,73 m².');
+ if(num('plt')!=null&&num('plt')<50)flags.push('Piastrine <50.000/µL.');
+ if(v('ck')==='3')flags.push('CK oltre 10 volte il limite: controllare funzione renale, potassio e troponina.');
+ if(S('neuro'))flags.push('Manifestazioni neuropsichiatriche.');
+ if(v('hrct')==='ild')flags.push('Interstiziopatia documentata.');
+ const ap=v('apl');if(Array.isArray(ap)&&ap.length===3)flags.push('Tripla positività antifosfolipidi.');
+ if(has('msa','tif1')||has('msa','nxp2'))flags.push('Miosite con anticorpi associati a neoplasia: screening oncologico.');
+ let orient;
+ if(met.length)orient=E('al','Orientamento',`Criteri soddisfatti per: <strong>${met.map(c=>c.t).join(', ')}</strong>. ${met.length>1?'Più criteri soddisfatti: considerare una sindrome overlap. ':''}Inviare a valutazione reumatologica per conferma diagnostica, stadiazione e terapia.`);
+ else if(v('ana')==='neg'&&!(Array.isArray(v('ena'))&&v('ena').some(k=>k!=='nessuno'))&&!msaAny())orient=E('ok','Orientamento','Connettivite sistemica improbabile allo stato attuale. Considerare diagnosi alternative: fibromialgia, artrosi, infezioni virali (parvovirus B19, HCV, HBV, HIV), ipotiroidismo, farmaci, neoplasie. Rivalutare se compaiono nuovi segni.');
+ else if((anaPos()||(Array.isArray(v('ena'))&&v('ena').some(k=>k!=='nessuno')))&&!S('nessuno'))orient=E('wa','Orientamento','Autoimmunità con clinica suggestiva ma nessun criterio classificativo soddisfatto. Possibile fase precoce di una connettivite o connettivite indifferenziata (UCTD, Mosca 1999: segni di connettivite, ANA positivi in almeno 2 occasioni, durata ≥3 anni, criteri di malattia definita non soddisfatti). Valutazione reumatologica e follow-up ogni 6-12 mesi.');
+ else orient=E('in','Orientamento','Quadro non conclusivo: integrare i dati mancanti e rivalutare nel tempo.');
+ const pend=pendingReq();
+ SUM={rows,orient,flags,cls,pend};
+ return `<section class="card active" id="q-sum"><div class="sec">Sintesi</div><h2>Sintesi del percorso</h2>${esHTML([orient,...(flags.length?[E('al','Segnali di allarme',flags.join('<br>'))]:[])])}
+ ${pend.length?`<div class="rq"><b class="k">Richiesta esami complessiva (non ancora eseguiti)</b><ul>${pend.map(k=>`<li>${reqLabel(k)}</li>`).join('')}</ul></div>`:''}
+ <h3>Risultati</h3><table class="stack"><thead><tr><th>Voce</th><th>Risultato</th><th>Esito</th></tr></thead><tbody>${rows.map(({q,w})=>`<tr><td>${q.t}</td><td>${esc(ansLabel(q))}</td><td><span class="dot ${w}"></span>${{ok:'nella norma',in:'informativo',wa:'da approfondire',al:'rilevante'}[w]}</td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:14px"><button class="btn" id="copy">Copia la sintesi</button><button class="btn gh" id="reset">Nuovo paziente</button><span id="cmsg" class="help" style="margin:0"></span></div></section>`}
+let SUM=null;
+function plain(){const strip=s=>s.replace(/<br>/g,'; ').replace(/<[^>]+>/g,'');let t=`CONNETTIVITI – percorso diagnostico (v1.3)\nData: ${new Date().toLocaleDateString('it-IT')}\n\n${SUM.orient.k}: ${strip(SUM.orient.t)}\n`;if(SUM.flags.length)t+=`Segnali di allarme: ${SUM.flags.join(' ')}\n`;if(SUM.pend.length)t+='\nEsami da richiedere:\n'+SUM.pend.map(k=>`- ${reqLabel(k)}`).join('\n')+'\n';t+='\nRisultati:\n'+SUM.rows.map(({q})=>`- ${q.t}: ${ansLabel(q)}`).join('\n');t+='\n\nIdeato dal dr. C.Briglia (cesarebriglia@gmail.com) con l\'apporto di Claude - Antropic';return t}
+let prevIds=new Set();
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function render(opt={}){vis={};let h='',act=null,secNow='Sintesi';const ids=[];
+ for(const q of Q){let sh=true;try{sh=q.show?!!q.show():true}catch(e){sh=false}vis[q.id]=sh;if(!sh)continue;
+  if(q.type==='score'&&A[q.id]===undefined)A[q.id]=CALC[q.calc].pre();
+  const ans=A[q.id]!==undefined;h+=card(q,!ans);ids.push(q.id);if(!ans){act=q.id;secNow=q.sec;break}}
+ if(!act){h+=summary();ids.push('sum');secNow='Sintesi'}
+ CUR={act,sec:act?secNow:null};
+ const ae=document.activeElement,aid=ae&&ae.id,sel=ae&&ae.tagName==='INPUT'?[ae.selectionStart,ae.selectionEnd]:null;
+ $('#app').innerHTML=h;
+ if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+ const si=SECS.indexOf(secNow);$('#steps').innerHTML=SECS.map((s,i)=>`<span class="${i===si?'on':i<si?'done':''}">${s}</span>`).join('');
+ const fresh=ids.find(i=>!prevIds.has(i));prevIds=new Set(ids);
+ if(opt.scroll&&fresh){const el=document.getElementById('q-'+fresh);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:smooth(),block:'nearest'})}
+ if(!$('#schema').hidden)updateSchema();
+ if(opt.focusNext&&act){const inp=document.getElementById('in-'+act);if(inp)inp.focus({preventScroll:true})}}
+const TM={};
+function commitNum(id,move){clearTimeout(TM[id]);const el=document.getElementById('in-'+id);if(!el)return;const raw=el.value.trim();RAW[id]=el.value;
+ if(raw===''){if(A[id]!==undefined&&A[id]!=='nd'){delete A[id];render()}return}
+ const n=parseFloat(raw.replace(',','.'));if(!isFinite(n)||n<0||!/^\d*[.,]?\d*$/.test(raw)){el.setAttribute('aria-invalid','true');return}
+ el.removeAttribute('aria-invalid');if(A[id]===n&&!move)return;A[id]=n;render({scroll:true,focusNext:move})}
+document.addEventListener('input',ev=>{if(ev.target.matches('input.n')){const id=ev.target.id.slice(3);RAW[id]=ev.target.value;clearTimeout(TM[id]);TM[id]=setTimeout(()=>commitNum(id,false),800)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input.n')){ev.preventDefault();commitNum(ev.target.id.slice(3),true)}});
+document.addEventListener('change',ev=>{if(ev.target.matches('input.n'))commitNum(ev.target.id.slice(3),false)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='start'){started=true;$('#start').hidden=true;render({scroll:true});return}
+ if(b.id==='reset'){for(const k in A)delete A[k];for(const k in RAW)delete RAW[k];prevIds=new Set();render();window.scrollTo(0,0);return}
+ if(b.id==='copy'){const m=$('#cmsg');navigator.clipboard.writeText(plain()).then(()=>m.textContent='Sintesi copiata negli appunti.',()=>m.textContent='Copia non consentita da questo browser.');return}
+ if(d.nd){A[d.nd]='nd';delete RAW[d.nd];render({scroll:true});return}
+ if(d.r){A[d.r]=d.v;render({scroll:true});return}
+ if(d.m){const id=d.m,q=Q.find(z=>z.id===id);let s=(Array.isArray(A[id])?A[id]:[]).slice();const k=d.v;
+  if(s.includes(k))s=s.filter(z=>z!==k);else{if(k==='nessuno')s=['nessuno'];else{s=s.filter(z=>z!=='nessuno');s.push(k);if(q.type==='score'){const dm=CALC[q.calc].dom.find(g=>g.it.some(i=>i[0]===k));if(dm.max)s=s.filter(z=>z===k||!dm.it.some(i=>i[0]===z))}}}
+  if(!s.length&&q.type==='multi')delete A[id];else A[id]=s;render();return}
+});
+
+
+/* ---------- schema del percorso ---------- */
+let CUR={act:null,sec:null};
+function schemaState(){const st={},set=(n,c)=>{st[n]=c};const neg=v('ana')==='neg',end=started&&!CUR.act;
+ if(A.sintomi!==undefined)set('sosp','done');if(S('nessuno'))set('nosint','done');
+ if(v('elfo')!==undefined)set('l1','done');if(v('ana')!==undefined)set('ana','done');
+ if(neg)set('neg','done');if(anaPos())set('pos','done');
+ if(neg&&v('cito')!==undefined)set('fen','done');
+ if(anaPos()&&v('dsdna')!==undefined)set('l2','done');
+ if(neg&&end&&!(Array.isArray(v('ena'))&&v('ena').some(k=>k!=='nessuno'))&&!msaAny())set('nope','done');
+ if(['compl','coombs','apl','sscab','msa','rfccp','capill','hrct'].some(isDone))set('l3','done');
+ if(Q.some(q=>q.type==='score'&&vis[q.id]))set('crit','done');if(end)set('sint','done');
+ let cur='sosp';const a=CUR.act,sec=CUR.sec;
+ if(started){if(!a)cur='sint';else if(sec==='Paziente'||sec==='Clinica')cur='sosp';else if(sec==='Flogosi'||sec==='Primo livello')cur='l1';else if(a==='cito')cur='neg';else if(a==='pattern')cur='pos';else if(sec==='ANA')cur='ana';else if(a==='ena'&&!anaPos())cur='fen';else if(sec==='Secondo livello')cur='l2';else if(sec==='Terzo livello')cur='l3';else cur='crit'}
+ st[cur]=(st[cur]?st[cur]+' ':'')+'cur';
+ const ab={le:dsPos()||ena('sm'),ssc:ena('scl70')||ena('cenpb')||has('sscab','rnap3'),sjo:ena('ro60'),iim:ena('jo1')||msaAny(),mctd:ena('rnp')};
+ const cm={le:'c_sle',ssc:'c_ssc',sjo:'c_sjo',iim:'c_iim',mctd:'c_mctd'};
+ for(const k in ab){if(ab[k])set('ab-'+k,'done');const q=Q.find(z=>z.id===cm[k]);if(vis[q.id]&&A[q.id]!==undefined){const r=asArr(evalQ(q))[0];set('cr-'+k,r&&r.c==='al'?'done met':'done')}}
+ return st}
+function updateSchema(){const st=schemaState();document.querySelectorAll('#schema [data-n]').forEach(g=>{g.setAttribute('class','fn '+[...g.classList].filter(c=>c.startsWith('k-'))[0]+(st[g.dataset.n]?' '+st[g.dataset.n]:''))})}
+let lastFocus=null;
+function openSchema(){lastFocus=document.activeElement;updateSchema();$('#schema').hidden=false;$('#schClose').focus()}
+function closeSchema(){$('#schema').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener('click',ev=>{const t=ev.target;if(t.closest('#schOpen,#schOpen2')){openSchema();return}if(t.closest('#schClose')||t.id==='schema')closeSchema()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#schema').hidden)closeSchema()});
+/* ---------- immagine HEp-2 ---------- */
+const svg=$('#hep2');
+const draw=()=>{const W=svg.clientWidth||600,H=svg.clientHeight||300;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ let g=`<defs><radialGradient id="nu" cx="45%" cy="40%"><stop offset="0" stop-color="#b8ff9a"/><stop offset=".6" stop-color="#4fcf45"/><stop offset="1" stop-color="#1d6a1f"/></radialGradient><radialGradient id="cy"><stop offset="0" stop-color="#1b3a1c"/><stop offset="1" stop-color="#050807" stop-opacity="0"/></radialGradient><filter id="gl"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="${W}" height="${H}" fill="#050807"/>`;
+ const n=Math.max(8,Math.round(W*H/9000));const cells=[];
+ for(let i=0;i<n*3&&cells.length<n;i++){const r=22+rnd()*16,x=r+rnd()*(W-2*r),y=r+rnd()*(H-2*r);if(cells.every(c=>Math.hypot(c.x-x,c.y-y)>c.r+r+6))cells.push({x,y,r,a:rnd()*180})}
+ cells.forEach((c,i)=>{g+=`<circle cx="${c.x}" cy="${c.y}" r="${c.r*1.6}" fill="url(#cy)"/>`;
+  if(i===2){g+=`<g transform="rotate(${c.a} ${c.x} ${c.y})"><ellipse cx="${c.x}" cy="${c.y}" rx="${c.r*.28}" ry="${c.r*.95}" fill="#c9ff9e" filter="url(#gl)"/><ellipse cx="${c.x}" cy="${c.y}" rx="${c.r*.2}" ry="${c.r*.85}" fill="#d8ffb8"/></g>`;return}
+  g+=`<g transform="rotate(${c.a} ${c.x} ${c.y})"><ellipse cx="${c.x}" cy="${c.y}" rx="${c.r}" ry="${c.r*.78}" fill="url(#nu)" opacity=".92" filter="url(#gl)"/><ellipse cx="${c.x}" cy="${c.y}" rx="${c.r*.96}" ry="${c.r*.74}" fill="url(#nu)" opacity=".85"/>`;
+  for(let k=0;k<26;k++){const t=rnd()*6.283,d=Math.sqrt(rnd())*.85;g+=`<circle cx="${c.x+Math.cos(t)*d*c.r}" cy="${c.y+Math.sin(t)*d*c.r*.76}" r="${.8+rnd()*1.3}" fill="#eaffd8" opacity="${.35+rnd()*.5}"/>`}
+  g+=`<ellipse cx="${c.x+c.r*.25}" cy="${c.y-c.r*.1}" rx="${c.r*.16}" ry="${c.r*.12}" fill="#0d2a0e" opacity=".55"/></g>`});
+ svg.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+$('#steps').innerHTML=SECS.map((s,i)=>`<span class="${i===0?'on':''}">${s}</span>`).join('');
+}
+document.addEventListener('click',ev=>{if(ev.target.closest('#schPrint')){document.getElementById('schDate').textContent=new Date().toLocaleString('it-IT');document.documentElement.classList.add('schprint');setTimeout(()=>window.print(),60)}});window.addEventListener('afterprint',()=>document.documentElement.classList.remove('schprint'));
+</script>
+</body>
+</html>

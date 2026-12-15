@@ -37,7 +37,11 @@ main{max-width:1000px;margin:0 auto;padding:20px 24px 60px;}
 .card h3{margin-top:0;color:var(--navy);border-bottom:2px solid var(--border);padding-bottom:8px;font-size:1.05rem;}
 .card h4{color:var(--blue);margin-bottom:6px;font-size:.95rem;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}
+  nav.entities{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px;}
+  nav.entities button{white-space:nowrap;flex:0 0 auto;}
+  main{padding:14px 12px 50px;}
+  table{font-size:.8rem;}}
 
 table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0;}
 th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top;}
@@ -73,14 +77,27 @@ ul{padding-left:20px;} li{margin-bottom:3px;}
 .printbar{text-align:right;margin-bottom:10px;}
 .printbar button{background:var(--navy);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.82rem;}
 sup.ref{font-size:.7rem;color:var(--blue);font-weight:700;margin-left:2px;white-space:nowrap;}
+.badge sup.ref{color:#fff;}
+.print-title{display:none;}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+.table-wrap{overflow-x:auto;}
+.version{font-size:.75rem;opacity:.8;margin-top:2px;}
 .credit{font-size:.8rem;opacity:.95;margin-top:6px;font-weight:600;}
 .refhint{font-size:.78rem;color:var(--muted);margin:2px 0 6px;}
 footer{text-align:center;font-size:.72rem;color:var(--muted);padding:20px;}
 
 @media print{
   nav.entities,.subtabs,.printbar{display:none!important;}
-  .entity{display:block!important;}
+  .entity{display:block!important;break-before:page;}
+  .entity:first-child{break-before:auto;}
   .subpanel{display:block!important;}
+  .print-title{display:block;color:var(--navy);}
+  h2.print-title{font-size:1.3rem;border-bottom:3px solid var(--navy);padding-bottom:4px;}
+  h3.print-title{font-size:1rem;margin:14px 0 6px;color:var(--teal);}
+  .card{break-inside:avoid;box-shadow:none;}
+  header{background:none;color:#000;padding:0 0 10px;}
+  main{max-width:none;padding:0;}
+  a{color:inherit;text-decoration:none;}
   body{background:#fff;}
 }
 </style>
@@ -91,13 +108,14 @@ footer{text-align:center;font-size:.72rem;color:var(--muted);padding:20px;}
   <h1>Infezioni Osteoarticolari</h1>
   <p>Percorso diagnostico-terapeutico basato su linee guida internazionali — UOC Medicina, ASL Latina</p>
   <p class="credit">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</p>
+  <p class="version">Creazione: ottobre 2026 · Versione 1.3 · Ultima revisione: 15/12/2026</p>
 </header>
 
 <nav class="entities" id="entityNav"></nav>
 
 <main id="main"></main>
 
-<footer>Strumento di supporto decisionale clinico. Non sostituisce il giudizio clinico individuale. Verificare sempre le linee guida aggiornate e le politiche locali di antibiotico-stewardship.<br><strong>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</strong></footer>
+<footer>Strumento di supporto decisionale clinico. Non sostituisce il giudizio clinico individuale. Verificare sempre le linee guida aggiornate e le politiche locali di antibiotico-stewardship.<br><strong>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</strong><br>Creazione: ottobre 2026 · Versione 1.3 · Ultima revisione: 15/12/2026</footer>
 
 <script>
 /* ============================================================
@@ -128,7 +146,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     const div = document.createElement("div");
     div.className = "entity" + (i===0?" active":"");
     div.id = "ent-"+e.id;
-    div.innerHTML = BUILDERS[e.id]();
+    div.innerHTML = '<h2 class="print-title">'+e.label+'</h2>' + BUILDERS[e.id]();
     main.appendChild(div);
   });
   ENTITIES.forEach(e=>initSubtabs(e.id));
@@ -155,6 +173,15 @@ function initSubtabs(entId){
   tabBtns.forEach(btn=>{
     btn.type = "button";
     btn.setAttribute("role","tab");
+    btn.setAttribute("aria-controls", btn.dataset.target);
+    const panel = root.querySelector("#"+btn.dataset.target);
+    if(panel){
+      panel.setAttribute("role","tabpanel");
+      const t = document.createElement("h3");
+      t.className = "print-title";
+      t.textContent = btn.textContent;
+      panel.insertBefore(t, panel.firstChild);
+    }
     btn.setAttribute("aria-selected", btn.classList.contains("active") ? "true" : "false");
     btn.onclick = ()=>{
       tabBtns.forEach(b=>{ b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
@@ -197,7 +224,8 @@ return `
         <ul>
           <li>VES e PCR (sensibilità elevata, utili anche nel follow-up) <sup class="ref">[1]</sup></li>
           <li>Emocolture ×2 prima di iniziare antibiotici, se paziente stabile</li>
-          <li>Non è necessaria l'aspirazione discale se emocolture positive per <i>S. aureus</i> con RM compatibile</li>
+          <li>Sierologia per <i>Brucella</i> (ed emocolture con incubazione prolungata) nei quadri subacuti in area endemica — l'Italia centro-meridionale lo è <sup class="ref">[1]</sup></li>
+          <li>Non è necessaria l'aspirazione discale se emocolture positive per <i>S. aureus</i>, <i>S. lugdunensis</i> o <i>Brucella</i> (o sierologia per Brucella fortemente positiva in area endemica) con RM compatibile <sup class="ref">[1]</sup></li>
         </ul>
       </div>
       <div>
@@ -235,7 +263,7 @@ return `
         </div>
       </div>
       <div class="arrow">↓</div>
-      <div class="fnode decision">Emocolture positive (S. aureus) + RM compatibile?</div>
+      <div class="fnode decision">Emocolture positive (S. aureus, S. lugdunensis, Brucella) + RM compatibile?</div>
       <div class="branch">
         <div><div class="fnode action">SÌ → terapia mirata, biopsia non necessaria</div></div>
         <div><div class="fnode">NO → biopsia disco-vertebrale image-guided</div></div>
@@ -277,20 +305,22 @@ return `
       <p style="font-size:.85rem;">La linea guida non indica un regime empirico unico obbligatorio: l'obiettivo è coprire <i>S. aureus</i> (incluso MRSA) e i bacilli Gram-negativi più frequenti, in attesa dell'antibiogramma. Schema ragionevole, coerente con la pratica clinica corrente:</p>
       <table style="margin:6px 0;">
         <tr><th>Componente</th><th>Farmaco</th><th>Razionale</th></tr>
-        <tr><td>Copertura Gram+ (incl. MRSA)</td><td>Vancomicina EV (target su trough/AUC)</td><td>Patogeno più frequente in assoluto nella OVN</td></tr>
+        <tr><td>Copertura Gram+ (incl. MRSA)</td><td>Vancomicina EV (TDM: AUC 400–600 mg·h/L)</td><td>Patogeno più frequente in assoluto nella OVN</td></tr>
         <tr><td>Copertura Gram-negativi</td><td>Ceftriaxone EV (o cefepime/piperacillina-tazobactam se rischio Pseudomonas: recente strumentazione urinaria/spinale, immunosoppressione, provenienza da RSA)</td><td>Copre Enterobacterales, principali agenti Gram-negativi nella OVN</td></tr>
       </table>
       <p style="font-size:.8rem;color:var(--muted);">Rivalutare e ristringere lo spettro (de-escalation) appena disponibile l'esito colturale/istologico.</p>
     </div>
     <table>
       <tr><th>Patogeno</th><th>Terapia di prima scelta</th><th>Alternative</th></tr>
-      <tr><td>MSSA / streptococchi</td><td>Oxacillina o cefazolina EV</td><td>Clindamicina, vancomicina se allergia</td></tr>
-      <tr><td>MRSA</td><td>Vancomicina EV (target trough/AUC)</td><td>Daptomicina</td></tr>
+      <tr><td>MSSA</td><td>Oxacillina o cefazolina EV</td><td>Vancomicina, daptomicina o clindamicina se allergia ai beta-lattamici</td></tr>
+      <tr><td>Streptococchi beta-emolitici / penicillino-sensibili</td><td>Penicillina G o ceftriaxone EV</td><td>Vancomicina se allergia</td></tr>
+      <tr><td>MRSA</td><td>Vancomicina EV (TDM: AUC 400–600 mg·h/L)</td><td>Daptomicina, linezolid</td></tr>
       <tr><td>Enterobacterales (sensibili)</td><td>Ceftriaxone EV</td><td>Fluorochinolone orale (ciprofloxacina/levofloxacina) — <span class="badge b-warn">uso ristretto, restrizioni EMA/AIFA <sup class="ref">[4]</sup></span></td></tr>
       <tr><td>Pseudomonas aeruginosa</td><td>Cefepime o piperacillina-tazobactam</td><td>Meropenem</td></tr>
+      <tr><td>Brucella spp.</td><td>Doxiciclina orale + aminoglicoside (streptomicina o gentamicina) nelle prime 2-3 settimane</td><td>Doxiciclina + rifampicina — durata <b>3 mesi</b></td></tr>
     </table>
-    <div class="note"><b>Durata:</b> la maggior parte dei pazienti guarisce con <b>6 settimane</b> di terapia antimicrobica (EV o orale ad alta biodisponibilità); non è raccomandato prolungare oltre le 6 settimane in assenza di complicanze (ascesso non drenato, endocardite associata, immunosoppressione severa). <sup class="ref">[1][2][3]</sup></div>
-    <div class="warn">Doxiciclina EV non disponibile in Italia: per regimi che la prevedono come opzione, utilizzare la formulazione orale se il paziente è in grado di assumerla, o selezionare alternativa.</div>
+    <div class="note"><b>Durata:</b> la maggior parte dei pazienti guarisce con <b>6 settimane</b> di terapia antimicrobica (EV o orale ad alta biodisponibilità); non è raccomandato prolungare oltre le 6 settimane in assenza di complicanze (ascesso non drenato, endocardite associata, immunosoppressione severa). Fa eccezione la spondilodiscite brucellare (<b>3 mesi</b>). <sup class="ref">[1][2][3]</sup></div>
+    <div class="warn">Doxiciclina EV non disponibile in Italia: nel regime per Brucella utilizzare la formulazione orale (biodisponibilità elevata) se il paziente è in grado di assumerla, altrimenti concordare un'alternativa con l'infettivologo.</div>
   </div>
   <div class="card">
     <h3>Monitoraggio della risposta</h3>
@@ -309,7 +339,7 @@ return `
       <tr><th>Indicazione</th><th>Forza raccomandazione</th></tr>
       <tr><td>Deficit neurologico progressivo, deformità progressiva, instabilità spinale (con o senza dolore) nonostante terapia adeguata</td><td><span class="badge b-strong">Forte, evidenza bassa</span></td></tr>
       <tr><td>Batteriemia persistente/ricorrente (senza fonte alternativa) o dolore in peggioramento nonostante terapia medica appropriata</td><td><span class="badge b-weak">Debole, evidenza bassa</span></td></tr>
-      <tr><td>Debridement/stabilizzazione routinaria in assenza delle condizioni sopra</td><td><span class="badge b-warn">Sconsigliato</span></td></tr>
+      <tr><td>Debridement/stabilizzazione per il solo peggioramento dell'imaging osseo a 4-6 settimane, se clinica e indici di flogosi sono in miglioramento</td><td><span class="badge b-warn">Sconsigliato (debole, evidenza bassa)</span></td></tr>
     </table>
   </div>
 </div>
@@ -383,21 +413,24 @@ return `
   <div class="card">
     <h3>Interpretazione del liquido sinoviale <sup class="ref">[3]</sup></h3>
     <div class="calcbox">
-      <label>Conta leucocitaria liquido sinoviale (cellule/mm³)</label>
-      <input type="number" id="wbcSyn" placeholder="es. 55000">
-      <label>Percentuale neutrofili (%)</label>
-      <input type="number" id="pmnSyn" placeholder="es. 90">
+      <label for="wbcSyn">Conta leucocitaria liquido sinoviale (cellule/mm³)</label>
+      <input type="number" id="wbcSyn" min="0" step="100" inputmode="numeric" placeholder="es. 55000">
+      <label for="pmnSyn">Percentuale neutrofili (%) — facoltativa</label>
+      <input type="number" id="pmnSyn" min="0" max="100" step="1" inputmode="numeric" placeholder="es. 90">
       <button onclick="calcSynovial()" style="margin-top:10px;background:var(--teal);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Valuta</button>
-      <div id="synResult"></div>
+      <div id="synResult" aria-live="polite"></div>
     </div>
     <table>
-      <tr><th>Conta leucocitaria</th><th>Interpretazione orientativa</th></tr>
-      <tr><td>&lt; 25.000/mm³</td><td>Bassa probabilità di artrite settica (non la esclude)</td></tr>
-      <tr><td>25.000–50.000/mm³</td><td>Zona intermedia — correlare con clinica, Gram, PMN%</td></tr>
-      <tr><td>&gt; 50.000/mm³ con PMN &gt; 90%</td><td>Alta probabilità di artrite settica</td></tr>
-      <tr><td>In portatore di protesi</td><td>Soglie diagnostiche differenti — vedi sezione PJI</td></tr>
+      <tr><th>Reperto</th><th>LR per artrite settica <sup class="ref">[3]</sup></th><th>Interpretazione orientativa</th></tr>
+      <tr><td>&lt; 25.000/mm³</td><td>0,32</td><td>Probabilità ridotta (non la esclude)</td></tr>
+      <tr><td>≥ 25.000/mm³</td><td>2,9</td><td>Zona intermedia — correlare con clinica, Gram, PMN%</td></tr>
+      <tr><td>&gt; 50.000/mm³</td><td>7,7</td><td>Alta probabilità</td></tr>
+      <tr><td>&gt; 100.000/mm³</td><td>28</td><td>Probabilità molto alta</td></tr>
+      <tr><td>PMN ≥ 90%</td><td>3,4</td><td>Aumenta la probabilità, a qualsiasi conta</td></tr>
+      <tr><td>PMN &lt; 90%</td><td>0,34</td><td>Riduce la probabilità (non esclude)</td></tr>
+      <tr><td>In portatore di protesi</td><td>—</td><td>Soglie diagnostiche differenti — vedi sezione PJI</td></tr>
     </table>
-    <div class="note">Questi valori sono orientativi (criteri storici derivati da studi su ginocchio nativo); vanno sempre integrati con quadro clinico, fattori di rischio, Gram e coltura secondo il giudizio clinico.</div>
+    <div class="note">Questi valori sono orientativi (likelihood ratio da metanalisi su articolazioni native; anche le artriti da cristalli possono superare 50.000/mm³ con PMN &gt; 90%, e la presenza di cristalli non esclude l'infezione); vanno sempre integrati con quadro clinico, fattori di rischio, Gram e coltura secondo il giudizio clinico.</div>
   </div>
 </div>
 
@@ -423,7 +456,7 @@ return `
     <table>
       <tr><th>Scenario</th><th>Terapia empirica</th><th>Note</th></tr>
       <tr><td>Cocchi Gram+ al Gram, o nessun fattore di rischio MRSA</td><td>Oxacillina o cefazolina EV</td><td>Copre stafilococchi meticillino-sensibili e streptococchi</td></tr>
-      <tr><td>Fattori di rischio MRSA (colonizzazione nota, prevalenza locale elevata, dialisi, ospedalizzazione recente)</td><td>Vancomicina EV (target su trough/AUC)</td><td>Sostituire con beta-lattamico anti-stafilococcico se coltura conferma MSSA</td></tr>
+      <tr><td>Fattori di rischio MRSA (colonizzazione nota, prevalenza locale elevata, dialisi, ospedalizzazione recente)</td><td>Vancomicina EV (TDM: AUC 400–600 mg·h/L)</td><td>Sostituire con beta-lattamico anti-stafilococcico se coltura conferma MSSA</td></tr>
       <tr><td>Bacilli Gram-negativi al Gram, anziano, immunodepresso, infezione post-procedurale</td><td>Ceftriaxone EV; cefepime o piperacillina-tazobactam se rischio Pseudomonas (tossicodipendenza EV, ferita penetrante, immunosoppressione)</td><td>Associare copertura Gram+ empirica se Gram non dirimente</td></tr>
       <tr><td>Sospetta artrite gonococcica disseminata (giovane, sessualmente attivo, poliartralgie migranti, rash)</td><td>Ceftriaxone EV/IM</td><td>Considerare copertura empirica concomitante per Chlamydia trachomatis (azitromicina o doxiciclina) secondo epidemiologia locale</td></tr>
     </table>
@@ -489,7 +522,7 @@ return `
       <tr><td>Istologia periprotesica positiva</td><td>Conferma intraoperatoria</td></tr>
       <tr><td>Singola coltura positiva</td><td>Da correlare con altri criteri (rischio contaminazione)</td></tr>
     </table>
-    <div class="note">I criteri qui riportati corrispondono alla definizione MSIS/ICM 2018 <sup class="ref">[2]</sup>. Esiste anche la definizione EBJIS 2021 <sup class="ref">[3]</sup>, articolata su tre livelli (infezione improbabile / probabile / confermata).</div>
+    <div class="note">I criteri qui riportati corrispondono alla definizione MSIS/ICM 2018 <sup class="ref">[2]</sup>. Nella versione 2018 i criteri minori sono pesati con un punteggio (comprendono anche D-dimero sierico, alfa-defensina e PCR sinoviale): ≥ 6 = infetto, 2-5 = possibile, 0-1 = non infetto; la definizione è validata per anca e ginocchio. Esiste anche la definizione EBJIS 2021 <sup class="ref">[3]</sup>, articolata su tre livelli (infezione improbabile / probabile / confermata).</div>
     <div class="note">La sonicazione dell'impianto rimosso aumenta la sensibilità colturale rispetto alla sola coltura tissutale, specie in pazienti con terapia antibiotica recente.</div>
   </div>
 </div>
@@ -499,7 +532,7 @@ return `
     <h3>Classificazione in base al timing di insorgenza <sup class="ref">[1][4]</sup></h3>
     <table>
       <tr><th>Tipo</th><th>Timing</th><th>Patogeni tipici</th><th>Approccio chirurgico tipico</th></tr>
-      <tr><td>Precoce post-operatoria</td><td>&lt; 3 mesi dall'impianto</td><td>S. aureus, streptococchi, bacilli Gram-negativi</td><td>Debridement con ritenzione protesi (DAIR) se impianto stabile</td></tr>
+      <tr><td>Precoce post-operatoria</td><td>&lt; 3 mesi dall'impianto</td><td>S. aureus, streptococchi, bacilli Gram-negativi</td><td>DAIR se impianto stabile <b>ed entro circa 30 giorni dall'impianto</b> (criterio IDSA); oltre, valutare revisione</td></tr>
       <tr><td>Ematogena acuta</td><td>Insorgenza acuta, qualsiasi epoca dopo impianto, protesi precedentemente ben funzionante</td><td>S. aureus, streptococchi (spesso da fonte a distanza)</td><td>DAIR se sintomi &lt; 3 settimane e impianto stabile</td></tr>
       <tr><td>Cronica tardiva</td><td>&gt; 3 mesi, sintomi indolenti/progressivi</td><td>Stafilococchi coagulasi-negativi, Cutibacterium acnes (spalla)</td><td>Revisione in uno o due tempi (espianto della protesi)</td></tr>
     </table>
@@ -515,7 +548,7 @@ return `
       <tr><td>S. aureus (MSSA/MRSA)</td><td>Infezione precoce post-operatoria o ematogena acuta; per MRSA: colonizzazione nota, ospedalizzazione recente/prolungata, RSA, emodialisi, uso di droghe EV, elevata prevalenza locale</td></tr>
       <tr><td>Streptococchi</td><td>Infezione ematogena acuta, spesso da fonte a distanza identificabile (dentaria, cutanea, gastrointestinale, endocardite)</td></tr>
       <tr><td>Enterobacterales / Gram-negativi</td><td>Infezione precoce post-operatoria (contaminazione intraoperatoria), fonte urinaria concomitante, immunosoppressione</td></tr>
-      <tr><td>Stafilococchi coagulasi-negativi</td><td>Infezione cronica tardiva (>3 mesi), decorso indolente, spesso multi-resistenti alla meticillina</td></tr>
+      <tr><td>Stafilococchi coagulasi-negativi</td><td>Infezione cronica tardiva (>3 mesi), decorso indolente, spesso meticillino-resistenti</td></tr>
       <tr><td>Cutibacterium acnes</td><td>Infezione cronica tardiva di <b>protesi di spalla</b>, decorso indolente, colture a lenta crescita (richiede incubazione prolungata, ≥ 14 giorni)</td></tr>
       <tr><td>Infezione polimicrobica</td><td>Più frequente nelle infezioni croniche associate a fistola cutanea, in pazienti con comorbidità multiple o ferite chirurgiche complicate</td></tr>
     </table>
@@ -527,7 +560,7 @@ return `
   <div class="card">
     <h3>Strategie chirurgiche <sup class="ref">[1]</sup></h3>
     <div class="flow">
-      <div class="fnode decision">Sintomi &lt; 3 settimane E impianto stabile/ben fissato E tessuti molli integri?</div>
+      <div class="fnode decision">Sintomi &lt; 3 settimane (o infezione entro ~30 giorni dall'impianto) E impianto stabile/ben fissato E tessuti molli integri, senza fistola?</div>
       <div class="branch">
         <div><div class="fnode action">SÌ → DAIR (debridement, antibiotici, ritenzione impianto) + componenti mobili sostituibili se possibile</div></div>
         <div><div class="fnode">NO → considerare rimozione dell'impianto</div></div>
@@ -551,7 +584,7 @@ return `
       <h4 style="margin-top:0;">Schema empirico post-operatorio (in attesa di coltura)</h4>
       <table style="margin:6px 0;">
         <tr><th>Componente</th><th>Farmaco</th><th>Razionale</th></tr>
-        <tr><td>Copertura Gram+ (incl. stafilococchi meticillino-resistenti/coagulasi-negativi)</td><td>Vancomicina EV (target su trough/AUC secondo TDM locale)</td><td>Stafilococchi = patogeni più frequenti in assoluto nella PJI, incluse specie coagulasi-negative spesso resistenti alla meticillina</td></tr>
+        <tr><td>Copertura Gram+ (incl. stafilococchi meticillino-resistenti/coagulasi-negativi)</td><td>Vancomicina EV (TDM: AUC 400–600 mg·h/L secondo protocollo locale)</td><td>Stafilococchi = patogeni più frequenti in assoluto nella PJI, incluse specie coagulasi-negative spesso resistenti alla meticillina</td></tr>
         <tr><td>Copertura Gram-negativi</td><td>Cefepime, ceftriaxone o piperacillina-tazobactam EV, secondo epidemiologia locale e funzione renale</td><td>Enterobacterales e, in centri con prevalenza rilevante, Pseudomonas aeruginosa</td></tr>
       </table>
       <p style="font-size:.8rem;color:var(--muted);">Regime coerente con la pratica clinica corrente basata sul framework IDSA 2013 <sup class="ref">[1]</sup>; monitorare tollerabilità (nefrotossicità da vancomicina, specie in combinazione con piperacillina-tazobactam) e de-escalare appena disponibile l'antibiogramma.</p>
@@ -563,8 +596,9 @@ return `
       <tr><th>Patogeno</th><th>Regime con attività su biofilm</th><th>Durata companion orale</th></tr>
       <tr><td>Stafilococchi rifampicina-sensibili</td><td>Rifampicina + companion (chinolone di prima scelta se sensibile)</td><td>3 mesi (anca), 6 mesi (ginocchio) — protocollo totale comprensivo di fase EV iniziale</td></tr>
       <tr><td>Companion alternativo al chinolone</td><td>Cotrimossazolo, minociclina/doxiciclina, cefalosporina orale di 1ª generazione o penicillina anti-stafilococcica</td><td>Come sopra</td></tr>
-      <tr><td>Streptococchi</td><td>Beta-lattamico EV, poi step-down orale mirato</td><td>4-6 settimane totali</td></tr>
+      <tr><td>Streptococchi</td><td>Beta-lattamico EV, poi step-down orale mirato</td><td>4-6 settimane secondo IDSA 2013; dati più recenti favoriscono 12 settimane dopo DAIR <sup class="ref">[8]</sup></td></tr>
     </table>
+    <div class="note"><b>Rifampicina:</b> mai in monoterapia (rapida selezione di resistenza); avviarla solo dopo debridement adeguato, a ferita asciutta e drenaggi rimossi, verificando le interazioni farmacologiche (es. anticoagulanti orali). <b>Durata:</b> nel trial DATIPO 6 settimane non sono risultate non-inferiori a 12 settimane, soprattutto dopo DAIR: non scendere sotto le 12 settimane in caso di ritenzione dell'impianto. <sup class="ref">[8]</sup></div>
     <div class="warn">L'uso dei fluorochinoloni come companion va valutato secondo le restrizioni EMA/AIFA sui fluorochinoloni <sup class="ref">[7]</sup> (rischio effetti avversi tendinei, aortici, neuropsichiatrici); considerare alternative quando appropriato.</div>
     <div class="note">Dopo resezione con reimpianto differito, la durata della terapia antibiotica sistemica prima del reimpianto e l'eventuale terapia soppressiva post-reimpianto vanno personalizzate con l'infettivologo, in base a microrganismo, margini chirurgici e comorbidità.</div>
   </div>
@@ -582,6 +616,7 @@ return `
       <li>Zimmerli W, Widmer AF, Blatter M, Frei R, Ochsner PE. Role of rifampin for treatment of orthopedic implant-related staphylococcal infections: a randomized controlled trial. <i>JAMA.</i> 1998;279(19):1537-1541. <a href="https://doi.org/10.1001/jama.279.19.1537" target="_blank" rel="noopener">doi:10.1001/jama.279.19.1537</a></li>
       <li>Li HK, Rombach I, Zambellas R, et al. Oral versus intravenous antibiotics for bone and joint infection (OVIVA). <i>N Engl J Med.</i> 2019;380(5):425-436. <a href="https://doi.org/10.1056/NEJMoa1710926" target="_blank" rel="noopener">doi:10.1056/NEJMoa1710926</a></li>
       <li>European Medicines Agency (EMA). Disabling and potentially permanent side effects lead to suspension or restrictions of quinolone and fluoroquinolone antibiotics. 2018. Vedi anche promemoria AIFA/PRAC (maggio 2023) sulle misure di restrizione. <a href="https://www.ema.europa.eu/en/news/disabling-potentially-permanent-side-effects-lead-suspension-or-restrictions-quinolone-fluoroquinolone-antibiotics" target="_blank" rel="noopener">ema.europa.eu</a></li>
+      <li>Bernard L, Arvieux C, Brunschweiler B, et al. Antibiotic Therapy for 6 or 12 Weeks for Prosthetic Joint Infection (DATIPO). <i>N Engl J Med.</i> 2021;384(21):1991-2001. <a href="https://doi.org/10.1056/NEJMoa2020198" target="_blank" rel="noopener">doi:10.1056/NEJMoa2020198</a></li>
     </ol>
   </div>
 </div>
@@ -634,7 +669,7 @@ return `
     <table>
       <tr><th>Grado</th><th>Definizione</th></tr>
       <tr><td>1 — Non infetta</td><td>Nessun segno/sintomo di infezione</td></tr>
-      <tr><td>2 — Lieve</td><td>Infezione solo cutanea/sottocutanea locale (≤ 2 cm attorno all'ulcera)</td></tr>
+      <tr><td>2 — Lieve</td><td>Infezione solo cutanea/sottocutanea locale (eritema &lt; 2 cm attorno all'ulcera)</td></tr>
       <tr><td>3 — Moderata</td><td>Infezione più estesa, o coinvolgimento più profondo (fascia, tendine, muscolo, articolazione, osso), senza SIRS</td></tr>
       <tr><td>4 — Severa</td><td>Infezione locale con segni sistemici di sepsi (≥ 2 criteri SIRS)</td></tr>
       <tr><td>Suffisso (O)</td><td>Aggiunto quando è presente osteomielite documentata — es. 3(O) o 4(O) secondo criteri SIRS associati</td></tr>
@@ -651,7 +686,7 @@ return `
       <tr><td><b>MRSA — rischio elevato</b></td><td>Infezione o colonizzazione da MRSA pregressa</td></tr>
       <tr><td>MRSA — fattori di rischio aggiuntivi</td><td>Ospedalizzazione prolungata, ricovero in terapia intensiva, ospedalizzazione recente, uso recente di antibiotici, procedure invasive recenti, infezione da HIV, ricovero in RSA, ferite aperte, emodialisi, dimissione con accesso venoso centrale a lungo termine</td></tr>
       <tr><td>Pseudomonas aeruginosa</td><td><b>Non</b> va coperto empiricamente di routine nei climi temperati; considerarlo solo se isolato da colture del sito interessato nelle settimane precedenti, in infezione moderata-severa, oppure se il paziente risiede in area (sub)tropicale (Asia, Nord Africa)</td></tr>
-      <tr><td>Enterobacterales / Gram-negativi (in generale)</td><td>Da considerare come possibile copertura aggiuntiva in Nord America/Europa in assenza di storia recente di esposizione antibiotica, secondo dichiarazione di buona pratica della linea guida</td></tr>
+      <tr><td>Enterobacterales / Gram-negativi (in generale)</td><td>Copertura aggiuntiva da considerare in caso di <b>esposizione antibiotica recente</b>, infezione moderata-severa, ulcera cronica o macerata. Nelle infezioni lievi senza antibiotici recenti (Nord America/Europa occidentale) la linea guida indica di mirare ai soli cocchi Gram-positivi (dichiarazione di buona pratica)</td></tr>
       <tr><td>Anaerobi</td><td>Ischemia tissutale, necrosi, gangrena, ferite profonde e maleodoranti</td></tr>
       <tr><td>Organismi multi-resistenti (MDRO) in generale</td><td>Infezione ricorrente, esposizione antibiotica prolungata/ripetuta, provenienza da area o struttura con elevata prevalenza di MDRO</td></tr>
     </table>
@@ -676,11 +711,11 @@ return `
     <ul>
       <li>Terapia antimicrobica mirata su coltura ossea quando disponibile (evitare colturale superficiale della sola ulcera, poco affidabile)</li>
       <li>Preferire tecniche colturali <b>convenzionali</b> (non molecolari) su tessuto osseo o dei tessuti molli per l'identificazione del patogeno</li>
-      <li>Il debridement chirurgico/resezione ossea conservativa (limitata, evitando l'amputazione quando possibile) può essere necessario, ma nel piede in avampiede senza arteriopatia periferica e senza esposizione ossea si può considerare la sola terapia antibiotica</li>
+      <li>Il debridement chirurgico/resezione ossea conservativa (limitata, evitando l'amputazione quando possibile) può essere necessario, ma nell'osteomielite dell'avampiede senza necessità di drenaggio, senza arteriopatia periferica e senza esposizione ossea si può considerare la sola terapia antibiotica</li>
       <li>Drenaggio chirurgico urgente (entro 24h) in presenza di raccolte purulente</li>
     </ul>
-    <div class="note"><b>Durata tipica:</b> terapia antibiotica per osteomielite del piede diabetico generalmente prolungata (settimane), personalizzata su adeguatezza del debridement chirurgico, patogeno e risposta clinica: da personalizzare con l'infettivologo/team multidisciplinare piede diabetico. <sup class="ref">[1][5]</sup></div>
-    <div class="warn">Sconsigliati come terapia adiuvante per la guarigione della ferita: G-CSF, antisettici topici, argento, miele, terapia fagica, terapia a pressione negativa, ossigenoterapia iperbarica o topica — evidenza insufficiente secondo IWGDF/IDSA 2023.</div>
+    <div class="note"><b>Durata</b> <sup class="ref">[1][5]</sup>: infezione di cute e tessuti molli <b>1-2 settimane</b> (fino a 3-4 se estesa, lenta a risolvere o con arteriopatia severa); osteomielite <b>senza resezione ossea: 6 settimane</b>; dopo amputazione minore con margine osseo prossimale positivo alla coltura: <b>fino a 3 settimane</b>; pochi giorni se tutto l'osso infetto è stato resecato. Da personalizzare con infettivologo/team multidisciplinare piede diabetico.</div>
+    <div class="warn">Sconsigliati <b>come trattamento dell'infezione</b> (raccomandazioni condizionali, evidenza bassa — IWGDF/IDSA 2023): G-CSF, antisettici topici, argento, miele, terapia fagica, terapia a pressione negativa, ossigenoterapia iperbarica o topica. L'indicazione riguarda il solo controllo dell'infezione: l'eventuale impiego per la guarigione dell'ulcera segue raccomandazioni distinte (linea guida IWGDF sulla guarigione delle ferite).</div>
   </div>
 </div>
 
@@ -722,7 +757,7 @@ return `
           <li>Fistola, tramite senoso o deiescenza della ferita con comunicazione all'osso/impianto</li>
           <li>Presenza di pus franco nella sede chirurgica o attorno all'impianto</li>
           <li>Presenza di microrganismi isolati da almeno 2 campioni tissutali/impianto separati (coltura fenotipicamente indistinguibile)</li>
-          <li>Presenza di microrganismi confermata da coltura in una singola biopsia profonda + segni istopatologici di infezione</li>
+          <li>Presenza di microrganismi nel tessuto profondo dimostrata all'<b>esame istopatologico</b> con colorazioni specifiche per batteri/miceti (aggiornamento 2020: anche &gt; 5 PMN per campo ad alto ingrandimento nelle forme croniche/tardive) <sup class="ref">[2]</sup></li>
         </ul>
       </div>
       <div>
@@ -733,6 +768,7 @@ return `
           <li>Febbre persistente/ricorrente senza altra fonte identificata</li>
           <li>Comparsa di secrezione nella ferita</li>
           <li>Elevazione di PCR/VES/leucociti senza altra causa</li>
+          <li>Patogeno isolato da <b>un solo</b> campione profondo; versamento articolare di nuova insorgenza</li>
         </ul>
       </div>
     </div>
@@ -741,9 +777,9 @@ return `
   <div class="card">
     <h3>Campionamento microbiologico <sup class="ref">[2]</sup></h3>
     <ul>
-      <li>Raccogliere <b>almeno 3-5 campioni tissutali profondi</b> intraoperatori da sedi diverse, con strumenti sterili dedicati per ciascun prelievo</li>
+      <li>Raccogliere <b>almeno 5 campioni tissutali profondi</b> intraoperatori da sedi diverse, con strumenti sterili dedicati per ciascun prelievo</li>
       <li>Sonicazione dell'impianto rimosso, se disponibile, per aumentare la resa colturale</li>
-      <li>Sospendere l'antibiotico empirico prima dei prelievi quando clinicamente possibile (idealmente ≥ 2 settimane), per non falsare la resa colturale</li>
+      <li>Sospendere ogni terapia antibiotica prima dei prelievi quando clinicamente possibile (idealmente ≥ 2 settimane), per non falsare la resa colturale</li>
       <li>Includere sempre esame istopatologico dei tessuti periimplantari</li>
     </ul>
   </div>
@@ -796,7 +832,7 @@ return `
       <tr><td>Copertura Gram-negativi</td><td>Cefepime, ceftriaxone o piperacillina-tazobactam EV secondo epidemiologia locale</td><td>Enterobacterales, più frequenti nelle fratture esposte/contaminazione ambientale</td></tr>
       <tr><td>Copertura anaerobi/contaminazione ambientale (fratture esposte, contaminazione terrosa)</td><td>Aggiungere metronidazolo o scegliere piperacillina-tazobactam come beta-lattamico di base</td><td>Rischio di anaerobi e patogeni ambientali (es. Clostridium spp.)</td></tr>
     </table>
-    <div class="note">Questo schema è un'estrapolazione ragionevole dai principi di terapia empirica delle infezioni correlate a impianto, non una raccomandazione esplicita del consenso AO/EBJIS: la decisione va sempre condivisa con l'infettivologo, considerando meccanismo del trauma ed esposizione ambientale.</div>
+    <div class="note">Il consenso indica il principio (glicopeptide o lipopeptide + agente attivo sui bacilli Gram-negativi, secondo epidemiologia locale) <sup class="ref">[4]</sup>; le molecole in tabella ne sono un'applicazione pratica: la decisione va sempre condivisa con l'infettivologo, considerando meccanismo del trauma ed esposizione ambientale.</div>
   </div>
   <div class="card">
     <h3>Principi di terapia antimicrobica mirata <sup class="ref">[3][4]</sup></h3>
@@ -828,11 +864,12 @@ return `
    CALCOLATORI
    ============================================================ */
 function calcSynovial(){
-  const wbc = parseFloat(document.getElementById("wbcSyn").value);
+  const wbcRaw = document.getElementById("wbcSyn").value.trim();
+  const wbc = wbcRaw === "" ? NaN : parseFloat(wbcRaw);
   const pmnRaw = document.getElementById("pmnSyn").value.trim();
   const pmn = pmnRaw === "" ? NaN : parseFloat(pmnRaw);
   const box = document.getElementById("synResult");
-  const show = (cls, msg)=>{ box.innerHTML = `<div class="result ${cls}" role="status">${msg}</div>`; };
+  const show = (cls, msg)=>{ box.innerHTML = `<div class="result ${cls}">${msg}</div>`; };
 
   if(isNaN(wbc) || wbc < 0){
     show("res-mid", "Inserire una conta leucocitaria valida (≥ 0 cellule/mm³).");
@@ -842,17 +879,167 @@ function calcSynovial(){
     show("res-mid", "La percentuale di neutrofili deve essere compresa tra 0 e 100.");
     return;
   }
-  const pmnNote = isNaN(pmn) ? " (% neutrofili non inserita: valutazione basata sulla sola conta cellulare)" : "";
+  const hasPmn = !isNaN(pmn);
+  const pmnHigh = hasPmn && pmn >= 90;
+  const pmnNote = !hasPmn ? " % neutrofili non inserita: valutazione basata sulla sola conta cellulare."
+                : pmnHigh ? " PMN ≥ 90% (LR 3,4): aumenta ulteriormente la probabilità."
+                          : " PMN &lt; 90% (LR 0,34): riduce la probabilità ma non esclude l'infezione.";
+  const tail = " Integrare sempre con Gram, coltura, ricerca cristalli, fattori di rischio e quadro clinico.";
 
-  if(wbc > 50000 && (isNaN(pmn) || pmn > 90)){
-    show("res-pos", "Alta probabilità di artrite settica — quadro compatibile con infezione" + pmnNote + ". Procedere con coltura, Gram, terapia empirica e valutazione chirurgica per drenaggio, integrando sempre con il quadro clinico.");
+  if(wbc > 100000){
+    show("res-pos", "Probabilità molto alta di artrite settica (conta &gt; 100.000/mm³, LR 28)." + pmnNote + " Avviare terapia empirica dopo i prelievi e richiedere valutazione per drenaggio." + tail);
+  } else if(wbc > 50000){
+    show("res-pos", "Alta probabilità di artrite settica (conta &gt; 50.000/mm³, LR 7,7)." + pmnNote + " Avviare terapia empirica dopo i prelievi e richiedere valutazione per drenaggio." + tail);
   } else if(wbc >= 25000){
-    const extra = (wbc > 50000) ? " Conta &gt; 50.000/mm³ ma neutrofili ≤ 90%: quadro non sovrapponibile al criterio di alta probabilità." : "";
-    show("res-mid", "Zona intermedia — non diagnostica da sola." + extra + " Correlare strettamente con Gram, coltura, fattori di rischio e presentazione clinica; non escludere né confermare l'artrite settica solo su questo valore.");
+    show("res-mid", "Zona intermedia (conta ≥ 25.000/mm³, LR 2,9) — non diagnostica da sola." + pmnNote + tail);
+  } else if(pmnHigh){
+    show("res-mid", "Conta &lt; 25.000/mm³ (LR 0,32) ma PMN ≥ 90% (LR 3,4): reperti discordanti, l'artrite settica NON può essere esclusa." + tail);
   } else {
-    show("res-neg", "Bassa probabilità in base alla sola conta cellulare — ma una conta bassa NON esclude l'artrite settica (falsi negativi possibili, specie dopo terapia antibiotica pregressa o infezioni indolenti). Il giudizio clinico prevale sempre.");
+    show("res-neg", "Probabilità ridotta in base alla conta cellulare (&lt; 25.000/mm³, LR 0,32)." + pmnNote + " Una conta bassa NON esclude l'artrite settica (terapia antibiotica pregressa, immunodepressione, infezioni indolenti). Il giudizio clinico prevale sempre.");
   }
 }
 </script>
+
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "Infezioni Osteoarticolari", "title": "Infezioni osteoarticolari", "src": "IDSA 2015 osteomielite vertebrale; EBJIS 2021; ICM 2018; IWGDF/IDSA 2023", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Sospetta infezione osteoarticolare", "k": "start", "s": "sede, protesi, diabete", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "Artrite settica", "k": "al", "s": "artrocentesi prima dell’ATB", "d": "Liquido sinoviale: leucociti, Gram, coltura, cristalli. Drenaggio articolare."}, {"id": "c", "r": 1, "c": 1, "t": "Spondilodiscite", "k": "warn", "s": "RM, emocolture, biopsia"}, {"id": "d", "r": 1, "c": 2, "t": "Infezione di protesi", "k": "warn", "s": "criteri EBJIS/ICM"}, {"id": "e", "r": 2, "c": 0, "t": "Stabile?", "k": "dec", "s": "sepsi, deficit neurologici", "d": "Se paziente stabile e senza deficit, attendere la diagnosi microbiologica prima dell’antibiotico.", "w": 3}, {"id": "f", "r": 3, "c": 0, "t": "Terapia empirica", "k": "tx", "s": "dopo i campioni; copertura S. aureus", "w": 2}, {"id": "g", "r": 3, "c": 2, "t": "Chirurgia", "k": "warn", "s": "drenaggio, debridement, DAIR o revisione"}, {"id": "h", "r": 4, "c": 0, "t": "Terapia mirata", "k": "tx", "s": "EV poi orale ad alta biodisponibilità (OVIVA)", "w": 2}, {"id": "i", "r": 4, "c": 2, "t": "Durata", "k": "ok", "s": "artrite nativa 2-6 sett.; vertebrale 6 sett.; protesi 12 sett."}], "edges": [["a", "b"], ["a", "c"], ["a", "d"], ["b", "e"], ["c", "e"], ["d", "e"], ["e", "f", "instabile"], ["e", "g"], ["f", "h"], ["g", "h"], ["h", "i"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
 </body>
 </html>
