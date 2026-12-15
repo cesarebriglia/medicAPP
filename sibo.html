@@ -593,7 +593,7 @@ const DB = {
     { id: 'achlorhydria', text: 'Acloridria / atrofia gastrica', weight: 2 },
     { id: 'elderly', text: 'Età >65 anni', weight: 1 },
     { id: 'ibs', text: 'Diagnosi precedente IBS', weight: 2 },
-    { id: 'celiac', text: 'Celiachia con sintomi persistenti (despite GFD)', weight: 3 },
+    { id: 'celiac', text: 'Celiachia con sintomi persistenti nonostante dieta senza glutine', weight: 3 },
   ],
   labs: [
     { id: 'lowb12', text: 'Vitamina B12 bassa', weight: 3 },
@@ -867,6 +867,18 @@ function calculateScreening() {
 
   const resultDiv = document.getElementById('screening-result');
   let html = '';
+  const sel = new Set([...document.querySelectorAll('#risk-grid input:checked, #lab-grid input:checked')].map(cb => cb.dataset.id));
+  // Passi adattati ai fattori selezionati
+  const diffLi = sel.has('celiac')
+    ? '<li>Celiachia nota con sintomi persistenti: verificare l\u2019aderenza alla dieta senza glutine (anti-tTG IgA, valutazione dietistica); se aderente, EGDS con biopsie duodenali per escludere celiachia refrattaria, oltre alla ricerca di SIBO</li><li>Escludere IBD (calprotectina fecale)</li>'
+    : '<li>Escludere celiachia (anti-tTG IgA con IgA totali) e IBD (calprotectina fecale)</li>';
+  let extra = '';
+  if (sel.has('ppi')) extra += '<li>IPP cronici: verificare l\u2019indicazione e valutare la deprescrizione</li>';
+  if (sel.has('surgery')) extra += '<li>Pregressa chirurgia: preferire l\u2019aspirato digiunale o il breath test al glucosio; valutare anse cieche o stenosi con imaging</li>';
+  if (sel.has('diabetes') || sel.has('scleroderma') || sel.has('motility')) extra += '<li>Dismotilità: considerare procinetici dopo la terapia antibiotica</li>';
+  if (sel.has('hypothyroid')) extra += '<li>Correggere l\u2019ipotiroidismo (TSH, fT4)</li>';
+  if (sel.has('ibs')) extra += '<li>Diagnosi precedente di IBS: la SIBO può coesistere; il breath test aiuta a distinguere</li>';
+  const lowExcl = sel.has('celiac') ? 'Celiachia nota con sintomi persistenti: verificare aderenza alla dieta e celiachia refrattaria. Escludere IBS, IBD e intolleranze.' : 'Escludere diagnosi differenziali comuni (IBS, celiachia, intolleranze).';
 
   if (checked === 0) {
     html = `<div class="result-box warning"><strong>⚠️ Nessun elemento selezionato</strong><br>Seleziona almeno un sintomo o fattore di rischio per calcolare il punteggio.</div>`;
@@ -874,7 +886,7 @@ function calculateScreening() {
     html = `<div class="result-box success">
       <strong>🟢 Probabilità Bassa (Punteggio: ${score})</strong><br>
       Probabilità pre-test di SIBO bassa. Se il sospetto clinico persiste, considerare breath test se fattori di rischio specifici sono presenti.<br>
-      <strong>Prossimi passi:</strong> Escludere diagnosi differenziali comuni (IBS, intolleranze). Monitoraggio clinico.
+      <strong>Prossimi passi:</strong> ${lowExcl} Monitoraggio clinico.${extra ? '<ul style="margin-left:20px;margin-top:8px;">'+extra+'</ul>' : ''}
     </div>`;
   } else if (score <= 8) {
     html = `<div class="result-box warning">
@@ -885,6 +897,7 @@ function calculateScreening() {
         <li>Breath test al glucosio o lattulosio</li>
         <li>Esami ematici: B12, ferro, folati, vitamine liposolubili</li>
         <li>Valutare causa sottostante (PPI, motilità, chirurgia)</li>
+        ${diffLi}${extra}
       </ul>
     </div>`;
   } else {
@@ -896,7 +909,7 @@ function calculateScreening() {
         <li>Breath test al glucosio (alta specificità)</li>
         <li>Esami nutrizionali completi</li>
         <li>Valutazione endoscopia con aspirato se breath test negativo ma sospetto forte</li>
-        <li>Escludere celiachia (anti-tTG), IBD (calprotectina)</li>
+        ${diffLi}${extra}
       </ul>
     </div>`;
   }
@@ -979,7 +992,7 @@ function showTherapy() {
 init();
 </script>
 
-<div class="ctf-credit" style="text-align:center;font:12.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5b6663;padding:14px 12px 70px">Versione 1.1 · aggiornata il 15/12/2026 (flowchart interattiva stampabile; versione precedente del 22/08/2026)</div>
+<div class="ctf-credit" style="text-align:center;font:12.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5b6663;padding:14px 12px 70px">Versione 1.2 · aggiornata il 15/12/2026 (prossimi passi adattati ai fattori selezionati; flowchart interattiva stampabile; versione precedente del 22/08/2026)</div>
 <!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
 <style id="ctf-style">
 #ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
