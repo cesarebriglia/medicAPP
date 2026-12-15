@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUO — Percorso Clinico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinico, sobrio, leggibile al letto del paziente
+   IDEA: una cartella clinica che si compila un passo alla volta, con il referto sotto ogni risposta
+   PICTURE: lo strumento stesso — binario delle fasi + schede a passi che si aprono in sequenza
+   COLOUR and TYPE: bianco, inchiostro blu notte, accento rosso "termometro"; IBM Plex Sans
+   LAYOUT: colonna unica calma, max 820px; definizione in testa, riepilogo e bibliografia in coda */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#14213a,#e6ebf3);--mut:light-dark(#55627a,#9aa7bc);
+--line:light-dark(#dde3ec,#26324a);--card:light-dark(#f6f8fb,#141d2d);--acc:light-dark(#c3332b,#ff6b5e);
+--pri:light-dark(#14213a,#e6ebf3);--sel:light-dark(#14213a,#e6ebf3);--selt:light-dark(#fff,#0d1420);
+--ok:light-dark(#1c6e42,#5fd39a);--okb:light-dark(#e8f5ee,#12291e);
+--wa:light-dark(#8a4b00,#ffbe5c);--wab:light-dark(#fff4e3,#2c2110);
+--da:light-dark(#a3221b,#ff8a80);--dab:light-dark(#fdecea,#341614);
+--in:light-dark(#1d4f91,#8db8ff);--inb:light-dark(#eaf1fb,#13223a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);padding:26px 0 18px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:0;font-size:15px}
+h2{font-size:22px;line-height:1.2;margin:34px 0 12px}
+h3{font-size:18px;line-height:1.3;margin:4px 0 6px}
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.rail li{font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.rail li.on{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.rail li.done{color:var(--ink);border-color:var(--ink)}
+.def{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:22px}
+.def h2{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+.sn{font-size:13px;color:var(--acc);font-weight:600}
+.help{color:var(--mut);font-size:14.5px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.opts button:hover{border-color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ink)}
+.chk .gh{font-size:13px;font-weight:600;color:var(--acc);margin:10px 0 0}.chk .gh:first-child{margin-top:0}
+.chk label.force{border-style:dashed;color:var(--mut)}
+.num{display:flex;align-items:center;gap:8px}
+.num input{font:inherit;font-size:16px;width:130px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.out{margin-top:12px;padding:11px 14px;border-radius:9px;border-left:4px solid;font-size:15px}
+.out ul{margin:6px 0 0;padding-left:20px}.out li{margin:3px 0}
+.out b.k{display:block;margin-bottom:2px}
+.ok{background:var(--okb);border-color:var(--ok)}.ok b.k{color:var(--ok)}
+.wa{background:var(--wab);border-color:var(--wa)}.wa b.k{color:var(--wa)}
+.da{background:var(--dab);border-color:var(--da)}.da b.k{color:var(--da)}
+.in{background:var(--inb);border-color:var(--in)}.in b.k{color:var(--in)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:9px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--ink);color:var(--bg)}
+#sum{display:none}#sum.show{display:block}
+#sum ol{padding-left:22px}#sum li{margin:6px 0;font-size:15px}
+#sum li span{color:var(--mut)}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
+.bib{font-size:14px;padding-left:20px}.bib li{margin:6px 0}
+.warn{font-size:14px;color:var(--mut);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:20px 0}
+footer{border-top:2px solid var(--ink);margin-top:26px;padding:16px 0 40px;font-size:14px}
+footer .who{font-weight:600}
+footer .meta{color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Febbre di origine sconosciuta <span>(FUO)</span></h1>
+  <p class="sub">Percorso clinico a passi: definizione, sicurezza, workup, indizi diagnostici, imaging, gestione e terapia.</p>
+  <ol class="rail" id="rail"></ol>
+</header>
+
+<section class="def" aria-labelledby="hdef">
+  <h2 id="hdef">Definizione</h2>
+  <table class="stack">
+    <thead><tr><th>Categoria</th><th>Criteri</th></tr></thead>
+    <tbody>
+      <tr><td><b>FUO classica</b></td><td>Temperatura ≥38,3 °C in più occasioni, durata ≥3 settimane, nessuna diagnosi dopo 3 giorni di ricovero o ≥3 visite ambulatoriali (Petersdorf-Beeson 1961, rivista da Durack-Street 1991). Le definizioni olandesi richiedono, al posto di un tempo fisso, il completamento di un <b>workup minimo obbligatorio</b>.</td></tr>
+      <tr><td><b>Nosocomiale</b></td><td>Paziente ricoverato, febbre ≥38,3 °C non presente né in incubazione all'ingresso; nessuna diagnosi dopo 3 giorni di valutazione, con colture incubate ≥2 giorni.</td></tr>
+      <tr><td><b>Neutropenica</b></td><td>Neutrofili &lt;500/µL (o attesi &lt;500 entro 1–2 giorni); nessuna diagnosi dopo 3 giorni, con colture incubate ≥2 giorni.</td></tr>
+      <tr><td><b>HIV-associata</b></td><td>Infezione da HIV confermata; febbre &gt;4 settimane in ambulatorio o &gt;3 giorni in ricovero, senza diagnosi dopo valutazione appropriata.</td></tr>
+      <tr><td><b>IUO</b></td><td>Infiammazione di origine sconosciuta: temperatura normale ma PCR e/o VES elevate in più determinazioni per &gt;3 settimane. Approccio diagnostico sovrapponibile alla FUO (EANM 2024).</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Cause nelle coorti occidentali recenti: malattie infiammatorie non infettive (oggi le più frequenti), infezioni, neoplasie, miscellanea. Nel 30–50% dei casi la causa resta non identificata, con prognosi in genere favorevole.</p>
+</section>
+
+<h2>Percorso a passi</h2>
+<div id="wiz" aria-live="polite"></div>
+
+<section id="sum" aria-labelledby="hsum">
+  <h2 id="hsum">Riepilogo del percorso</h2>
+  <ol id="sumlist"></ol>
+</section>
+<div class="bar">
+  <button class="btn p" id="copy" type="button">Copia riepilogo</button>
+  <button class="btn" id="reset" type="button">Ricomincia</button>
+  <span id="cmsg" class="note" role="status"></span>
+</div>
+
+<p class="warn">Strumento di supporto alla decisione per medici. Non sostituisce il giudizio clinico né le procedure aziendali; dosi e indicazioni vanno verificate sulle linee guida di patologia e sulla scheda tecnica.</p>
+
+<details>
+  <summary>Bibliografia e linee guida</summary>
+  <ol class="bib">
+    <li>Petersdorf RG, Beeson PB. Fever of unexplained origin: report on 100 cases. <i>Medicine</i> 1961;40:1–30.</li>
+    <li>Durack DT, Street AC. Fever of unknown origin — reexamined and redefined. <i>Curr Clin Top Infect Dis</i> 1991;11:35–51.</li>
+    <li>de Kleijn EM, et al. Fever of unknown origin (FUO). I–II. <i>Medicine</i> 1997;76:392–400 e 401–414 (workup minimo, indizi diagnostici potenziali).</li>
+    <li>Bleeker-Rovers CP, et al. A prospective multicenter study on fever of unknown origin: the yield of a structured diagnostic protocol. <i>Medicine</i> 2007;86:26–38.</li>
+    <li>Mulders-Manders C, Simon A, Bleeker-Rovers C. Fever of unknown origin. <i>Clin Med</i> 2015;15:280–284.</li>
+    <li>Mulders-Manders CM, et al. Long-term prognosis, treatment, and outcome of patients with FUO in whom no diagnosis was made. <i>Medicine</i> 2018;97:e11241.</li>
+    <li>Wright WF, Auwaerter PG. Fever and fever of unknown origin: review, recent advances, and lingering dogma. <i>Open Forum Infect Dis</i> 2020;7:ofaa132.</li>
+    <li>Haidar G, Singh N. Fever of unknown origin. <i>N Engl J Med</i> 2022;386:463–477.</li>
+    <li>David A, Quinlan JD. Fever of unknown origin in adults. <i>Am Fam Physician</i> 2022;105:137–143.</li>
+    <li>Hess S, et al. EANM consensus document on the use of [18F]FDG PET/CT in fever and inflammation of unknown origin. <i>Eur J Nucl Med Mol Imaging</i> 2024. doi:10.1007/s00259-024-06732-8.</li>
+    <li>EANM/SNMMI guideline/procedure standard for [18F]FDG hybrid PET use in infection and inflammation in adults v2.0. <i>Eur J Nucl Med Mol Imaging</i> 2024;52:510–538.</li>
+    <li>Nuclear medicine imaging tools in FUO: time for a revisit and appropriate use criteria (SNMMI). <i>Clin Infect Dis</i> 2024;78:1148–1153.</li>
+    <li>Delgado V, et al. 2023 ESC Guidelines for the management of endocarditis. <i>Eur Heart J</i> 2023;44:3948–4042.</li>
+    <li>Hellmich B, et al. 2018 update of the EULAR recommendations for the management of large vessel vasculitis. <i>Ann Rheum Dis</i> 2020;79:19–30; Dejaco C, et al. EULAR recommendations for imaging in LVV, update 2023. <i>Ann Rheum Dis</i> 2024;83:741–751.</li>
+    <li>Evans L, et al. Surviving Sepsis Campaign: international guidelines 2021. <i>Crit Care Med</i> 2021;49:e1063–e1143.</li>
+    <li>Klastersky J, et al. Management of febrile neutropaenia: ESMO Clinical Practice Guidelines. <i>Ann Oncol</i> 2016;27(suppl 5):v111–v118.</li>
+    <li>Lewinsohn DM, et al. Official ATS/IDSA/CDC clinical practice guidelines: diagnosis of tuberculosis in adults and children. <i>Clin Infect Dis</i> 2017;64:e1–e33 (IGRA).</li>
+    <li>Fowler VG, et al. The 2023 Duke-International Society for Cardiovascular Infectious Diseases criteria for infective endocarditis. <i>Clin Infect Dis</i> 2023;77:518–526.</li>
+    <li>Parola P, et al. Update on tick-borne rickettsioses around the world: a geographic approach. <i>Clin Microbiol Rev</i> 2013;26:657–702.</li>
+    <li>Yagupsky P, Morata P, Colmenero JD. Laboratory diagnosis of human brucellosis. <i>Clin Microbiol Rev</i> 2019;33:e00073-19.</li>
+    <li>Aringer M, et al. 2019 EULAR/ACR classification criteria for systemic lupus erythematosus. <i>Arthritis Rheumatol</i> 2019;71:1400–1412.</li>
+    <li>Robson JC, et al.; Suppiah R, et al. 2022 ACR/EULAR classification criteria for GPA and MPA. <i>Ann Rheum Dis</i> 2022;81:315–320 e 321–326.</li>
+    <li>Dasgupta B, et al. 2012 provisional classification criteria for polymyalgia rheumatica (EULAR/ACR). <i>Ann Rheum Dis</i> 2012;71:484–492.</li>
+    <li>Crouser ED, et al. Diagnosis and detection of sarcoidosis. An official ATS clinical practice guideline. <i>Am J Respir Crit Care Med</i> 2020;201:e26–e51.</li>
+    <li>International Team for the Revision of the ICBD. The International Criteria for Behçet's Disease (ICBD). <i>J Eur Acad Dermatol Venereol</i> 2014;28:338–347.</li>
+    <li>Lundberg IE, et al. 2017 EULAR/ACR classification criteria for adult and juvenile idiopathic inflammatory myopathies. <i>Ann Rheum Dis</i> 2017;76:1955–1964.</li>
+    <li>Yamaguchi M, et al. Preliminary criteria for classification of adult Still's disease. <i>J Rheumatol</i> 1992;19:424–430.</li>
+  </ol>
+</details>
+
+<footer>
+  <div class="who">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</div>
+  <div class="meta">Data di creazione: 24/11/2026 · Versione 1.5 (15/12/2026: flowchart stampabile; 28/11/2026: passi dedicati a sierologie ed ecocardiogramma, nota sulla procalcitonina)</div>
+</footer>
+</div>
+
+<script>
+{
+const PH=['Definizione','Sicurezza','Workup','Indizi','Imaging','Gestione'];
+const L={ok:'Esito',wa:'Attenzione',da:'Allarme',in:'Nota'};
+const R=(lvl,txt,next,end)=>({lvl,txt,next,end:!!end});
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+
+const S={
+temp:{ph:0,t:'Temperatura corporea massima documentata',h:'Misurazione orale, rettale o timpanica (l’ascellare sottostima). Inserisci il valore in °C.',type:'num',u:'°C',
+ ev:v=>{
+  if(v<34||v>43.5)return R('wa','Valore non plausibile: verifica la misurazione.',null);
+  if(v>=41.5)return R('da','Iperpiressia (≥41,5 °C): pensa a cause centrali, colpo di calore, ipertermia maligna, sindrome neurolettica maligna o serotoninergica, sepsi grave. Gestione urgente: non è un percorso FUO elettivo.','occ');
+  if(v>=38.3)return R('ok','Criterio termico della FUO soddisfatto (≥38,3 °C).','occ');
+  if(v>=38)return R('wa','Febbre sotto la soglia di 38,3 °C: il criterio FUO classico non è soddisfatto. Valuta se si tratta di infiammazione di origine sconosciuta (IUO).','infl');
+  return R('in','Temperatura non febbrile. Valuta se si tratta di infiammazione di origine sconosciuta (IUO).','infl');}},
+infl:{ph:0,t:'PCR e/o VES elevate in più determinazioni per più di 3 settimane?',type:'ch',o:[['si','Sì'],['no','No']],
+ ev:v=>v==='si'?R('in','Quadro compatibile con IUO: l’approccio diagnostico è lo stesso della FUO (EANM 2024). Prosegui.','cat')
+ :R('ok','Né FUO né IUO. Considera ipertermia abituale, variabilità circadiana fisiologica, febbre riferita ma non documentata. Rassicura e rivaluta se compaiono nuovi segni o sintomi.',null,true)},
+occ:{ph:0,t:'La febbre è documentata in più occasioni?',h:'Misurazioni affidabili, non solo riferite.',type:'ch',o:[['si','Sì, più misurazioni documentate'],['no','Solo riferita o misurata una volta']],
+ ev:v=>v==='si'?R('ok','Febbre documentata.','cat')
+ :R('wa','Prima di procedere documenta la febbre: misurazioni supervisionate 2–3 volte al giorno con frequenza cardiaca (una dissociazione temperatura-polso o curve incongrue suggeriscono febbre fittizia). Riprendi il percorso quando la febbre è documentata.',null,true)},
+cat:{ph:0,t:'Contesto clinico del paziente',h:'Classificazione di Durack-Street.',type:'ch',o:[['cl','Comunitario, immunocompetente'],['nos','Ricoverato, febbre insorta in ospedale'],['neu','Neutropenia (&lt;500/µL)'],['hiv','Infezione da HIV'],['imm','Altra immunodepressione (trapianto, biologici, steroidi cronici)']],
+ ev:v=>({
+  cl:R('ok','Possibile FUO classica: verifica la durata.','dur'),
+  nos:R('wa','FUO nosocomiale (criterio: ≥3 giorni di valutazione con colture incubate ≥2 giorni). Cause da cercare per prime:'+ul(['infezione da catetere vascolare o urinario: emocolture da catetere e periferiche','colite da <i>C. difficile</i>','febbre da farmaci (sospendere i non indispensabili)','tromboembolismo venoso','sinusite in paziente con sondino o intubato','colecistite alitiasica, ascessi, ematomi infetti','gotta o pseudogotta, reazioni trasfusionali'])+'Il resto del percorso resta applicabile.','stab'),
+  neu:R('da','Neutropenia febbrile: emergenza, non percorso FUO. Emocolture (periferica e da CVC), poi antibiotico ad ampio spettro attivo su <i>Pseudomonas</i> entro 60 minuti, stratificazione MASCC (ESMO 2016). Se febbre persistente oltre 3–5 giorni: ricerca di infezione fungina invasiva con TC torace e galattomannano, consulenza ematologica e infettivologica.',null,true),
+  hiv:R('wa','FUO HIV-associata (criterio: &gt;4 settimane in ambulatorio o &gt;3 giorni in ricovero). Valuta CD4 e carica virale. Con CD4 bassi le cause sono soprattutto infezioni opportunistiche:'+ul(['micobatteri: tubercolosi e MAC (emocolture per micobatteri)','CMV, <i>Pneumocystis</i>, criptococco (antigene sierico), istoplasmosi','linfoma','IRIS dopo avvio della terapia antiretrovirale'])+'Consulenza infettivologica. Il resto del percorso resta applicabile.','stab'),
+  imm:R('wa','Paziente immunodepresso: spettro allargato alle infezioni opportunistiche (CMV, EBV con PTLD, funghi, micobatteri, <i>Nocardia</i>). Ricorri presto a indagini invasive e chiedi consulenza infettivologica.','stab')})[v]},
+dur:{ph:0,t:'Durata della febbre',type:'ch',o:[['3','≥3 settimane'],['m','Meno di 3 settimane']],
+ ev:v=>v==='3'?R('ok','Criterio di durata soddisfatto.','val')
+ :R('wa','Febbre prolungata ma non ancora FUO: molte febbri sotto le 3 settimane sono autolimitanti (spesso virali). Esegui comunque la verifica dei segni d’allarme e il workup di base.','stab')},
+val:{ph:0,t:'Indagini appropriate già eseguite senza arrivare a una diagnosi?',h:'≥3 giorni di ricovero, oppure ≥3 visite ambulatoriali o circa 1 settimana di indagini ambulatoriali mirate.',type:'ch',o:[['si','Sì'],['no','No, valutazione appena iniziata']],
+ ev:v=>v==='si'?R('ok','<b>FUO classica confermata.</b> Prosegui con i segni d’allarme e il workup minimo strutturato.','stab')
+ :R('in','Febbre prolungata in corso di studio: completa i passi seguenti. Diventa FUO se il workup minimo resta negativo.','stab')},
+stab:{ph:1,t:'Segni d’allarme presenti?',h:'Seleziona tutti quelli presenti. Sono situazioni in cui non si deve attendere la diagnosi.',type:'mu',ex:'none',
+ o:[['sep','Instabilità emodinamica o sospetta sepsi (qSOFA ≥2, lattati &gt;2 mmol/L)'],['gca','Età ≥50 anni con cefalea di nuova insorgenza, claudicatio mandibolare, disturbi visivi o polimialgia'],['ie','Soffio cardiaco nuovo, fenomeni embolici, protesi valvolare o device, uso di droghe per via endovenosa'],['tb','Sospetta tubercolosi miliare o meningea'],['mal','Rientro da area malarica (entro 1 anno)'],['none','Nessuno']],
+ ev:a=>{
+  if(a.includes('none'))return R('ok','Nessun segno d’allarme: prosegui l’iter diagnostico. <b>Evita antibiotici e corticosteroidi empirici</b>, che possono mascherare la diagnosi.','wk');
+  const m={
+   sep:'<b>Sepsi:</b> emocolture ×2 prima dell’antibiotico, lattati, antibiotico empirico ad ampio spettro entro 1 ora (SSC 2021), ricerca del focolaio con l’imaging. Non è più un percorso elettivo.',
+   gca:'<b>Sospetta arterite a cellule giganti:</b> ecografia delle arterie temporali e ascellari (prima scelta, EULAR 2023) o biopsia dell’arteria temporale. Con sintomi visivi o alta probabilità avvia subito prednisone 40–60 mg/die (boli di metilprednisolone se perdita del visus) senza attendere la conferma. Esegui imaging o biopsia il prima possibile (la sensibilità cala dopo alcuni giorni di steroide).',
+   ie:'<b>Sospetta endocardite (ESC 2023):</b> 3 set di emocolture da venipunture separate prima dell’antibiotico, ecocardiogramma transtoracico e poi transesofageo. Con protesi o device: PET/TC o TC cardiaca. Se le emocolture restano negative: sierologia per <i>Coxiella</i> e <i>Bartonella</i>. Terapia empirica dopo le colture solo nel paziente grave.',
+   tb:'<b>Sospetta tubercolosi disseminata:</b> TC torace, IGRA, test su sangue per l\u2019infezione tubercolare (un esito negativo non la esclude), escreato o BAL per BAAR, coltura e test molecolare, urine per micobatteri, rachicentesi se c’è cefalea. Considera biopsia epatica o midollare con coltura. Terapia antitubercolare empirica se il sospetto è forte e il quadro grave.',
+   mal:'<b>Escludi la malaria in giornata:</b> goccia spessa e striscio sottile con test antigenico rapido; se negativi ripeti ogni 12–24 ore, per 3 volte.'};
+  const lvl=a.some(x=>['sep','tb','mal'].includes(x))?'da':'wa';
+  return R(lvl,ul(a.map(x=>m[x]))+'Dopo aver gestito l’urgenza, prosegui con il workup.','wk');}},
+wk:{ph:2,t:'Workup minimo obbligatorio',h:'Indagini di base prima di definire la FUO (de Kleijn 1997, Bleeker-Rovers 2007, integrate da Haidar-Singh 2022). Spunta quelle eseguite.',type:'mu',force:'f',
+ o:[['an','Anamnesi completa e ripetuta: viaggi, animali, latte crudo, punture di zecca, contatti TB, farmaci, protesi, abitudini sessuali, familiarità, occupazione'],['eo','Esame obiettivo ripetuto: cute, linfonodi, fondo oculare, arterie temporali, cuore, addome, articolazioni, cavo orale e denti, genitali'],['ec','Emocromo con formula leucocitaria'],['vp','VES e PCR'],['bc','Creatinina, elettroliti, AST, ALT, ALP, GGT, LDH, CK, proteine totali ed elettroforesi'],['fe','Ferritina'],['ur','Esame urine'],['cu','Emocolture ×3 (prima di antibiotici) e urinocoltura'],['se','HIV, HBV, HCV, IGRA (test di rilascio dell\u2019interferone-gamma per la tubercolosi)'],['ai','ANA e fattore reumatoide'],['rx','Radiografia del torace'],['us','Ecografia dell’addome (o TC)'],['f','Proseguo con elenco incompleto (motivare in cartella)']],
+ ev:(a,o)=>{
+  const core=o.filter(x=>x[0]!=='f'),miss=core.filter(x=>!a.includes(x[0]));
+  if(!miss.length)return R('ok','Workup minimo completo ('+core.length+'/'+core.length+').','ext');
+  const txt='Completati '+(core.length-miss.length)+'/'+core.length+'. Mancano:'+ul(miss.map(x=>x[1].split(':')[0]));
+  return a.includes('f')?R('wa',txt+'Proseguire senza il workup completo riduce l’accuratezza diagnostica e la resa della PET.','ext'):R('wa',txt+'Completa l’elenco per proseguire.',null);}},
+ext:{ph:2,t:'Sierologie e test microbiologici: quali esposizioni ha il paziente?',h:'Le sierologie vanno scelte in base all’epidemiologia: richieste «a pioggia» hanno bassa resa e molti falsi positivi. Seleziona tutte le esposizioni presenti.',type:'mu',ex:'none',
+ o:[['sud','Estate, ambiente rurale, punture di zecca, contatto con cani'],['ani','Contatto con ovini, caprini o bovini; latte o formaggi freschi non pastorizzati'],['gat','Graffi o morsi di gatto'],['acq','Acqua dolce, roditori, lavori agricoli o fognature'],['tro','Viaggio o provenienza da area tropicale o subtropicale'],['sex','Rischio sessuale o uso di droghe per via endovenosa'],['tb','Contatto con tubercolosi o provenienza da paese ad alta endemia'],['none','Nessuna esposizione particolare']],
+ ev:a=>{
+  const base='<b>Pannello di base, ragionevole in tutti:</b>'+ul(['<b>EBV:</b> anti-VCA IgM e IgG, anti-EBNA IgG','<b>CMV:</b> IgM e IgG, con avidità delle IgG se le IgM sono positive','HIV (Ag/Ab di IV generazione), HBsAg e anti-HBc, anti-HCV: già nel workup minimo','<b>Toxoplasma:</b> IgM e IgG, se c’è linfoadenopatia'])+'<b>Procalcitonina (facoltativa, non fa parte del workup minimo):</b> un valore normale non esclude le infezioni tipiche della FUO (ascessi, tubercolosi, endocardite subacuta, <i>Brucella</i>, <i>Coxiella</i>, <i>Rickettsia</i>, virus, funghi); un valore elevato non prova un\u2019infezione batterica, perché aumenta anche in malattia di Still, carcinoma midollare della tiroide, alcuni linfomi, traumi o interventi recenti e insufficienza renale. Un valore molto alto in un paziente che peggiora spinge a cercare subito un\u2019infezione batterica invasiva; serve anche a monitorare la risposta alla terapia antibiotica. '+'Se una sierologia è dubbia ripetila a 2–4 settimane: è la sieroconversione o l’aumento di 4 volte del titolo a confermare l’infezione recente.';
+  if(a.includes('none'))return R('in',base,'eco');
+  const m={
+   sud:'<b>Rickettsiosi (febbre bottonosa del Mediterraneo, <i>R. conorii</i>, endemica in Italia):</b> immunofluorescenza indiretta (IFA) IgM e IgG su due campioni a 2–4 settimane di distanza (la prima sierologia è spesso negativa); PCR su biopsia o tampone della tache noire. La reazione di Weil-Felix è obsoleta. Non ritardare la doxiciclina in attesa dei risultati. <b>Leishmaniosi viscerale:</b> sierologia IFAT o ELISA, PCR su sangue periferico; aspirato midollare se c’è pancitopenia.',
+   ani:'<b>Brucellosi:</b> sieroagglutinazione di Wright (titolo ≥1:160, con soglia più alta nelle aree endemiche), test di Coombs anti-<i>Brucella</i> o ELISA IgM e IgG; emocolture con incubazione prolungata (avvisa il laboratorio). <b>Febbre Q (<i>Coxiella burnetii</i>):</b> IFA anticorpi di fase II IgM e IgG per l’infezione acuta; IgG di fase I ≥1:800 indicano infezione persistente o endocardite (criterio maggiore di Duke-ISCVID 2023).',
+   gat:'<b>Bartonellosi (malattia da graffio di gatto):</b> IFA IgG per <i>B. henselae</i>; un titolo ≥1:800 suggerisce endocardite. PCR su linfonodo o tessuto valvolare.',
+   acq:'<b>Leptospirosi:</b> PCR su sangue nella prima settimana, poi su urine; test di microagglutinazione (MAT) o ELISA IgM, con siero di controllo.',
+   tro:'<b>Malaria:</b> goccia spessa e striscio con test antigenico, ripetuti. <b>Febbre tifoide e paratifoide:</b> emocolture ripetute (la mielocoltura è più sensibile) e coprocoltura; la reazione di Widal è poco sensibile e poco specifica, non usarla per la diagnosi. Secondo l’area: dengue e chikungunya (antigene NS1, IgM, PCR), schistosomiasi se c’è eosinofilia, amebiasi (sierologia ed ecografia) se c’è un ascesso epatico, leishmaniosi. Consulenza di medicina dei viaggi.',
+   sex:'<b>Infezioni a trasmissione sessuale o parenterale:</b> HIV-RNA se sospetti un’infezione acuta, sifilide (test treponemico CLIA o TPHA e test non treponemico RPR), HBV e HCV con HCV-RNA.',
+   tb:'<b>Tubercolosi:</b> IGRA (test su sangue), radiografia o TC del torace, escreato o BAL per BAAR con coltura e test molecolare, urine per micobatteri. Un IGRA negativo non esclude una TB attiva.'};
+  return R('in',base+ul(a.map(x=>m[x])),'eco');}},
+eco:{ph:2,t:'Indicazione all’ecocardiogramma: quali condizioni sono presenti?',h:'Criteri di sospetto di endocardite (ESC 2023, Duke-ISCVID 2023).',type:'mu',ex:'none',
+ o:[['so','Soffio cardiaco nuovo o modificato'],['pr','Protesi valvolare, device intracardiaco, pregressa endocardite, cardiopatia congenita o valvulopatia'],['dr','Uso di droghe per via endovenosa'],['bc','Emocolture positive per germi tipici (<i>S. aureus</i>, streptococchi, enterococchi, HACEK)'],['em','Fenomeni embolici, vascolari o immunologici (Janeway, Osler, Roth, glomerulonefrite)'],['ab','Antibiotici assunti prima delle emocolture'],['none','Nessuna di queste']],
+ ev:a=>{
+  if(a.includes('none'))return R('in','L’ecocardiogramma non fa parte del workup minimo obbligatorio dei protocolli strutturati (Bleeker-Rovers 2007), ma la soglia per richiederlo deve restare bassa: un ecocardiogramma transtoracico (ETT) è innocuo e poco costoso. Richiedilo se compaiono soffio, embolie o emocolture positive, se il paziente è anziano o cardiopatico, oppure se la PET non è disponibile.','pdc');
+  const out=['<b>Ecocardiogramma transtoracico (ETT) subito.</b>','<b>Ecocardiogramma transesofageo (ETE)</b> se l’ETT è negativo o non diagnostico ma il sospetto resta, e sempre con protesi o device.','Se il primo esame è negativo e il sospetto persiste, ripeti ETT o ETE dopo 5–7 giorni.','Con protesi o device e ecocardiogramma dubbio: PET/TC con FDG o TC cardiaca.'];
+  if(a.includes('ab'))out.push('Antibiotici già assunti: le emocolture possono restare negative. Se possibile sospendi l’antibiotico e ripeti 3 set di emocolture; usa le sierologie per <i>Coxiella</i> e <i>Bartonella</i> e la PCR sul tessuto valvolare (endocardite a emocolture negative).');
+  return R(a.some(x=>['bc','em'].includes(x))?'da':'wa',ul(out),'pdc');}},
+pdc:{ph:3,t:'Il workup ha fatto emergere indizi diagnostici potenziali?',h:'Indizi diagnostici potenziali (PDC): segni, sintomi o alterazioni che orientano verso una diagnosi.',type:'ch',o:[['si','Sì'],['no','No']],
+ ev:v=>v==='si'?R('in','Seleziona gli indizi presenti: per ciascuno ricevi le indagini mirate. Molti indizi sono fuorvianti, quindi conta la coerenza con l’intero quadro.','tip')
+ :R('in','Nessun indizio. Il passo successivo è l’imaging total-body (PET/TC con FDG), da non sostituire con indagini invasive eseguite alla cieca.','pcr')},
+tip:{ph:3,t:'Quali indizi sono presenti?',type:'mu',
+ o:[['#','Quadri infettivi o di esposizione'],['vi','Sindrome mononucleosica: faringite, linfoadenopatia, linfocitosi atipica, lieve aumento delle transaminasi, splenomegalia'],['zo','Esposizione ad animali, latte crudo, zecche o viaggi'],['de','Protesi articolari o vascolari, device, cateteri'],['od','Dolore dentale o sinusale'],
+ ['#','Malattie autoimmuni e infiammatorie'],['les','Artrite, rash malare o fotosensibile, sierositi, ulcere orali, alopecia, citopenie, proteinuria'],['anc','Rinosinusite crostosa, epistassi, noduli polmonari o emottisi, ematuria, porpora palpabile, mononeurite'],['pan','Mononeurite multipla, livedo, dolore testicolare, dolore addominale postprandiale, ipertensione di nuova insorgenza'],['pmr','Età ≥50 con dolore e rigidità mattutina dei cingoli scapolare e pelvico'],['sar','Adenopatie ilari, uveite, eritema nodoso, ipercalcemia'],['beh','Ulcere orali ricorrenti, ulcere genitali, uveite, pseudofollicolite'],['mio','Debolezza muscolare prossimale, CK elevata, rash eliotropo o papule di Gottron, interstiziopatia polmonare'],['st','Rash evanescente color salmone, artralgie, faringodinia, neutrofilia, ferritina molto elevata'],['ri','Febbre ricorrente con intervalli liberi, esordio giovanile, familiarità, sierositi'],
+ ['#','Segni d\u2019organo e altri quadri'],['li','Linfoadenopatia'],['ep','Epato- e/o splenomegalia o ALP elevata'],['ci','Citopenie, LDH elevato'],['fa','Farmaci introdotti di recente'],['ti','Dolore cervicale anteriore, tachicardia'],['tv','Edema o dolore degli arti, dispnea, dolore toracico'],['ad','Dolore addominale o diarrea'],['b','Calo ponderale, sudorazioni notturne'],['cu','Lesioni cutanee']],
+ ev:a=>{
+  const m={
+   les:'<b>Sospetto lupus eritematoso sistemico:</b> ANA in immunofluorescenza su HEp-2 (un titolo ≥1:80 è il criterio d\u2019ingresso EULAR/ACR 2019, in cui la febbre conta 2 punti), anti-dsDNA, anti-ENA (Sm, Ro/SSA, La/SSB, RNP), C3 e C4, test di Coombs diretto, anticorpi antifosfolipidi, esame urine con sedimento e proteinuria. Nel LES la febbre si accompagna di solito a VES alta e PCR poco elevata: una PCR molto alta orienta verso un\u2019infezione sovrapposta.',
+   anc:'<b>Sospetta vasculite ANCA-associata (granulomatosi con poliangioite, poliangioite microscopica, EGPA):</b> ANCA in immunofluorescenza con anti-PR3 e anti-MPO, creatinina, sedimento urinario (eritrociti dismorfici, cilindri), TC del torace e dei seni paranasali, eosinofili; biopsia di rene, cute o mucosa nasale. Attenzione: l\u2019endocardite può dare ANCA anti-PR3 positivi, quindi escludila con emocolture ed ecocardiogramma prima di immunosoppressione.',
+   pan:'<b>Sospetta poliarterite nodosa:</b> HBsAg (forma HBV-associata), angio-TC o angiografia dei vasi renali e mesenterici (microaneurismi, stenosi), elettroneurografia; biopsia di nervo surale e muscolo o della cute. Gli ANCA sono negativi.',
+   pmr:'<b>Sospetta polimialgia reumatica:</b> VES e PCR, ecografia di spalle e anche (borsite subdeltoidea, tenosinovite del bicipite); criteri ACR/EULAR 2012. Una febbre elevata o un calo ponderale marcato non sono tipici della polimialgia isolata: cerca un\u2019arterite a cellule giganti associata (ecografia delle temporali, PET con i vasi di grosso calibro).',
+   sar:'<b>Sospetta sarcoidosi:</b> TC del torace, calcemia e calciuria, ACE (bassa specificità), visita oculistica; biopsia con granulomi non necrotizzanti (EBUS dei linfonodi mediastinici, cute, linfonodi periferici), dopo aver escluso con colture e test molecolari tubercolosi e micosi (ATS 2020).',
+   beh:'<b>Sospetta malattia di Behçet:</b> criteri ICBD 2014 (ulcere orali, genitali, lesioni oculari e cutanee, test della patergia, segni neurologici e vascolari); HLA-B51 solo come dato di supporto. Visita oculistica con lampada a fessura.',
+   mio:'<b>Sospetta miopatia infiammatoria:</b> CK e aldolasi, anticorpi miosite-specifici (anti-sintetasi come anti-Jo-1, anti-MDA5, anti-TIF1γ), elettromiografia, RM muscolare, biopsia muscolare o cutanea, TC del torace per l\u2019interstiziopatia (criteri EULAR/ACR 2017). Nell\u2019adulto la dermatomiosite richiede uno screening oncologico.',
+   vi:'<b>Sospetta causa virale:</b>'+ul(['<b>EBV:</b> anticorpi anti-VCA IgM e IgG, anti-EBNA IgG (infezione acuta: VCA IgM positivi con EBNA negativi). Il test eterofilo è poco sensibile nell\u2019adulto anziano. EBV-DNA quantitativo su sangue se il paziente è immunodepresso o se sospetti HLH o linfoproliferazione','<b>CMV:</b> IgM e IgG con avidità delle IgG (una bassa avidità indica infezione recente; IgM isolate possono essere falsi positivi o persistenti). CMV-DNA su sangue soprattutto nell\u2019immunodepresso. Nell\u2019adulto immunocompetente la mononucleosi da CMV è una causa classica di febbre prolungata, spesso senza faringite','<b>HIV acuta:</b> test combinato antigene p24 e anticorpi di IV generazione; se è negativo ma il sospetto è forte (periodo finestra), HIV-RNA','<b>Epatiti:</b> HAV IgM, HBsAg e anti-HBc IgM, anti-HCV e HCV-RNA, HEV IgM e HEV-RNA','<b>Parvovirus B19:</b> IgM o DNA, se ci sono artralgie, rash o anemia','<b>Toxoplasmosi</b> (non virale, quadro simile): IgM e IgG con avidità','<b>In estate nell\u2019area mediterranea</b> pensa a West Nile e Toscana virus se ci sono segni neurologici (febbri in genere più brevi)'])+'Una sierologia positiva isolata non chiude il percorso: con età avanzata, linfoadenopatia persistente o citopenie va verificato che spieghi l\u2019intero quadro (l\u2019EBV è anche causa scatenante di HLH e di linfomi).',
+   li:'<b>Linfoadenopatia:</b> biopsia escissionale del linfonodo più rappresentativo (preferibile all’agoaspirato), con istologia, colture e test molecolare per micobatteri. Pensa a linfoma, TB, toxoplasmosi, EBV o CMV, sarcoidosi, Kikuchi.',
+   ep:'<b>Epato-splenomegalia o ALP elevata:</b> TC addome con mezzo di contrasto; sierologie per EBV, CMV, <i>Coxiella</i>, <i>Brucella</i> e <i>Leishmania</i> (endemica in Italia); considera la biopsia epatica (granulomi: TB, sarcoidosi, febbre Q).',
+   ci:'<b>Citopenie o LDH elevato:</b> striscio periferico e biopsia osteomidollare con istologia, citofluorimetria e colture per micobatteri e <i>Leishmania</i>. Escludi la linfoistiocitosi emofagocitica (HLH) con ferritina, trigliceridi, fibrinogeno e HScore.',
+   st:'<b>Sospetta malattia di Still dell’adulto:</b> applica i criteri di Yamaguchi (diagnosi di esclusione: prima escludi infezioni e neoplasie). Una ferritina molto elevata con bassa frazione glicosilata è suggestiva.',
+   zo:'<b>Zoonosi o infezioni d’importazione:</b> <i>Brucella</i> (sierologia ed emocolture prolungate), <i>Coxiella</i> (sierologia di fase I e II), <i>Bartonella</i>, <i>Rickettsia</i>, <i>Leishmania</i> (sierologia, PCR su sangue o midollo), febbre tifoide, malaria.',
+   de:'<b>Protesi o device:</b> emocolture ripetute, imaging mirato e PET/TC; considera il campionamento periprotesico.',
+   fa:'<b>Febbre da farmaci:</b> sospendi i farmaci sospetti (betalattamici, sulfamidici, anticonvulsivanti, allopurinolo, minociclina e altri). Lo sfebbramento entro 48–72 ore conferma il sospetto. Eosinofilia e rash non sono costanti; valuta una DRESS.',
+   ti:'<b>Sospetta tiroidite subacuta:</b> TSH, FT4 ed ecografia della tiroide.',
+   ri:'<b>Sospetta sindrome autoinfiammatoria:</b> per la febbre mediterranea familiare criteri di Tel-Hashomer o Eurofever, test genetico MEFV e prova con colchicina su indicazione specialistica. Con orticaria e IgM monoclonale pensa a una sindrome di Schnitzler. Consulenza reumatologica.',
+   tv:'<b>Tromboembolismo venoso:</b> eco-color-doppler venoso, angio-TC del torace. Il TEV è una causa riconosciuta di febbre.',
+   od:'<b>Focolai dentali o sinusali:</b> ortopantomografia e TC dei seni paranasali.',
+   ad:'<b>Causa addominale:</b> TC addome con mezzo di contrasto (ascessi), calprotectina fecale, colonscopia (malattie infiammatorie intestinali).',
+   b:'<b>Sintomi sistemici:</b> pensa a linfoma, carcinoma renale, epatocarcinoma, mixoma atriale. TC di torace, addome e pelvi oppure PET/TC.',
+   cu:'<b>Lesioni cutanee:</b> biopsia cutanea con istologia e colture (vasculiti, infezioni, linfomi cutanei, Sweet).'};
+  const ai=a.some(x=>['les','anc','pan','pmr','sar','beh','mio','st','ri'].includes(x));
+  return R('in',ul(a.map(x=>m[x]))+(ai?'<b>Autoimmunità, regole generali:</b> gli autoanticorpi vanno richiesti in base al quadro clinico, perché senza indizi hanno bassa resa e molti falsi positivi (ANA a basso titolo nell\u2019anziano; FR, ANA e ANCA positivi in endocardite, tubercolosi ed epatiti). Prima di avviare steroidi o immunosoppressori escludi infezioni e linfomi e ottieni, se possibile, la conferma istologica. Chiedi una consulenza reumatologica.':''),'tes');}},
+tes:{ph:3,t:'Le indagini mirate hanno portato a una diagnosi?',type:'ch',o:[['si','Sì, diagnosi raggiunta'],['no','No o non conclusive']],
+ ev:v=>v==='si'?R('ok','<b>Diagnosi raggiunta.</b> Imposta la terapia specifica secondo le linee guida della patologia e verifica che la diagnosi spieghi l’intero quadro. Se la febbre persiste nonostante la terapia, rientra nel percorso.',null,true)
+ :R('in','Prosegui con l’imaging total-body.','pcr')},
+pcr:{ph:4,t:'PCR e/o VES sono attualmente elevate?',type:'ch',o:[['si','Sì'],['no','No, nella norma']],
+ ev:v=>v==='si'?R('ok','Indici di flogosi elevati: la PET/TC con FDG ha la resa diagnostica più alta proprio in questi pazienti (utile nel 50–60% dei casi secondo l’EANM 2024).','pet')
+ :R('wa','Indici di flogosi normali: la resa della PET è bassa. Considera'+ul(['febbre fittizia: misurazioni supervisionate, dissociazione temperatura-polso','febbre da farmaci','tireotossicosi, feocromocitoma','febbre centrale o ipertermia abituale'])+'È ragionevole un’osservazione vigile con rivalutazione periodica; la PET resta un’opzione se il quadro cambia.','pet')},
+pet:{ph:4,t:'La PET/TC con [18F]FDG è disponibile?',type:'ch',o:[['si','Sì'],['no','No']],
+ ev:v=>v==='si'?R('ok','È l’esame di prima scelta dopo un workup minimo negativo (EANM 2024, SNMMI 2024).'+ul(['digiuno di almeno 4–6 ore, glicemia sotto i 200 mg/dL (11 mmol/L)','eseguila prima dei corticosteroidi o entro pochi giorni dall’inizio: riducono la sensibilità','acquisizione dal vertice o includendo la testa se sospetti un’arterite a cellule giganti']),'pes')
+ :R('wa','Alternativa: TC di torace, addome e pelvi con mezzo di contrasto, che ha resa inferiore. Riserva la scintigrafia con leucociti marcati ai sospetti infettivi specifici. Se la TC è negativa invia a un centro con PET.','pes')},
+pes:{ph:4,t:'Esito dell’imaging total-body',type:'ch',o:[['pos','Captazione focale o reperto sospetto'],['neg','Negativo o aspecifico']],
+ ev:v=>v==='pos'?R('ok','Indirizza la biopsia o le indagini mirate sulla sede patologica più accessibile (linfonodo, osso, polmone; una captazione vascolare suggerisce arterite a cellule giganti o aortite). Attenzione ai falsi positivi: flogosi aspecifiche, esiti chirurgici, iperplasia midollare reattiva. Una captazione diffusa di midollo e milza è aspecifica, ma se ci sono citopenie richiede una biopsia osteomidollare.','bio')
+ :R('in','Imaging negativo: il valore predittivo negativo è alto, la prognosi è in genere favorevole ed è frequente la remissione spontanea.','sec')},
+bio:{ph:4,t:'La biopsia o le indagini mirate hanno portato a una diagnosi?',type:'ch',o:[['si','Sì'],['no','No']],
+ ev:v=>v==='si'?R('ok','<b>Diagnosi raggiunta.</b> Imposta la terapia specifica della causa secondo le linee guida di patologia.',null,true)
+ :R('in','Prosegui con il secondo livello.','sec')},
+sec:{ph:5,t:'Secondo livello: quali condizioni sono presenti?',h:'Le indagini invasive vanno guidate dal quadro clinico.',type:'mu',ex:'none',
+ o:[['e50','Età ≥50 anni'],['ci','Citopenie, LDH elevato o splenomegalia'],['al','ALP o GGT elevate'],['cu','Lesioni cutanee'],['none','Nessuna di queste']],
+ ev:a=>{
+  const base='Ripeti anamnesi ed esame obiettivo, rivaluta e sospendi i farmaci non indispensabili, ripeti la PET se compaiono nuovi indizi.';
+  if(a.includes('none'))return R('in',base+' Non eseguire biopsie epatiche o midollari alla cieca: la resa è bassa.','dec');
+  const m={e50:'Ecografia o biopsia dell’arteria temporale: un’arterite a cellule giganti occulta è una causa frequente di FUO nell’anziano.',ci:'Biopsia osteomidollare con istologia, citofluorimetria e colture per micobatteri e <i>Leishmania</i>.',al:'Biopsia epatica (granulomi).',cu:'Biopsia cutanea.'};
+  return R('in',ul(a.map(x=>m[x]))+base,'dec');}},
+dec:{ph:5,t:'Condizioni attuali del paziente con FUO non diagnosticata',type:'ch',o:[['st','Stabili'],['pg','In peggioramento o sintomi invalidanti'],['gr','Gravi o instabili']],
+ ev:v=>({
+  st:R('ok','<b>Osservazione vigile.</b>'+ul(['follow-up ambulatoriale periodico (per esempio ogni 4–6 settimane) con esami mirati ripetuti','terapia sintomatica con paracetamolo o FANS','<b>niente antibiotici né corticosteroidi empirici</b>: mascherano la diagnosi senza beneficio dimostrato','prognosi: mortalità bassa e quasi sempre non legata alla febbre; remissione spontanea in circa metà dei casi (Mulders-Manders 2018)']),null,true),
+  pg:R('wa','<b>Rivalutazione in un centro di riferimento.</b>'+ul(['ripeti PET/TC ed emocolture, rivedi istologie e imaging','valuta terapie empiriche solo dopo aver esaurito le possibilità diagnostiche e su indicazione esperta: colchicina se sospetti una febbre mediterranea familiare, anti-IL-1 (anakinra) o corticosteroidi nei quadri autoinfiammatori, terapia antitubercolare se il sospetto epidemiologico o istologico è forte (granulomi)','documenta in cartella il razionale e i criteri di risposta']),null,true),
+  gr:R('da','<b>Ricovero o intensificazione delle cure.</b>'+ul(['emocolture ripetute, poi terapia antibiotica empirica ad ampio spettro (SSC 2021)','escludi la linfoistiocitosi emofagocitica: ferritina, trigliceridi, fibrinogeno, citopenie, HScore','consulenza infettivologica, ematologica e reumatologica; considera biopsie del midollo o di un linfonodo anche senza indizi forti']),null,true)})[v]}
+};
+
+let A={};
+const wiz=document.getElementById('wiz');
+const num=v=>parseFloat(String(v).replace(',','.'));
+const ok=(q,v)=>q.type==='num'?(v!==undefined&&v!==''&&!isNaN(num(v))):q.type==='mu'?Array.isArray(v)&&v.length>0:v!=null;
+function path(){const p=[];let id='temp',g=0;while(id&&g++<40){const q=S[id],v=A[id],r=ok(q,v)?q.ev(q.type==='num'?num(v):v,q.o):null;p.push({id,q,v,r});if(!r)break;id=r.next}return p}
+function ctl(id,q,v){
+  if(q.type==='num')return '<div class="num"><input id="i-'+id+'" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 38,6" value="'+(v??'')+'" data-q="'+id+'" aria-label="'+q.t+'"><span>'+q.u+'</span></div>';
+  if(q.type==='ch')return '<div class="opts">'+q.o.map(o=>'<button type="button" data-q="'+id+'" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>').join('')+'</div>';
+  const s=v||[];
+  return '<div class="chk">'+q.o.map(o=>o[0]==='#'?'<div class="gh">'+o[1]+'</div>':'<label class="'+(o[0]===q.force?'force':'')+'"><input type="checkbox" data-q="'+id+'" data-v="'+o[0]+'"'+(s.includes(o[0])?' checked':'')+'><span>'+o[1]+'</span></label>').join('')+'</div>';
+}
+let last=0;
+function render(){
+  const p=path(),keep=new Set(p.map(x=>x.id));
+  for(const k in A)if(!keep.has(k))delete A[k];
+  const ae=document.activeElement,fid=ae&&ae.id;
+  wiz.innerHTML=p.map((s,i)=>'<section class="step" id="s-'+s.id+'"><div class="sn">Passo '+(i+1)+' · '+PH[s.q.ph]+'</div><h3>'+s.q.t+'</h3>'+(s.q.h?'<p class="help">'+s.q.h+'</p>':'')+ctl(s.id,s.q,s.v)+(s.r?'<div class="out '+s.r.lvl+'"><b class="k">'+L[s.r.lvl]+'</b>'+s.r.txt+'</div>':'')+'</section>').join('');
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();if(el.type==='text'){const n=el.value.length;el.setSelectionRange(n,n)}}}
+  const cur=p[p.length-1].q.ph,end=p[p.length-1].r&&p[p.length-1].r.end;
+  document.getElementById('rail').innerHTML=PH.map((n,i)=>'<li class="'+(i===cur&&!end?'on':(i<cur||(end&&i<=cur))?'done':'')+'">'+n+'</li>').join('');
+  const sm=document.getElementById('sum');
+  sm.classList.toggle('show',!!end);
+  document.getElementById('sumlist').innerHTML=p.filter(s=>s.r).map(s=>'<li><b>'+s.q.t+':</b> '+ans(s)+'<br><span>'+strip(s.r.txt)+'</span></li>').join('');
+  if(p.length>last){const el=wiz.lastElementChild;if(el&&last>0)el.scrollIntoView({behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth',block:'nearest'})}
+  last=p.length;
+}
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<li>/g,' • ');return d.textContent.trim()};
+function ans(s){const q=s.q;if(q.type==='num')return String(num(s.v)).replace('.',',')+' '+q.u;
+  const f=v=>strip(q.o.find(o=>o[0]===v)[1]);return q.type==='mu'?s.v.map(f).join('; '):f(s.v)}
+wiz.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;A[b.dataset.q]=b.dataset.v;render()});
+wiz.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const q=S[c.dataset.q];let s=(A[c.dataset.q]||[]).slice();
+  if(c.checked){if(q.ex&&c.dataset.v===q.ex)s=[q.ex];else{s=s.filter(x=>x!==q.ex);s.push(c.dataset.v)}}else s=s.filter(x=>x!==c.dataset.v);
+  A[c.dataset.q]=s;render()});
+wiz.addEventListener('input',e=>{const c=e.target;if(c.type!=='text'||!c.dataset.q)return;A[c.dataset.q]=c.value.trim();render()});
+document.getElementById('reset').addEventListener('click',()=>{A={};last=0;render();window.scrollTo({top:0})});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const p=path().filter(s=>s.r);const msg=document.getElementById('cmsg');
+  const t='FUO — Percorso clinico (v1.5)\n'+p.map((s,i)=>(i+1)+'. '+s.q.t+': '+ans(s)+'\n   '+strip(s.r.txt)).join('\n')+'\n\nIdeato dal dr. C.Briglia (cesarebriglia@gmail.com) con l\'apporto di Claude - Antropic';
+  try{await navigator.clipboard.writeText(t);msg.textContent='Riepilogo copiato.'}catch(_){msg.textContent='Copia non consentita in questa finestra: seleziona il testo del riepilogo manualmente.'}});
+render();
+}
+</script>
+
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "FUO — Percorso Clinico", "title": "Febbre di origine sconosciuta", "src": "Wright & Auwaerter NEJM 2022; EANM/SNMMI 2024; Haidar & Singh NEJM 2022", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Febbre ≥38,3 °C documentata", "k": "start", "s": "più misurazioni, >3 settimane", "d": "Verificare plausibilità e documentazione delle misure; PCR/VES elevate persistenti.", "w": 2}, {"id": "b", "r": 0, "c": 2, "t": "Contesto", "k": "dec", "s": "classica, nosocomiale, neutropenica, HIV", "d": "Classificazione di Durack-Street: le forme non classiche hanno percorsi dedicati e consulenza specialistica."}, {"id": "c", "r": 1, "c": 0, "t": "Segni di allarme?", "k": "dec", "s": "arterite gigantocellulare, endocardite, TB miliare, sepsi", "d": "Non attendere la diagnosi: trattare l’urgenza (es. steroide e biopsia nell’ACG; emocolture ed ecocardiogramma nell’endocardite).", "w": 3}, {"id": "d", "r": 2, "c": 2, "t": "Urgenza", "k": "al", "s": "gestire subito, poi workup"}, {"id": "e", "r": 2, "c": 0, "t": "Workup minimo", "k": "step", "s": "emocromo, biochimica, PCR, 3 emocolture, urine, Rx torace, HIV, sierologie", "d": "Elenco completo obbligatorio prima della PET: riduce gli errori e aumenta la resa diagnostica.", "w": 2}, {"id": "f", "r": 3, "c": 0, "t": "Esposizioni", "k": "step", "s": "zecche, acqua dolce, viaggi, TB, rischio sessuale", "d": "Sierologie e test microbiologici mirati."}, {"id": "g", "r": 3, "c": 1, "t": "Ecocardiogramma?", "k": "dec", "s": "soffio, protesi, device, droghe EV"}, {"id": "h", "r": 3, "c": 2, "t": "TC torace-addome", "k": "step", "s": "se workup negativo"}, {"id": "i", "r": 4, "c": 0, "t": "Indizi diagnostici?", "k": "dec", "s": "potential diagnostic clues", "d": "Se presenti: indagini mirate (biopsia, sierologie, imaging specifico).", "w": 3}, {"id": "j", "r": 5, "c": 0, "t": "Indagini mirate", "k": "tx", "s": "biopsia del sito più accessibile"}, {"id": "k", "r": 5, "c": 1, "t": "PET/TC con FDG", "k": "step", "s": "esame di secondo livello", "d": "Elevata resa nella FUO senza indizi; guida la biopsia."}, {"id": "l", "r": 5, "c": 2, "t": "Nessuna diagnosi", "k": "ok", "s": "paziente stabile: osservazione", "d": "Prognosi in genere favorevole; evitare terapie empiriche (antibiotici, steroidi) senza indicazione."}], "edges": [["a", "b"], ["a", "c"], ["c", "d", "sì"], ["c", "e", "no"], ["d", "e"], ["e", "f"], ["e", "g"], ["e", "h"], ["f", "i"], ["g", "i"], ["h", "i"], ["i", "j", "sì"], ["i", "k", "no"], ["k", "l", "negativa"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>

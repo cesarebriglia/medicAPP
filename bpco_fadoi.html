@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDTA BPCO — Algoritmo FADOI</title>
+<style>
+:root{
+  --navy:#123B4F;
+  --navy-deep:#0B2A38;
+  --teal:#3E8E86;
+  --teal-light:#EAF4F2;
+  --amber:#C97B2E;
+  --amber-light:#FBF0E2;
+  --red:#B0433C;
+  --red-light:#FBEBE9;
+  --paper:#F6F4EE;
+  --card:#FFFFFF;
+  --ink:#1C2B30;
+  --ink-soft:#5B6B70;
+  --line:#DCE3E2;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--teal); color:#fff;}
+
+/* HEADER */
+header.top{
+  background:linear-gradient(135deg,var(--navy-deep) 0%,var(--navy) 55%,var(--teal) 130%);
+  color:#fff;
+  padding:28px 20px 22px;
+  position:relative;
+  overflow:hidden;
+}
+header.top::after{
+  content:"";
+  position:absolute; right:-40px; top:-60px;
+  width:260px; height:260px; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 70%);
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  opacity:.75;
+  margin-bottom:6px;
+}
+h1.title{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(22px,4vw,32px);
+  margin:0 0 6px 0;
+  letter-spacing:-0.01em;
+}
+.subtitle{
+  font-size:14px;
+  opacity:.85;
+  max-width:640px;
+}
+.src-tag{
+  margin-top:14px;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  font-family:var(--mono);
+  font-size:11px;
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25);
+  padding:5px 10px;
+  border-radius:20px;
+}
+
+/* NAV */
+nav.tabs{
+  display:flex;
+  overflow-x:auto;
+  background:var(--navy-deep);
+  border-bottom:3px solid var(--teal);
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+nav.tabs button{
+  flex:0 0 auto;
+  background:none;
+  border:none;
+  color:rgba(255,255,255,.65);
+  font-family:var(--sans);
+  font-weight:600;
+  font-size:13px;
+  padding:14px 18px;
+  cursor:pointer;
+  border-bottom:3px solid transparent;
+  transition:.15s;
+  white-space:nowrap;
+}
+nav.tabs button:hover{color:#fff;}
+nav.tabs button.active{
+  color:#fff;
+  border-bottom:3px solid var(--amber);
+  background:rgba(255,255,255,0.06);
+}
+
+main{max-width:980px; margin:0 auto; padding:26px 18px 80px;}
+.panel{display:none; animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+/* CARDS / SECTIONS */
+.section-label{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--teal);
+  font-weight:700;
+  margin:34px 0 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.section-label::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:18px 20px;
+  margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(11,42,56,0.04);
+}
+.card h3{
+  margin:0 0 8px;
+  font-family:var(--serif);
+  font-size:17px;
+  color:var(--navy);
+}
+.card p, .card li{font-size:14px; color:var(--ink);}
+.card ul{margin:8px 0; padding-left:20px;}
+.card.warn{border-left:4px solid var(--amber); background:var(--amber-light);}
+.card.crit{border-left:4px solid var(--red); background:var(--red-light);}
+.card.info{border-left:4px solid var(--teal); background:var(--teal-light);}
+
+/* FLOW STEPS */
+.flow{position:relative; padding-left:38px;}
+.flow::before{
+  content:"";
+  position:absolute; left:15px; top:6px; bottom:6px;
+  width:2px;
+  background:repeating-linear-gradient(180deg, var(--teal) 0 6px, transparent 6px 11px);
+}
+.step{position:relative; margin-bottom:16px;}
+.step .num{
+  position:absolute; left:-38px; top:0;
+  width:30px; height:30px;
+  border-radius:50%;
+  background:var(--navy);
+  color:#fff;
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 4px var(--paper);
+}
+.step .card{margin-bottom:0;}
+
+.arrow-down{
+  text-align:center;
+  color:var(--teal);
+  font-size:20px;
+  margin:2px 0;
+}
+
+/* BRANCH GRID (outpatient algorithm) */
+.branch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:14px 0;
+}
+@media(max-width:640px){.branch{grid-template-columns:1fr;}}
+.node{
+  border:2px solid var(--navy);
+  border-radius:10px;
+  padding:14px 16px;
+  background:#fff;
+  text-align:center;
+  font-weight:600;
+  color:var(--navy);
+  font-size:14px;
+}
+.node.result{background:var(--teal); color:#fff; border-color:var(--teal);}
+.node.result2{background:var(--navy); color:#fff;}
+.node.dim{opacity:.7; font-weight:500;}
+
+/* CALCULATORS */
+.calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media(max-width:720px){.calc-grid{grid-template-columns:1fr;}}
+.q-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; border-bottom:1px solid var(--line);
+  gap:10px; font-size:13.5px;
+}
+.q-row:last-child{border-bottom:none;}
+select, input[type=number], input[type=text]{
+  font-family:var(--sans);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:7px 9px;
+  font-size:13.5px;
+  background:#fff;
+  color:var(--ink);
+}
+select{min-width:150px;}
+.result-box{
+  margin-top:14px;
+  padding:14px 16px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:600;
+  border:1px solid var(--line);
+}
+.result-box.ok{background:var(--teal-light); border-color:var(--teal); color:var(--navy);}
+.result-box.warn{background:var(--amber-light); border-color:var(--amber); color:#6b4415;}
+.result-box.crit{background:var(--red-light); border-color:var(--red); color:#7a2c26;}
+.result-box .score{font-family:var(--mono); font-size:22px; display:block; margin-bottom:4px;}
+
+.mmrc-opt{
+  display:block;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 12px;
+  margin-bottom:8px;
+  cursor:pointer;
+  font-size:13.5px;
+  transition:.15s;
+}
+.mmrc-opt:hover{border-color:var(--teal);}
+.mmrc-opt input{margin-right:8px;}
+.mmrc-opt.sel{background:var(--teal-light); border-color:var(--teal);}
+
+button.act{
+  background:var(--navy);
+  color:#fff;
+  border:none;
+  padding:10px 18px;
+  border-radius:7px;
+  font-weight:600;
+  font-size:13.5px;
+  cursor:pointer;
+  font-family:var(--sans);
+  transition:.15s;
+}
+button.act:hover{background:var(--teal);}
+button.ghost{
+  background:none;
+  border:1px solid var(--line);
+  color:var(--ink-soft);
+  padding:9px 16px;
+  border-radius:7px;
+  font-size:13px;
+  cursor:pointer;
+  font-family:var(--sans);
+}
+button.ghost:hover{border-color:var(--navy); color:var(--navy);}
+
+table.dose{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px;}
+table.dose th{
+  text-align:left; font-family:var(--mono); font-size:10.5px; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--ink-soft); padding:6px 8px; border-bottom:2px solid var(--line);
+}
+table.dose td{padding:8px; border-bottom:1px solid var(--line);}
+
+.footer-note{
+  text-align:center;
+  font-size:11.5px;
+  color:var(--ink-soft);
+  margin-top:50px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+
+/* print */
+@media print{
+  nav.tabs, .no-print{display:none !important;}
+  .panel{display:block !important;}
+  body{background:#fff;}
+  header.top{background:var(--navy) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Percorso Diagnostico Terapeutico Assistenziale</div>
+  <h1 class="title">BPCO — Riacutizzazione e Gestione Ambulatoriale</h1>
+  <div class="subtitle">Algoritmo per la gestione ospedaliera della fase acuta e il follow-up ambulatoriale dei pazienti con broncopneumopatia cronica ostruttiva, secondo le indicazioni della Federazione delle Associazioni dei Dirigenti Ospedalieri Internisti (FADOI).</div>
+  <div class="src-tag">📄 Fonte: Algoritmo FADOI — Figura 1 di 3</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="overview">Panoramica</button>
+  <button class="tab-btn" data-tab="fase-a">A · Fase Acuta Ospedaliera</button>
+  <button class="tab-btn" data-tab="fase-b">B · Percorso Ambulatoriale</button>
+  <button class="tab-btn" data-tab="calc">Calcolatori</button>
+  <button class="tab-btn" data-tab="report">Report Stampabile</button>
+</nav>
+
+<main>
+
+<!-- ===================== OVERVIEW ===================== -->
+<section class="panel active" id="overview">
+  <div class="card info">
+    <h3>Contesto clinico</h3>
+    <p>In Italia, molti pazienti con riacutizzazione di BPCO si rivolgono alle unità di medicina interna (IMU), e la loro gestione può essere impegnativa. FADOI ha sviluppato questo algoritmo per ottimizzare e standardizzare la gestione dei pazienti ospedalizzati per riacutizzazioni della BPCO note o sospette.</p>
+  </div>
+
+  <div class="section-label">Struttura del percorso</div>
+  <div class="calc-grid">
+    <div class="card" onclick="showTab('fase-a')" style="cursor:pointer;">
+      <h3>A · Fase Acuta Ospedaliera</h3>
+      <p>Dalla presentazione clinica in pronto soccorso/reparto fino alla dimissione: diagnosi, terapia della fase acuta, switch a triplice terapia inalatoria e pianificazione del follow-up.</p>
+    </div>
+    <div class="card" onclick="showTab('fase-b')" style="cursor:pointer;">
+      <h3>B · Percorso Ambulatoriale</h3>
+      <p>Rivalutazione a 30 giorni dalla dimissione: spirometria, sintomi, tecnica inalatoria, e algoritmo decisionale per conferma o de-escalation della terapia inalatoria.</p>
+    </div>
+  </div>
+
+  <div class="section-label">Glossario abbreviazioni</div>
+  <div class="card">
+    <table class="dose">
+      <tr><td><b>CAT</b></td><td>COPD Assessment Test</td><td><b>ICS</b></td><td>Corticosteroidi inalatori</td></tr>
+      <tr><td><b>mMRC</b></td><td>Modified Medical Research Council</td><td><b>LABA</b></td><td>β2-agonisti a lunga durata d'azione</td></tr>
+      <tr><td><b>BNP / NT-proBNP</b></td><td>Peptide natriuretico cerebrale</td><td><b>LAMA</b></td><td>Antimuscarinici a lunga durata d'azione</td></tr>
+      <tr><td><b>SABA / SAMA</b></td><td>β2-agonisti / antimuscarinici a breve durata d'azione</td><td><b>SpO2</b></td><td>Saturazione periferica di ossigeno</td></tr>
+      <tr><td><b>NIV</b></td><td>Ventilazione non invasiva</td><td><b>pCO2</b></td><td>Pressione parziale di anidride carbonica</td></tr>
+      <tr><td><b>IOT</b></td><td>Intubazione orotracheale</td><td><b>DLCO</b></td><td>Capacità di diffusione polmonare del CO</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== FASE A ===================== -->
+<section class="panel" id="fase-a">
+  <div class="section-label">A · Algoritmo fase acuta ospedaliera</div>
+
+  <div class="flow">
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="card">
+        <h3>Paziente ospedalizzato per insufficienza respiratoria con BPCO nota o sospetta</h3>
+        <ul>
+          <li><b>Presentazione clinica:</b> dispnea, tosse produttiva, limitazione del flusso, in presenza di abitudine al fumo o esposizione ad agenti nocivi</li>
+          <li><b>Anamnesi</b> + esame fisico + saturazione periferica</li>
+          <li>Valutazione delle <b>comorbidità</b></li>
+          <li>Questionario <b>CAT</b> o <b>mMRC</b> <span style="color:var(--teal); font-weight:600;">→ vedi Calcolatori</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="card">
+        <h3>Diagnosi</h3>
+        <p><b>Esami ematici di primo livello:</b> emocromo con formula leucocitaria (conta eosinofili), ECG, emogasanalisi, Rx torace.</p>
+        <p><b>Escludere:</b> asma bronchiale, insufficienza cardiaca, bronchiectasie, bronchite cronica, embolia polmonare, polmonite.</p>
+        <p><b>Test di 2° livello</b> se possibile diagnosi differenziale: BNP o NT-proBNP, D-dimero, esame culturale dell'espettorato, tampone SARS-CoV-2 e pannello altri virus influenzali, TC torace (HR o MDC).</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="card warn">
+        <h3>Fase acuta: terapia inalatoria SABA + SAMA + corticosteroidi e.v.</h3>
+        <ul>
+          <li>Somministrare 2 puff di β2-agonista a breve durata d'azione e 2 puff di ipratropio bromuro ogni 1-2h (se non disturbante o se non altrimenti indicato), poi ogni 3-4h dopo stabilizzazione</li>
+          <li>Metilprednisolone 20-80 mg per 5-14 giorni (durata in base allo stato clinico del paziente). <i>GOLD 2025: prednisone 40 mg/die (o equivalente) per 5 giorni è in genere sufficiente; la via orale è equivalente alla e.v. se il paziente deglutisce.</i></li>
+          <li>Ossigenoterapia titolata per SpO2 88-92% (PaO2 ≥ 60 mmHg); controllare l'emogasanalisi dopo l'avvio per escludere ipercapnia o acidosi</li>
+          <li>Terapia antibiotica se indicata (in base ai dati locali) / terapia antivirale se indicata (diagnosi laboratoristica di influenza)</li>
+        </ul>
+        <div class="result-box crit" style="margin-top:10px;">
+          ⚠ Supporto ventilatorio (NIV) se il paziente presenta acidosi respiratoria: <b>pCO2 ≥ 45 mmHg</b> e <b>pH ≤ 7,35</b>. Se dopo un'ora di supporto non c'è miglioramento, considerare IOT e ventilazione meccanica.
+          <div style="margin-top:8px;"><a href="#" onclick="showTab('calc'); return false;" style="color:#7a2c26; font-weight:700;">→ Usa il calcolatore criteri NIV/IOT</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="card">
+        <h3>Switch intraospedaliero precoce a triplice terapia inalatoria (ICS/LABA/LAMA)</h3>
+        <ul>
+          <li>Valutare precocemente la tempistica di inizializzazione e l'opportunità di scegliere un inalatore adeguato che si adatti alle richieste e alle caratteristiche del paziente, sotto la supervisione del corretto utilizzo del dispositivo ogni giorno</li>
+          <li>Durante l'ospedalizzazione, valutare la necessità di intraprendere un processo di riabilitazione respiratoria, in base alle caratteristiche e comorbidità del paziente, come indice di successo della terapia riabilitativa</li>
+          <li>Aumentare la consapevolezza del paziente sulla necessità di aderenza alla terapia</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">5</div>
+      <div class="card info">
+        <h3>Dimissione ospedaliera con terapia inalatoria e rivalutazione al follow-up ambulatoriale</h3>
+        <p>Alla dimissione, pianificare una visita ambulatoriale presso il centro dedicato BPCO di riferimento <b>entro 30 giorni</b>, effettuabile anche presso la clinica pneumologica di riferimento; successivamente, se necessario, inserire il paziente in un programma di follow-up in <b>telemedicina</b>.</p>
+        <div style="margin-top:10px;"><a href="#" onclick="showTab('fase-b'); return false;" style="color:var(--navy); font-weight:700;">→ Continua con il percorso ambulatoriale a 30 giorni (Fase B)</a></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== FASE B ===================== -->
+<section class="panel" id="fase-b">
+  <div class="section-label">B · Algoritmo per la gestione ambulatoriale della BPCO</div>
+
+  <div class="card">
+    <h3>Paziente con riacutizzazione di BPCO nota o sospetta a 30 giorni</h3>
+    <p><b>Follow-up:</b></p>
+    <ul>
+      <li>Valutazione della funzione polmonare con spirometria</li>
+      <li>Valutazione dei sintomi con CAT o mMRC</li>
+      <li>Valutazione della tecnica inalatoria</li>
+      <li>Valutazione del rischio/beneficio della terapia in corso</li>
+    </ul>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="node" style="max-width:320px; margin:0 auto;">Paziente ambulatoriale → Spirometria</div>
+
+  <div class="branch" style="margin-top:18px;">
+    <div>
+      <div class="node dim">No ostruzione</div>
+      <div class="arrow-down">↓</div>
+      <div class="card">
+        <p style="margin:0;">Rivalutazione del paziente. <b>Considerare un'altra diagnosi.</b></p>
+      </div>
+    </div>
+    <div>
+      <div class="node">Ostruzione delle vie aeree</div>
+      <div class="arrow-down">↓</div>
+      <div class="node">Spirometria globale e DLCO</div>
+      <div class="arrow-down">↓</div>
+      <div class="node result">BPCO confermata</div>
+    </div>
+  </div>
+
+  <div class="section-label">Scelta / conferma della terapia inalatoria</div>
+  <div class="card warn">
+    <p>Valutare il trattamento iniziale o confermarlo in base a: <b>sintomi</b>, <b>conta eosinofili</b> (≥ 300 cell/μL*) e <b>comorbidità cardiovascolari</b>.</p>
+    <div style="margin-top:10px;"><a href="#" onclick="showTab('calc'); return false;" style="color:#6b4415; font-weight:700;">→ Usa il calcolatore di scelta terapeutica</a></div>
+  </div>
+
+  <div class="branch">
+    <div class="node result2">LABA + LAMA</div>
+    <div class="node result2">ICS/LABA/LAMA*</div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <p><b>Descalation a LABA/LAMA**</b> da valutare in caso di: poche riacutizzazioni, storia di infezioni da micobatteri, o evidenza di scarso beneficio/scarsa tollerabilità.</p>
+  </div>
+
+  <div class="card" style="font-size:12.5px; color:var(--ink-soft);">
+    <p style="margin:0;">* Valutare il trattamento iniziale o confermarlo in base a sintomi, eosinofili (≥ 300 cell/μL; ≥ 100 cell/μL se riacutizzazioni frequenti, GOLD 2025) e comorbidità (malattia cardiovascolare).<br>
+    ** Da valutare in caso di poche riacutizzazioni, storia di infezioni da micobatteri o evidenza di scarso beneficio/scarsa tollerabilità.</p>
+  </div>
+</section>
+
+<!-- ===================== CALCOLATORI ===================== -->
+<section class="panel" id="calc">
+  <div class="section-label">Calcolatori clinici</div>
+
+  <div class="calc-grid">
+    <!-- CAT -->
+    <div class="card">
+      <h3>CAT — COPD Assessment Test</h3>
+      <p style="font-size:12.5px; color:var(--ink-soft);">Per ciascun item, seleziona il punteggio da 0 (nessun sintomo) a 5 (massima gravità).</p>
+      <div id="cat-form"></div>
+      <div class="result-box ok" id="cat-result">
+        <span class="score" id="cat-score">0 / 40</span>
+        <span id="cat-interp">Compila il questionario</span>
+      </div>
+    </div>
+
+    <!-- mMRC -->
+    <div class="card">
+      <h3>mMRC — Modified Medical Research Council</h3>
+      <p style="font-size:12.5px; color:var(--ink-soft);">Seleziona la descrizione più vicina al livello di dispnea del paziente.</p>
+      <div id="mmrc-form"></div>
+      <div class="result-box ok" id="mmrc-result">
+        <span class="score" id="mmrc-score">—</span>
+        <span id="mmrc-interp">Seleziona un grado</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Criteri per supporto ventilatorio (NIV / IOT)</div>
+  <div class="card">
+    <div class="calc-grid">
+      <div>
+        <div class="q-row"><label>pH arterioso</label><input type="number" step="0.01" id="niv-ph" placeholder="es. 7,30"></div>
+        <div class="q-row"><label>pCO2 (mmHg)</label><input type="number" step="1" id="niv-pco2" placeholder="es. 50"></div>
+        <div class="q-row"><label>SpO2 (%)</label><input type="number" step="1" id="niv-spo2" placeholder="es. 87"></div>
+        <div class="q-row"><label>Miglioramento dopo 1h di NIV?</label>
+          <select id="niv-improve">
+            <option value="na">Non applicabile / non ancora iniziata</option>
+            <option value="si">Sì, miglioramento</option>
+            <option value="no">Nessun miglioramento</option>
+          </select>
+        </div>
+        <button class="act" onclick="calcNIV()">Valuta</button>
+      </div>
+      <div>
+        <div class="result-box ok" id="niv-result">
+          <span id="niv-text">Inserisci i parametri per la valutazione</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Scelta della terapia inalatoria ambulatoriale (LABA/LAMA vs ICS/LABA/LAMA)</div>
+  <div class="card">
+    <div class="calc-grid">
+      <div>
+        <div class="q-row"><label>Riacutizzazioni nell'ultimo anno</label>
+          <select id="th-exac">
+            <option value="0">0 riacutizzazioni</option>
+            <option value="1">1 riacutizzazione (non ospedalizzata)</option>
+            <option value="2">≥ 2 riacutizzazioni o ≥1 ospedalizzazione</option>
+          </select>
+        </div>
+        <div class="q-row"><label>Conta eosinofili (cell/μL)</label><input type="number" step="10" id="th-eos" placeholder="es. 250"></div>
+        <div class="q-row"><label>Comorbidità cardiovascolare</label>
+          <select id="th-cv">
+            <option value="no">Assente</option>
+            <option value="si">Presente</option>
+          </select>
+        </div>
+        <div class="q-row"><label>Storia di infezioni da micobatteri</label>
+          <select id="th-myco">
+            <option value="no">No</option>
+            <option value="si">Sì</option>
+          </select>
+        </div>
+        <div class="q-row"><label>Scarsa tollerabilità / beneficio con ICS</label>
+          <select id="th-tol">
+            <option value="no">No</option>
+            <option value="si">Sì</option>
+          </select>
+        </div>
+        <button class="act" onclick="calcTherapy()">Valuta terapia</button>
+      </div>
+      <div>
+        <div class="result-box ok" id="th-result">
+          <span id="th-text">Compila i campi per la raccomandazione</span>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:11.5px; color:var(--ink-soft); margin-top:10px;">Strumento di supporto decisionale basato sui criteri indicati nell'algoritmo FADOI; non sostituisce il giudizio clinico.</p>
+  </div>
+</section>
+
+<!-- ===================== REPORT ===================== -->
+<section class="panel" id="report">
+  <div class="section-label">Report riepilogativo paziente</div>
+  <div class="card">
+    <div class="calc-grid">
+      <div class="q-row"><label>Nome/ID paziente</label><input type="text" id="rep-name" placeholder="facoltativo"></div>
+      <div class="q-row"><label>Data valutazione</label><input type="text" id="rep-date" placeholder="gg/mm/aaaa"></div>
+    </div>
+    <button class="act" onclick="buildReport()" style="margin-top:10px;">Genera report</button>
+    <button class="ghost no-print" onclick="window.print()" style="margin-top:10px; margin-left:8px;">🖨 Stampa</button>
+  </div>
+
+  <div class="card" id="report-out" style="display:none;">
+    <h3>Sintesi clinica</h3>
+    <div id="report-content" style="font-size:13.5px;"></div>
+  </div>
+</section>
+
+</main>
+
+<div class="footer-note">Strumento di supporto decisionale offline, ad uso clinico interno. Basato sull'algoritmo FADOI per la gestione ospedaliera e ambulatoriale della BPCO. Non sostituisce il giudizio clinico né le linee guida ufficiali GOLD/FADOI aggiornate.</div>
+
+<script>
+/* ---------- TAB NAVIGATION ---------- */
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${id}"]`).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>showTab(btn.dataset.tab));
+});
+
+/* ---------- CAT ---------- */
+const catItems = [
+  ["Non tossisco mai", "Tossisco sempre"],
+  ["Non ho catarro/muco nel petto", "Il petto è completamente pieno di catarro/muco"],
+  ["Non sento nessuna costrizione al petto", "Sento una forte costrizione al petto"],
+  ["Non mi manca il respiro salendo le scale/in salita", "Mi manca fortemente il respiro salendo le scale/in salita"],
+  ["Non sono limitato nelle attività domestiche", "Sono molto limitato nelle attività domestiche"],
+  ["Mi sento sicuro/a nell'uscire di casa nonostante la BPCO", "Non mi sento per niente sicuro/a nell'uscire di casa"],
+  ["Dormo profondamente", "Non dormo profondamente a causa della BPCO"],
+  ["Ho molta energia", "Non ho energia"]
+];
+const catForm = document.getElementById('cat-form');
+catItems.forEach((it,i)=>{
+  const row = document.createElement('div');
+  row.className='q-row';
+  row.innerHTML = `<label style="max-width:60%;">${i+1}. ${it[0]}<br><span style="color:var(--ink-soft); font-size:11.5px;">↔ ${it[1]}</span></label>
+    <select class="cat-select" data-idx="${i}">
+      <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+      <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+    </select>`;
+  catForm.appendChild(row);
+});
+document.querySelectorAll('.cat-select').forEach(s=>s.addEventListener('change', updateCAT));
+function updateCAT(){
+  let total=0;
+  document.querySelectorAll('.cat-select').forEach(s=>total+=parseInt(s.value));
+  document.getElementById('cat-score').textContent = total+' / 40';
+  let interp, box=document.getElementById('cat-result');
+  if(total<10){interp='Impatto basso sulla qualità di vita'; box.className='result-box ok';}
+  else if(total<20){interp='Impatto medio sulla qualità di vita'; box.className='result-box ok';}
+  else if(total<30){interp='Impatto alto sulla qualità di vita'; box.className='result-box warn';}
+  else {interp='Impatto molto alto sulla qualità di vita'; box.className='result-box crit';}
+  document.getElementById('cat-interp').textContent = interp;
+}
+updateCAT();
+
+/* ---------- mMRC ---------- */
+const mmrcDesc = [
+  "Grado 0 — Dispnea solo per sforzi intensi",
+  "Grado 1 — Dispnea camminando in fretta in piano o salendo una leggera salita",
+  "Grado 2 — Cammina più lentamente rispetto a coetanei per la dispnea, o deve fermarsi per respirare camminando al proprio passo in piano",
+  "Grado 3 — Si ferma per respirare dopo circa 100 metri o dopo pochi minuti in piano",
+  "Grado 4 — Troppo dispnoico per uscire di casa, o dispnea vestendosi/svestendosi"
+];
+const mmrcForm = document.getElementById('mmrc-form');
+mmrcDesc.forEach((d,i)=>{
+  const lab = document.createElement('label');
+  lab.className='mmrc-opt';
+  lab.innerHTML = `<input type="radio" name="mmrc" value="${i}"> ${d}`;
+  lab.addEventListener('click', ()=>{
+    document.querySelectorAll('.mmrc-opt').forEach(o=>o.classList.remove('sel'));
+    lab.classList.add('sel');
+    updateMMRC(i);
+  });
+  mmrcForm.appendChild(lab);
+});
+function updateMMRC(grade){
+  document.getElementById('mmrc-score').textContent = 'Grado '+grade;
+  let box = document.getElementById('mmrc-result');
+  let interp;
+  if(grade<=1){interp='Sintomatologia lieve'; box.className='result-box ok';}
+  else if(grade==2){interp='Sintomatologia moderata'; box.className='result-box warn';}
+  else {interp='Sintomatologia severa'; box.className='result-box crit';}
+  document.getElementById('mmrc-interp').textContent = interp;
+}
+
+/* ---------- NIV CRITERIA ---------- */
+function calcNIV(){
+  const ph = parseFloat(document.getElementById('niv-ph').value.toString().replace(',','.'));
+  const pco2 = parseFloat(document.getElementById('niv-pco2').value);
+  const spo2 = parseFloat(document.getElementById('niv-spo2').value);
+  const improve = document.getElementById('niv-improve').value;
+  const box = document.getElementById('niv-result');
+  const txt = document.getElementById('niv-text');
+
+  if(isNaN(ph) && isNaN(pco2)){
+    box.className='result-box ok';
+    txt.innerHTML = 'Inserisci almeno pH e pCO2 per la valutazione.';
+    return;
+  }
+  let msgs = [];
+  let acidosis = (!isNaN(ph) && ph<=7.35) && (!isNaN(pco2) && pco2>=45);
+  if(acidosis){
+    msgs.push('<b>Criteri di acidosi respiratoria presenti</b> (pH ≤ 7,35 e pCO2 ≥ 45 mmHg) → indicazione a supporto ventilatorio non invasivo (NIV).');
+    if(improve==='no'){
+      msgs.push('<b style="color:#7a2c26;">Nessun miglioramento dopo 1h di NIV → considerare IOT e ventilazione meccanica invasiva.</b>');
+      box.className='result-box crit';
+    } else if(improve==='si'){
+      msgs.push('Miglioramento dopo NIV: proseguire monitoraggio e supporto in corso.');
+      box.className='result-box warn';
+    } else {
+      box.className='result-box crit';
+    }
+  } else {
+    msgs.push('Non risultano soddisfatti i criteri di acidosi respiratoria (pH ≤ 7,35 e pCO2 ≥ 45 mmHg) sulla base dei valori inseriti.');
+    box.className='result-box ok';
+  }
+  if(!isNaN(spo2)){
+    if(spo2<88) msgs.push('SpO2 &lt; 88%: sotto il target; titolare l\'ossigeno (Venturi o occhialini) fino a SpO2 88-92% e ricontrollare l\'emogasanalisi dopo 30-60 minuti.');
+    else if(spo2<=92) msgs.push('SpO2 88-92%: range target di ossigenoterapia nel paziente BPCO a rischio di ipercapnia.');
+    else msgs.push('SpO2 &gt; 92%: verificare rischio di iperossigenazione in paziente a rischio di ritenzione di CO2.');
+  }
+  txt.innerHTML = msgs.join('<br><br>');
+}
+
+/* ---------- THERAPY CHOICE ---------- */
+function calcTherapy(){
+  const exac = document.getElementById('th-exac').value;
+  const eos = parseFloat(document.getElementById('th-eos').value);
+  const cv = document.getElementById('th-cv').value;
+  const myco = document.getElementById('th-myco').value;
+  const tol = document.getElementById('th-tol').value;
+  const box = document.getElementById('th-result');
+  const txt = document.getElementById('th-text');
+
+  let goICS = false;
+  let reasons = [];
+  let lowEos = false;
+  if(!isNaN(eos) && eos>=300){ goICS=true; reasons.push('eosinofili ≥ 300 cell/μL'); }
+  if(exac==='2'){
+    if(isNaN(eos) || eos>=100){ goICS=true; reasons.push('≥2 riacutizzazioni/anno o ≥1 ospedalizzazione'+(isNaN(eos)?' (verificare eosinofili ≥ 100 cell/μL)':' con eosinofili ≥ 100 cell/μL')); }
+    else { lowEos = true; }
+  }
+  if(cv==='si'){ reasons.push('comorbidità cardiovascolare presente (da considerare nella scelta complessiva)'); }
+
+  let descalate = false;
+  let deReasons = [];
+  if(exac==='0'){ deReasons.push('poche/nessuna riacutizzazione recente'); }
+  if(myco==='si'){ descalate=true; deReasons.push('storia di infezioni da micobatteri'); }
+  if(tol==='si'){ descalate=true; deReasons.push('scarso beneficio/scarsa tollerabilità con ICS'); }
+
+  let out = '';
+  if(goICS){
+    out += `<b>Orientamento verso ICS/LABA/LAMA (triplice terapia).</b><br>Motivazione: ${reasons.join('; ')}.`;
+    box.className='result-box warn';
+  } else {
+    out += `<b>Orientamento verso LABA + LAMA (duplice broncodilatazione).</b><br>Non risultano criteri per eosinofili ≥ 300 cell/μL o riacutizzazioni frequenti con eosinofili ≥ 100 cell/μL sulla base dei dati inseriti.`;
+    box.className='result-box ok';
+  }
+  if(lowEos){
+    out += `<br><br><span style="color:#6b4415;">Riacutizzazioni frequenti con eosinofili &lt; 100 cell/μL: ICS poco efficaci (GOLD 2025). Valutare roflumilast (FEV1 &lt; 50% e bronchite cronica) o azitromicina (soprattutto negli ex fumatori).</span>`;
+  }
+  if(descalate){
+    out += `<br><br><span style="color:#6b4415;"><b>Considerare de-escalation a LABA/LAMA</b> se il paziente è attualmente in ICS/LABA/LAMA, per: ${deReasons.join('; ')}.</span>`;
+  }
+  if(cv==='si'){
+    out += `<br><br>Nota: la presenza di comorbidità cardiovascolare va sempre integrata nella valutazione complessiva del rischio/beneficio della terapia inalatoria.`;
+  }
+  txt.innerHTML = out;
+}
+
+/* ---------- REPORT ---------- */
+function buildReport(){
+  const name = (document.getElementById('rep-name').value || '—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const date = document.getElementById('rep-date').value || '—';
+  const catScore = document.getElementById('cat-score').textContent;
+  const catInterp = document.getElementById('cat-interp').textContent;
+  const mmrcScore = document.getElementById('mmrc-score').textContent;
+  const mmrcInterp = document.getElementById('mmrc-interp').textContent;
+  const nivText = document.getElementById('niv-text').innerHTML;
+  const thText = document.getElementById('th-text').innerHTML;
+
+  document.getElementById('report-content').innerHTML = `
+    <p><b>Paziente/ID:</b> ${name} &nbsp;|&nbsp; <b>Data:</b> ${date}</p>
+    <div class="section-label" style="margin-top:18px;">Valutazione sintomi</div>
+    <p><b>CAT:</b> ${catScore} — ${catInterp}<br><b>mMRC:</b> ${mmrcScore} — ${mmrcInterp}</p>
+    <div class="section-label">Supporto ventilatorio</div>
+    <p>${nivText}</p>
+    <div class="section-label">Terapia inalatoria raccomandata</div>
+    <p>${thText}</p>
+  `;
+  document.getElementById('report-out').style.display='block';
+}
+</script>
+
+
+<div class="ctf-credit" style="text-align:center;font:12.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5b6663;padding:14px 12px 70px">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic · Versione 1.1 · aggiornata il 15/12/2026 (flowchart interattiva stampabile; versione precedente del 01/07/2026)</div>
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "PDTA BPCO — Algoritmo FADOI", "title": "Riacutizzazione di BPCO (FADOI, GOLD 2025)", "src": "Algoritmo FADOI; GOLD 2025", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Insufficienza respiratoria in BPCO nota o sospetta", "k": "start", "s": "anamnesi, esame obiettivo, SpO₂, CAT/mMRC", "d": "Dispnea, tosse produttiva, fumo o esposizioni. Valutare comorbidità.", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "Primo livello", "k": "step", "s": "emocromo con eosinofili, ECG, EGA, Rx torace", "d": "Escludere asma, scompenso, bronchiectasie, embolia polmonare, polmonite. Secondo livello se dubbio: NT-proBNP, D-dimero, colturale espettorato, tamponi virali, TC torace.", "w": 2}, {"id": "c", "r": 1, "c": 2, "t": "Diagnosi alternativa?", "k": "dec", "s": "scompenso, EP, polmonite", "d": "Se emerge una diagnosi alternativa, trattarla secondo il percorso specifico."}, {"id": "d", "r": 2, "c": 0, "t": "Terapia della fase acuta", "k": "tx", "s": "SABA + SAMA, steroide, O₂ 88-92%", "d": "SABA 2 puff + ipratropio 2 puff ogni 1-2 h, poi ogni 3-4 h. Metilprednisolone 20-80 mg (FADOI) o prednisone 40 mg x 5 gg (GOLD). Antibiotico se indicato, antivirale se influenza confermata.", "w": 2, "go": {"label": "Apri la fase acuta", "js": "showTab('fase-a')"}}, {"id": "e", "r": 2, "c": 2, "t": "Acidosi respiratoria?", "k": "dec", "s": "pH ≤7,35 e PaCO₂ ≥45", "d": "Indicazione a NIV. Calcolatore NIV/IOT nella sezione Calcolatori.", "go": {"label": "Apri il calcolatore NIV", "js": "showTab('calc')"}}, {"id": "f", "r": 3, "c": 2, "t": "NIV", "k": "al", "s": "rivalutare EGA a 1 h", "d": "Se nessun miglioramento dopo 1 h: considerare IOT e ventilazione invasiva."}, {"id": "g", "r": 3, "c": 0, "t": "Switch precoce a triplice inalatoria", "k": "step", "s": "ICS/LABA/LAMA, verifica tecnica", "d": "Scegliere il device adatto al paziente; educazione all’aderenza; valutare riabilitazione respiratoria.", "w": 2}, {"id": "h", "r": 4, "c": 0, "t": "Dimissione", "k": "ok", "s": "visita BPCO entro 30 giorni", "d": "Programmare follow-up ambulatoriale entro 30 giorni, eventualmente in telemedicina.", "w": 3}, {"id": "i", "r": 5, "c": 0, "t": "Follow-up a 30 giorni", "k": "step", "s": "spirometria, CAT/mMRC, tecnica inalatoria", "w": 2}, {"id": "j", "r": 5, "c": 2, "t": "Ostruzione assente", "k": "warn", "s": "rivalutare la diagnosi"}, {"id": "k", "r": 6, "c": 0, "t": "BPCO confermata", "k": "step", "s": "spirometria globale e DLCO", "w": 2}, {"id": "l", "r": 7, "c": 0, "t": "LABA + LAMA", "k": "ok", "s": "eos <300 senza riacutizzazioni frequenti", "d": "Duplice broncodilatazione."}, {"id": "m", "r": 7, "c": 1, "t": "ICS/LABA/LAMA", "k": "tx", "s": "eos ≥300, o riacutizzazioni con eos ≥100", "d": "GOLD 2025. Se riacutizzazioni con eos <100: roflumilast o azitromicina.", "go": {"label": "Apri il calcolatore terapia", "js": "showTab('calc')"}}, {"id": "n", "r": 7, "c": 2, "t": "De-escalation", "k": "warn", "s": "micobatteri, scarso beneficio, poche riacutizzazioni", "d": "Da ICS/LABA/LAMA a LABA/LAMA."}], "edges": [["a", "b"], ["b", "c", "dubbio"], ["b", "d"], ["d", "e"], ["e", "f", "sì"], ["d", "g"], ["g", "h"], ["h", "i"], ["i", "j", "no ostruzione"], ["i", "k", "ostruzione"], ["k", "l"], ["k", "m"], ["k", "n"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>

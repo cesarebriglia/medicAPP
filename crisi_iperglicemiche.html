@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crisi Iperglicemiche — DKA / HHS · Percorso a passi</title>
+<style>
+  :root{
+    --bg:#f6f7f4; --card:#ffffff; --ink:#1f2a33; --muted:#5d6b76; --line:#dfe4e2;
+    --pri:#2f6f8f; --pri-l:#e6f0f5; --ok:#2e7d4f; --ok-l:#e7f4ec;
+    --warn:#a86a00; --warn-l:#fdf3df; --bad:#b03a2e; --bad-l:#fbe9e7; --info:#4b5d9c; --info-l:#eceffa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:16px 20px}
+  header h1{margin:0;font-size:1.35rem;color:var(--pri)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .stepper{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .stepper button{flex:1 1 120px;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:8px 6px;border-radius:8px;cursor:pointer;font-size:.82rem;text-align:left}
+  .stepper button b{display:block;font-size:.72rem;color:var(--pri)}
+  .stepper button.active{border-color:var(--pri);background:var(--pri-l);color:var(--ink);font-weight:600}
+  .stepper button.done{border-color:#b9d3c3}
+  section.step{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  section.step.active{display:block}
+  h2{margin:0 0 4px;font-size:1.15rem}
+  h3{margin:18px 0 8px;font-size:.98rem;color:var(--pri)}
+  .lead{color:var(--muted);margin:0 0 12px;font-size:.9rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px}
+  input[type=text],input[type=number],select{width:100%;padding:7px 9px;border:1px solid #c9d1cf;border-radius:7px;font:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--pri-l);border-color:var(--pri)}
+  .chk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink);padding:6px 0}
+  .unit{font-size:.72rem;color:#8a969e}
+  .box{border-radius:10px;padding:12px 14px;margin-top:14px;border:1px solid}
+  .box h4{margin:0 0 6px;font-size:.92rem}
+  .box ul{margin:4px 0 0 18px;padding:0}
+  .box li{margin:3px 0}
+  .ok{background:var(--ok-l);border-color:#b9dcc6}.ok h4{color:var(--ok)}
+  .warn{background:var(--warn-l);border-color:#efd59b}.warn h4{color:var(--warn)}
+  .bad{background:var(--bad-l);border-color:#efc1bb}.bad h4{color:var(--bad)}
+  .info{background:var(--info-l);border-color:#cdd3ef}.info h4{color:var(--info)}
+  .neutral{background:#f3f5f4;border-color:var(--line)}
+  .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}
+  .kv div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .kv small{display:block;color:var(--muted);font-size:.74rem}
+  .kv strong{font-size:1.05rem}
+  .tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:.75rem;font-weight:600;margin-right:4px}
+  .t-ok{background:var(--ok-l);color:var(--ok)}.t-bad{background:var(--bad-l);color:var(--bad)}.t-na{background:#eceeed;color:#6d7878}.t-warn{background:var(--warn-l);color:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+  th{background:#f0f3f2;font-weight:600}
+  td input{width:72px;padding:4px;font-size:.85rem}
+  .nav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
+  .btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+  .btn.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+  .btn.sm{padding:5px 10px;font-size:.82rem}
+  textarea{width:100%;min-height:340px;font:13px/1.45 ui-monospace,Consolas,monospace;border:1px solid #c9d1cf;border-radius:8px;padding:10px}
+  .ref{font-size:.75rem;color:var(--muted)}
+  sup.r{color:var(--pri);font-weight:600;cursor:help}
+  .req{color:#c62828;font-weight:700;margin-left:2px}
+  input.miss,select.miss{border-color:#c62828;background:#fff5f5}
+  .sched td{text-align:left;vertical-align:top}
+  .sched td:first-child{font-weight:600;white-space:nowrap;background:#f7f9f8}
+  .hl{background:#fff3c4;font-weight:700}
+  footer{max-width:980px;margin:10px auto 30px;padding:0 16px;font-size:.8rem;color:var(--muted)}
+  footer .sig{color:#7a2e22;font-weight:600}
+  ol.biblio{padding-left:18px}
+  .disc{font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
+  @media print{.stepper,.nav,.btn{display:none!important}section.step{display:block!important;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crisi Iperglicemiche dell'adulto — DKA / HHS</h1>
+  <p>Percorso guidato a passi secondo il Consensus ADA/EASD/JBDS/AACE/DTS 2024 e le linee guida JBDS-IP · Versione 1.2 · creazione 22/11/2026 · aggiornamento 15/12/2026</p>
+</header>
+
+<main>
+  <nav class="stepper" id="stepper"></nav>
+
+  <!-- PASSO 1 -->
+  <section class="step" data-title="Dati iniziali">
+    <h2>Passo 1 · Dati clinici e di laboratorio all'ingresso</h2>
+    <p class="lead">Inserire i valori disponibili. Il BHB capillare/sierico è il parametro di chetosi raccomandato; la chetonuria va usata solo se il BHB non è disponibile.<sup class="r" title="Consensus 2024">[1]</sup><br><span class="req">*</span> = parametro necessario (per la chetosi basta il BHB <i>oppure</i> la chetonuria).</p>
+
+    <h3>Paziente</h3>
+    <div class="grid">
+      <div><label>Età <span class="unit">anni</span></label><input type="number" id="eta"></div>
+      <div><label>Peso <span class="unit">kg</span> <span class="req">*</span></label><input type="number" id="peso"></div>
+      <div><label>Diabete noto</label><select id="dmnoto"><option value="">—</option><option value="si">Sì</option><option value="no">No / non noto</option></select></div>
+      <div><label>Tipo di diabete</label><select id="dmtipo"><option value="">—</option><option>Tipo 1</option><option>Tipo 2</option><option>Altro</option><option>Non noto</option></select></div>
+    </div>
+    <div class="grid" style="margin-top:6px">
+      <label class="chk"><input type="checkbox" id="sglt2"> In terapia con SGLT2-inibitore</label>
+      <label class="chk"><input type="checkbox" id="gravid"> Gravidanza</label>
+      <label class="chk"><input type="checkbox" id="scomp"> Scompenso cardiaco / FE ridotta</label>
+      <label class="chk"><input type="checkbox" id="irc"> IRC avanzata / dialisi</label>
+    </div>
+
+    <h3>Laboratorio</h3>
+    <div class="grid">
+      <div><label>Glicemia <span class="unit">mg/dL</span> <span class="req">*</span></label><input type="number" id="glu"></div>
+      <div><label>β-idrossibutirrato <span class="unit">mmol/L</span> <span class="req">*</span></label><input type="number" step="0.1" id="bhb"></div>
+      <div><label>Chetonuria (se BHB non disponibile) <span class="req">*</span></label><select id="kuria"><option value="">—</option><option value="0">Negativa</option><option value="1">+</option><option value="2">++</option><option value="3">+++</option><option value="4">++++</option></select></div>
+      <div><label>pH venoso <span class="req">*</span></label><input type="number" step="0.01" id="ph"></div>
+      <div><label>HCO₃⁻ <span class="unit">mmol/L</span> <span class="req">*</span></label><input type="number" step="0.1" id="hco3"></div>
+      <div><label>Na⁺ <span class="unit">mmol/L</span> <span class="req">*</span></label><input type="number" id="na"></div>
+      <div><label>K⁺ <span class="unit">mmol/L</span> <span class="req">*</span></label><input type="number" step="0.1" id="k"></div>
+      <div><label>Cl⁻ <span class="unit">mmol/L</span></label><input type="number" id="cl"></div>
+      <div><label>Urea <span class="unit">mg/dL</span></label><input type="number" id="urea"></div>
+      <div><label>Creatinina <span class="unit">mg/dL</span></label><input type="number" step="0.01" id="crea"></div>
+      <div><label>Fosforo <span class="unit">mg/dL</span></label><input type="number" step="0.1" id="phos"></div>
+      <div><label>Lattati <span class="unit">mmol/L</span></label><input type="number" step="0.1" id="latt"></div>
+    </div>
+
+    <h3>Parametri clinici</h3>
+    <div class="grid">
+      <div><label>GCS <span class="unit">3–15</span> <span class="req">*</span></label><input type="number" id="gcs"></div>
+      <div><label>PA sistolica <span class="unit">mmHg</span></label><input type="number" id="pas"></div>
+      <div><label>Frequenza cardiaca <span class="unit">bpm</span></label><input type="number" id="fc"></div>
+      <div><label>SpO₂ in aria <span class="unit">%</span></label><input type="number" id="spo2"></div>
+      <div><label>Temperatura <span class="unit">°C</span></label><input type="number" step="0.1" id="temp"></div>
+      <div><label>Diuresi <span class="unit">mL/kg/h</span></label><input type="number" step="0.1" id="diur"></div>
+    </div>
+
+    <div id="out1"></div>
+  </section>
+
+  <!-- PASSO 2 -->
+  <section class="step" data-title="Diagnosi">
+    <h2>Passo 2 · Diagnosi: DKA, HHS o forma mista</h2>
+    <p class="lead">Applicazione automatica dei criteri diagnostici del Consensus 2024.<sup class="r">[1]</sup></p>
+    <div id="out2"></div>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section class="step" data-title="Gravità e setting">
+    <h2>Passo 3 · Gravità e setting assistenziale</h2>
+    <p class="lead">Classificazione di gravità della DKA (Consensus ADA) e marker di gravità che richiedono area critica/semintensiva (JBDS-IP).<sup class="r">[1–3]</sup></p>
+    <div id="out3"></div>
+  </section>
+
+  <!-- PASSO 4 -->
+  <section class="step" data-title="Terapia">
+    <h2>Passo 4 · Terapia: scelta del protocollo</h2>
+    <p class="lead">Scegliere il protocollo: l'app genera lo schema per fasi con le dosi calcolate sul peso. Le opzioni proposte dipendono dalla diagnosi del Passo 2. Ordine di priorità nelle crisi: <b>liquidi → potassio → insulina</b>.</p>
+    <div class="grid">
+      <div style="grid-column:1/-1"><label>Protocollo terapeutico <span class="req">*</span></label><select id="proto"></select></div>
+      <div><label>Setting</label><select id="setting"><option value="ord">Degenza ordinaria</option><option value="crit">Area critica / semintensiva</option></select></div>
+      <div><label>Alimentazione</label><select id="alim"><option value="os">Si alimenta per os</option><option value="scarsa">Scarsa / digiuno</option><option value="ne">Nutrizione enterale continua</option></select></div>
+      <div><label>Terapia domiciliare</label><select id="terdom"><option value="">—</option><option value="no">Nessuna</option><option value="oral">Ipoglicemizzanti non insulinici</option><option value="ins">Insulina</option></select></div>
+      <div><label>Dose insulinica domiciliare totale <span class="unit">U/die</span></label><input type="number" id="tddhome"></div>
+      <label class="chk"><input type="checkbox" id="steroidi"> Terapia con glucocorticoidi</label>
+    </div>
+    <div id="out4"></div>
+  </section>
+
+  <!-- PASSO 5 -->
+  <section class="step" data-title="Monitoraggio">
+    <h2>Passo 5 · Monitoraggio seriato</h2>
+    <p class="lead">Aggiungere una riga per ogni controllo (ore dall'inizio della terapia). L'app calcola le velocità di variazione e le confronta con gli obiettivi.<sup class="r">[1–3]</sup></p>
+    <div class="box info">
+      <h4>Frequenza minima dei controlli</h4>
+      <ul>
+        <li><b>Ogni ora</b>: glicemia capillare, BHB capillare (nelle prime 6 h; poi ogni 2 h), parametri vitali, GCS, diuresi e bilancio idrico.</li>
+        <li><b>Ogni 2–4 ore</b>: emogas venoso (pH, HCO₃⁻), Na⁺, K⁺, Cl⁻; osmolalità calcolata (HHS). K⁺ a 1 h e 2 h dall'avvio dell'insulina, poi ogni 2 h.</li>
+        <li><b>Ogni 4–6 ore</b>: urea, creatinina; fosforo e magnesio se ridotti o in reintegro.</li>
+        <li>Monitor ECG continuo se K⁺ &lt;3,5 o &gt;5,5 mmol/L o se reintegro di K⁺ &gt;10 mEq/h.</li>
+      </ul>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="montab">
+      <thead><tr><th>Ora</th><th>Glicemia<br><span class="unit">mg/dL</span></th><th>BHB<br><span class="unit">mmol/L</span></th><th>pH</th><th>HCO₃⁻</th><th>Na⁺</th><th>K⁺</th><th>GCS</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <p><button class="btn sm sec" id="addrow">+ Aggiungi controllo</button> <span class="ref">La riga "0" corrisponde ai valori d'ingresso (Passo 1).</span></p>
+    <div id="out5"></div>
+  </section>
+
+  <!-- PASSO 6 -->
+  <section class="step" data-title="Risoluzione">
+    <h2>Passo 6 · Criteri di risoluzione e passaggio a insulina sottocute</h2>
+    <p class="lead">Valutati sull'ultimo controllo inserito (o sui dati d'ingresso se non vi sono controlli).<sup class="r">[1]</sup></p>
+    <div class="grid">
+      <label class="chk"><input type="checkbox" id="mentale"> Stato mentale ripristinato / al basale</label>
+      <label class="chk"><input type="checkbox" id="mangia"> In grado di alimentarsi per os</label>
+      <label class="chk"><input type="checkbox" id="ipovol"> Ipovolemia corretta (diuresi &gt;0,5 mL/kg/h)</label>
+    </div>
+    <div id="out6"></div>
+  </section>
+
+  <!-- PASSO 7 -->
+  <section class="step" data-title="Referto">
+    <h2>Passo 7 · Referto riepilogativo</h2>
+    <p class="lead">Testo copiabile in cartella clinica. Verificare sempre prima dell'uso.</p>
+    <textarea id="report" readonly></textarea>
+    <p><button class="btn" id="copy">Copia referto</button> <button class="btn sec" onclick="window.print()">Stampa</button> <span id="copied" class="ref"></span></p>
+
+    <h3>Note bibliografiche</h3>
+    <ol class="biblio ref">
+      <li>Umpierrez GE, Davis GM, ElSayed NA, et al. Hyperglycemic crises in adults with diabetes: a consensus report (ADA, EASD, JBDS, AACE, DTS). <i>Diabetes Care</i> 2024;47:1257–1275; <i>Diabetologia</i> 2024;67:1455–1479. doi:10.1007/s00125-024-06183-8</li>
+      <li>Joint British Diabetes Societies for Inpatient Care (JBDS-IP). The management of diabetic ketoacidosis in adults. Revised edition 2023.</li>
+      <li>Joint British Diabetes Societies for Inpatient Care (JBDS-IP). The management of the hyperosmolar hyperglycaemic state (HHS) in adults. Update 2022.</li>
+      <li>Rodriguez Alvarez P, San Martin VT, Morey-Vargas OL. Hyperglycemic crises in adults: a look at the 2024 consensus report. <i>Cleve Clin J Med</i> 2025;92:152–158.</li>
+      <li>Katz MA. Hyperglycemia-induced hyponatremia — calculation of expected serum sodium depression. <i>N Engl J Med</i> 1973;289:843–844.</li>
+      <li>American Diabetes Association Professional Practice Committee. 16. Diabetes care in the hospital: Standards of Care in Diabetes—2026. <i>Diabetes Care</i> 2026;49(Suppl 1).</li>
+      <li>Umpierrez GE, Smiley D, Zisman A, et al. Randomized study of basal-bolus insulin therapy in the inpatient management of patients with type 2 diabetes (RABBIT 2 trial). <i>Diabetes Care</i> 2007;30:2181–2186.</li>
+      <li>Umpierrez GE, Smiley D, Hermayer K, et al. Randomized study comparing a basal-bolus with a basal plus correction insulin regimen (Basal Plus trial). <i>Diabetes Care</i> 2013;36:2169–2174.</li>
+      <li>Umpierrez GE, Latif K, Stoever J, et al. Efficacy of subcutaneous insulin lispro versus continuous intravenous regular insulin for the treatment of patients with diabetic ketoacidosis. <i>Am J Med</i> 2004;117:291–296; Umpierrez GE et al. <i>Diabetes Care</i> 2004;27:1873–1878 (aspart).</li>
+      <li>Goldberg PA, Siegel MD, Sherwin RS, et al. Implementation of a safe and effective insulin infusion protocol in a medical intensive care unit (Yale). <i>Diabetes Care</i> 2004;27:461–467.</li>
+      <li>Pasquel FJ, Gianchandani R, Rubin DJ, et al. Efficacy of sitagliptin for the hospital management of general medicine and surgery patients with type 2 diabetes (Sitagliptin-Hospital Study). <i>Lancet Diabetes Endocrinol</i> 2017;5:125–133.</li>
+      <li>Clore JN, Thurby-Hay L. Glucocorticoid-induced hyperglycemia. <i>Endocr Pract</i> 2009;15:469–474.</li>
+    </ol>
+    <p class="disc">Strumento di supporto alla decisione clinica destinato a personale sanitario. Non sostituisce il giudizio clinico né i protocolli aziendali. Dosi e soglie vanno verificate sul singolo paziente (età, comorbidità, gravidanza, insufficienza cardiaca o renale).</p>
+  </section>
+
+  <div class="nav">
+    <button class="btn sec" id="prev">← Indietro</button>
+    <button class="btn" id="next">Avanti →</button>
+  </div>
+</main>
+
+<footer>
+  <div class="sig">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</div>
+  <div>Data di creazione: 22/11/2026 · Versione 1.2 (aggiornamento 15/12/2026)</div>
+</footer>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const num = id => { const el=$(id); if(!el) return null; const v=String(el.value).replace(',','.').trim(); if(v==='') return null; const n=parseFloat(v); return isNaN(n)?null:n; };
+  const f = (x,d=0) => x==null||isNaN(x) ? '—' : x.toFixed(d).replace('.',',');
+  const steps = [...document.querySelectorAll('section.step')];
+  let cur = 0;
+
+  // ---------- stepper ----------
+  const sp = $('stepper');
+  steps.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<b>Passo '+(i+1)+'</b>'+s.dataset.title;
+    b.onclick=()=>go(i);
+    sp.appendChild(b);
+  });
+  function go(i){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach((s,j)=>s.classList.toggle('active',j===cur));
+    [...sp.children].forEach((b,j)=>{b.classList.toggle('active',j===cur);b.classList.toggle('done',j<cur);});
+    $('prev').style.visibility=cur===0?'hidden':'visible';
+    $('next').style.visibility=cur===steps.length-1?'hidden':'visible';
+    update();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('prev').onclick=()=>go(cur-1);
+  $('next').onclick=()=>{ if(cur===0) tried=true; go(cur+1); };
+
+  // ---------- calcoli ----------
+  function data(){
+    const d={};
+    ['eta','peso','glu','bhb','ph','hco3','na','k','cl','urea','crea','phos','latt','gcs','pas','fc','spo2','temp','diur','tddhome'].forEach(id=>d[id]=num(id));
+    d.kuria = $('kuria').value===''?null:parseInt($('kuria').value);
+    d.dmnoto=$('dmnoto').value; d.dmtipo=$('dmtipo').value;
+    ['sglt2','gravid','scomp','irc','mentale','mangia','ipovol'].forEach(id=>d[id]=$(id).checked);
+    d.bun = d.urea!=null ? d.urea/2.14 : null;
+    d.nacorr = (d.na!=null&&d.glu!=null) ? d.na + 1.6*(d.glu-100)/100 : null;
+    d.osmEff = (d.na!=null&&d.glu!=null) ? 2*d.na + d.glu/18 : null;
+    d.osmTot = (d.osmEff!=null&&d.bun!=null) ? d.osmEff + d.bun/2.8 : null;
+    d.ag = (d.na!=null&&d.cl!=null&&d.hco3!=null) ? d.na-(d.cl+d.hco3) : null;
+    return d;
+  }
+
+  // tri-state: true / false / null (dato mancante)
+  const OR = (...a)=> a.some(x=>x===true) ? true : (a.every(x=>x===false)?false:null);
+  const AND = (...a)=> a.some(x=>x===false) ? false : (a.every(x=>x===true)?true:null);
+  const cmp = (v,fn)=> v==null?null:fn(v);
+  const tag = v => v===true?'<span class="tag t-ok">SÌ</span>':v===false?'<span class="tag t-bad">NO</span>':'<span class="tag t-na">dato mancante</span>';
+
+  function diagnosi(d){
+    const D = OR(cmp(d.glu,v=>v>=200), d.dmnoto==='si'?true:(d.dmnoto==='no'?false:null));
+    let K;
+    if(d.bhb!=null) K = d.bhb>=3.0;
+    else K = cmp(d.kuria,v=>v>=2);
+    const A = OR(cmp(d.ph,v=>v<7.30), cmp(d.hco3,v=>v<18));
+    const dka = AND(D,K,A);
+
+    const H1 = cmp(d.glu,v=>v>=600);
+    const H2 = OR(cmp(d.osmEff,v=>v>300), cmp(d.osmTot,v=>v>320));
+    const H3 = d.bhb!=null ? d.bhb<3.0 : cmp(d.kuria,v=>v<2);
+    const H4 = AND(cmp(d.ph,v=>v>=7.30), cmp(d.hco3,v=>v>=15));
+    const hhsCore = AND(H1,H2);
+    const hhs = AND(H1,H2,H3,H4);
+    let tipo='indeterminata';
+    if(dka===true && hhsCore===true) tipo='MISTA';
+    else if(dka===true) tipo = (d.glu!=null&&d.glu<250)?'DKA_EU':'DKA';
+    else if(hhs===true) tipo='HHS';
+    else if(dka===false && hhs===false) tipo='NESSUNA';
+    return {D,K,A,dka,H1,H2,H3,H4,hhs,hhsCore,tipo};
+  }
+
+  function gravitaDKA(d){
+    if(d.ph==null && d.hco3==null) return null;
+    let s=0;
+    if(d.ph!=null){ if(d.ph<7.0) s=Math.max(s,3); else if(d.ph<7.25) s=Math.max(s,2); else s=Math.max(s,1); }
+    if(d.hco3!=null){ if(d.hco3<10) s=Math.max(s,3); else if(d.hco3<15) s=Math.max(s,2); else s=Math.max(s,1); }
+    if(d.gcs!=null && d.gcs<=8) s=Math.max(s,3);
+    return ['','Lieve','Moderata','Severa'][s];
+  }
+
+  function markers(d,tipo){
+    const m=[];
+    const add=(c,t)=>{ if(c) m.push(t); };
+    if(tipo==='HHS'||tipo==='MISTA'){
+      add(d.osmEff!=null&&d.osmEff>350,'Osmolalità effettiva >350 mOsm/kg ('+f(d.osmEff)+')');
+      add(d.na!=null&&d.na>160,'Na⁺ >160 mmol/L');
+      add(d.ph!=null&&d.ph<7.1,'pH venoso <7,1');
+      add(d.k!=null&&(d.k<3.5||d.k>6.0),'K⁺ <3,5 o >6,0 mmol/L all\'ingresso');
+      add(d.temp!=null&&d.temp<35,'Ipotermia (<35 °C)');
+      add(d.crea!=null&&d.crea>2.26,'Creatinina >200 µmol/L (>2,26 mg/dL)');
+      add(d.diur!=null&&d.diur<0.5,'Diuresi <0,5 mL/kg/h');
+    }
+    if(tipo==='DKA'||tipo==='DKA_EU'||tipo==='MISTA'){
+      add(d.bhb!=null&&d.bhb>6,'BHB >6 mmol/L');
+      add(d.hco3!=null&&d.hco3<5,'HCO₃⁻ <5 mmol/L');
+      add(d.ph!=null&&d.ph<7.0,'pH venoso <7,0');
+      add(d.k!=null&&d.k<3.5,'K⁺ <3,5 mmol/L all\'ingresso');
+      add(d.ag!=null&&d.ag>16,'Anion gap >16 mmol/L');
+    }
+    add(d.gcs!=null&&d.gcs<12,'GCS <12');
+    add(d.spo2!=null&&d.spo2<92,'SpO₂ <92% in aria');
+    add(d.pas!=null&&d.pas<90,'PA sistolica <90 mmHg');
+    add(d.fc!=null&&(d.fc>100||d.fc<60),'FC >100 o <60 bpm');
+    add(d.gravid,'Gravidanza');
+    add(d.scomp||d.irc,'Scompenso cardiaco o IRC avanzata');
+    return m;
+  }
+
+  // ---------- output passo 1 ----------
+  function out1(d){
+    const miss=[]; if(d.glu==null)miss.push('glicemia'); if(d.bhb==null&&d.kuria==null)miss.push('BHB o chetonuria'); if(d.ph==null)miss.push('pH'); if(d.hco3==null)miss.push('HCO₃⁻'); if(d.na==null)miss.push('Na⁺'); if(d.k==null)miss.push('K⁺'); if(d.peso==null)miss.push('peso');
+    let h='<div class="box neutral"><h4>Valori derivati</h4><div class="kv">'+
+      '<div><small>Na⁺ corretto (Katz, 1,6/100 mg/dL)</small><strong>'+f(d.nacorr,1)+'</strong> mmol/L</div>'+
+      '<div><small>Osmolalità effettiva 2Na + Glu/18</small><strong>'+f(d.osmEff)+'</strong> mOsm/kg</div>'+
+      '<div><small>Osmolalità totale (+ BUN/2,8)</small><strong>'+f(d.osmTot)+'</strong> mOsm/kg</div>'+
+      '<div><small>Anion gap Na − (Cl + HCO₃)</small><strong>'+f(d.ag,1)+'</strong> mmol/L</div>'+
+      '<div><small>BUN (urea/2,14)</small><strong>'+f(d.bun,1)+'</strong> mg/dL</div>'+
+      '</div></div>';
+    if(miss.length) h+='<div class="box warn"><h4>Dati essenziali mancanti</h4>'+miss.join(', ')+'.</div>';
+    else h+='<div class="box ok"><h4>Dati essenziali completi</h4>Proseguire al Passo 2.</div>';
+    if(d.bhb==null&&d.kuria!=null) h+='<div class="box info"><h4>Nota</h4>La chetonuria sottostima la chetosi (dosa acetoacetato, non BHB) e resta positiva dopo la risoluzione: usarla solo se il BHB non è disponibile.<sup class="r">[1]</sup></div>';
+    if(d.latt!=null&&d.latt>2) h+='<div class="box warn"><h4>Lattati elevati</h4>Considerare una componente di acidosi lattica (ipoperfusione, sepsi, metformina).</div>';
+    $('out1').innerHTML=h;
+  }
+
+  const label = {DKA:'Chetoacidosi diabetica (DKA)',DKA_EU:'DKA euglicemica (glicemia <250 mg/dL)',HHS:'Stato iperglicemico iperosmolare (HHS)',MISTA:'Forma mista DKA + HHS',NESSUNA:'Criteri per DKA/HHS non soddisfatti',indeterminata:'Non determinabile (dati mancanti)'};
+
+  function out2(d,dx){
+    let h='<h3>Criteri DKA</h3><table><tr><th style="text-align:left">Criterio</th><th>Soddisfatto</th></tr>'+
+      '<tr><td style="text-align:left"><b>D</b> — Glicemia ≥200 mg/dL <i>oppure</i> diabete noto</td><td>'+tag(dx.D)+'</td></tr>'+
+      '<tr><td style="text-align:left"><b>K</b> — BHB ≥3,0 mmol/L (o chetonuria ≥2+ se BHB non disponibile)</td><td>'+tag(dx.K)+'</td></tr>'+
+      '<tr><td style="text-align:left"><b>A</b> — pH venoso &lt;7,30 <i>e/o</i> HCO₃⁻ &lt;18 mmol/L</td><td>'+tag(dx.A)+'</td></tr></table>'+
+      '<h3>Criteri HHS</h3><table><tr><th style="text-align:left">Criterio</th><th>Soddisfatto</th></tr>'+
+      '<tr><td style="text-align:left">Glicemia ≥600 mg/dL</td><td>'+tag(dx.H1)+'</td></tr>'+
+      '<tr><td style="text-align:left">Osmolalità effettiva &gt;300 <i>o</i> totale &gt;320 mOsm/kg</td><td>'+tag(dx.H2)+'</td></tr>'+
+      '<tr><td style="text-align:left">Assenza di chetonemia significativa (BHB &lt;3,0 mmol/L)</td><td>'+tag(dx.H3)+'</td></tr>'+
+      '<tr><td style="text-align:left">pH ≥7,30 <i>e</i> HCO₃⁻ ≥15 mmol/L</td><td>'+tag(dx.H4)+'</td></tr></table>'+
+      '<p class="ref">Il Consensus richiede inoltre per l\'HHS la presenza di grave disidratazione e/o alterazione dello stato di coscienza: valutazione clinica.</p>';
+    const cls = dx.tipo==='NESSUNA'?'ok':dx.tipo==='indeterminata'?'warn':'bad';
+    h+='<div class="box '+cls+'"><h4>Esito: '+label[dx.tipo]+'</h4>';
+    if(dx.tipo==='DKA_EU') h+='DKA con glicemia normale o lievemente aumentata: tipica degli SGLT2-inibitori, della gravidanza, del digiuno prolungato. Serve destrosio fin dall\'inizio insieme all\'insulina.';
+    if(dx.tipo==='MISTA') h+='Coesistono chetoacidosi e iperosmolarità: trattare l\'acidosi come una DKA, ma con la cautela dell\'HHS su velocità di caduta di osmolalità e sodio.';
+    if(dx.tipo==='NESSUNA') h+='Iperglicemia senza crisi conclamata. Se BHB 1,5–2,9 mmol/L: chetosi da monitorare; ricercare la causa e ottimizzare la terapia insulinica.';
+    if(dx.tipo==='indeterminata') h+='Completare i dati del Passo 1.';
+    if(dx.tipo==='HHS') h+='Priorità: reidratazione graduale; l\'insulina non è il primo intervento (vedi Passo 4).';
+    if(dx.tipo==='DKA') h+='Proseguire con la stratificazione di gravità.';
+    h+='</div>';
+    if(d.sglt2) h+='<div class="box warn"><h4>SGLT2-inibitore</h4>Sospendere il farmaco. La DKA può presentarsi con glicemia &lt;250 mg/dL: la diagnosi si basa su BHB e acidosi.</div>';
+    h+='<div class="box info"><h4>Ricerca del fattore precipitante (sempre)</h4><ul><li>Infezioni (emocolture, urinocoltura, Rx torace, PCR/PCT)</li><li>Sospensione/omissione dell\'insulina, malfunzionamento del microinfusore</li><li>Esordio di diabete tipo 1</li><li>SCA, ictus, pancreatite acuta (ECG, troponina, lipasi)</li><li>Farmaci: SGLT2-i, corticosteroidi, antipsicotici atipici, inibitori dei checkpoint, tiazidici</li><li>Alcol, cocaina, gravidanza</li></ul></div>';
+    $('out2').innerHTML=h;
+  }
+
+  function out3(d,dx){
+    let h='';
+    let grav=null;
+    if(dx.tipo==='DKA'||dx.tipo==='DKA_EU'||dx.tipo==='MISTA'){
+      grav=gravitaDKA(d);
+      h+='<h3>Gravità della DKA</h3><table><tr><th></th><th>Lieve</th><th>Moderata</th><th>Severa</th></tr>'+
+        '<tr><td>pH venoso</td><td>7,25–7,30</td><td>7,00–7,24</td><td>&lt;7,00</td></tr>'+
+        '<tr><td>HCO₃⁻ (mmol/L)</td><td>15–18</td><td>10–&lt;15</td><td>&lt;10</td></tr>'+
+        '<tr><td>Stato mentale</td><td>Vigile</td><td>Vigile/soporoso</td><td>Stupor/coma</td></tr></table>'+
+        '<div class="box '+(grav==='Severa'?'bad':grav==='Moderata'?'warn':'ok')+'"><h4>Gravità: '+(grav||'non determinabile')+'</h4>Si considera il parametro peggiore.</div>';
+    }
+    const m=markers(d,dx.tipo);
+    h+='<h3>Marker di gravità (JBDS-IP)</h3>';
+    if(m.length){
+      h+='<div class="box bad"><h4>Presenti '+m.length+' marker → valutazione rianimatoria / ricovero in area semintensiva o intensiva</h4><ul>'+m.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+    } else h+='<div class="box ok"><h4>Nessun marker di gravità tra i dati inseriti</h4></div>';
+
+    let set='';
+    if(dx.tipo==='NESSUNA'||dx.tipo==='indeterminata') set='—';
+    else if(m.length||grav==='Severa'||dx.tipo==='HHS'||dx.tipo==='MISTA') set='Area critica / semintensiva con monitoraggio continuo e insulina e.v.';
+    else if(grav==='Lieve'||grav==='Moderata') set='Reparto di degenza ordinaria possibile se DKA lieve o moderata non complicata, con personale formato. Insulina e.v. oppure analogo rapido s.c. secondo protocollo.';
+    h+='<div class="box info"><h4>Setting suggerito</h4>'+set+'<br><span class="ref">Il Consensus 2024 ammette l\'insulina s.c. in setting non intensivo per DKA lieve e moderata non complicata.<sup class="r">[1]</sup> L\'HHS richiede di norma monitoraggio intensivo per età, comorbidità e rischio di complicanze (trombosi, edema cerebrale, rabdomiolisi).</span></div>';
+    $('out3').innerHTML=h;
+    return {grav,m};
+  }
+
+  // ---------- terapia: protocolli ----------
+  const PROTO = {
+    dka_ada: 'DKA — Consensus ADA/EASD/JBDS 2024: insulina e.v. a velocità fissa',
+    dka_jbds:'DKA — JBDS-IP 2023: FRIII 0,1 U/kg/h + glucosio 10% (senza riduzione dell\'insulina)',
+    dka_sc:  'DKA lieve/moderata non complicata — Consensus 2024: analogo rapido s.c.',
+    hhs_jbds:'HHS — JBDS-IP 2022: liquidi prima, insulina 0,05 U/kg/h',
+    hhs_ada: 'HHS — Consensus ADA/EASD/JBDS 2024',
+    ipe_bb:  'Iperglicemia senza crisi, si alimenta — Basal-bolus (ADA SoC 2026 §16 / RABBIT 2)',
+    ipe_bp:  'Iperglicemia senza crisi, alimentazione scarsa o digiuno — Basal-plus',
+    ipe_ne:  'Iperglicemia senza crisi, nutrizione enterale continua — basale + regolare ogni 6 h',
+    ipe_ev:  'Iperglicemia senza crisi in area critica — infusione e.v. (avvio tipo Yale)'
+  };
+  let protoKey=null;
+  function buildProto(tipo){
+    const sel=$('proto'); const key=tipo+'|'+$('setting').value+'|'+$('alim').value;
+    if(key===protoKey) return; 
+    const prev=sel.value; const tipoChanged = !protoKey || protoKey.split('|')[0]!==tipo; protoKey=key;
+    let opts=[];
+    if(tipo==='DKA'||tipo==='DKA_EU') opts=['dka_ada','dka_jbds','dka_sc'];
+    else if(tipo==='MISTA') opts=['dka_ada','dka_jbds'];
+    else if(tipo==='HHS') opts=['hhs_jbds','hhs_ada'];
+    else if(tipo==='NESSUNA') opts=['ipe_bb','ipe_bp','ipe_ne','ipe_ev'];
+    sel.innerHTML = opts.length? opts.map(o=>'<option value="'+o+'">'+PROTO[o]+'</option>').join('') : '<option value="">— completare la diagnosi al Passo 2 —</option>';
+    if(!tipoChanged && opts.includes(prev) && tipo!=='NESSUNA') sel.value=prev;
+    else if(tipo==='NESSUNA'){
+      sel.value = $('setting').value==='crit' ? 'ipe_ev' : ($('alim').value==='scarsa' ? 'ipe_bp' : ($('alim').value==='ne'?'ipe_ne':'ipe_bb'));
+    }
+  }
+  const fk = x => String(x).replace('.',',');
+  const sched = rows => '<table class="sched"><tr><th>Fase</th><th>Liquidi / glucosio</th><th>Potassio</th><th>Insulina</th><th>Controlli e obiettivi</th></tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+
+  function kADA(k){
+    const r=[['<3,5','RINVIARE l\'insulina; KCl 10–20 mEq/h fino a K⁺ ≥3,5'],['3,5–5,0','KCl 20–30 mEq per litro di liquidi (obiettivo 4–5)'],['>5,0','nessun reintegro; K⁺ ogni 2 h']];
+    const i = k==null?-1 : k<3.5?0 : k<=5.0?1:2;
+    return r.map((x,j)=>'<div'+(j===i?' class="hl"':'')+'>K⁺ '+x[0]+': '+x[1]+'</div>').join('');
+  }
+  function kJBDS(k){
+    const r=[['<3,5','rivalutazione senior: K⁺ aggiuntivo (via centrale/monitor). Il Consensus 2024 raccomanda di rinviare l\'insulina'],['3,5–5,5','KCl 40 mmol per litro di NaCl 0,9%'],['>5,5','nessun reintegro']];
+    const i = k==null?-1 : k<3.5?0 : k<=5.5?1:2;
+    return r.map((x,j)=>'<div'+(j===i?' class="hl"':'')+'>K⁺ '+x[0]+': '+x[1]+'</div>').join('');
+  }
+  // scala di correzione RABBIT 2 (analogo rapido, U, prima dei pasti)
+  const CORR=[['141–180',2,4,6],['181–220',4,6,8],['221–260',6,8,10],['261–300',8,10,12],['301–350',10,12,14],['351–400',12,14,16],['>400',14,16,18]];
+  function corrTable(sens,glu){
+    const col = sens==='sensibile'?1:sens==='resistente'?3:2;
+    let ri=-1; if(glu!=null){ const lims=[180,220,260,300,350,400,1e9]; if(glu>140) ri=lims.findIndex(l=>glu<=l); }
+    return '<table><tr><th>Glicemia (mg/dL)</th><th'+(col===1?' class="hl"':'')+'>Sensibile</th><th'+(col===2?' class="hl"':'')+'>Usuale</th><th'+(col===3?' class="hl"':'')+'>Resistente</th></tr>'+
+      CORR.map((r,i)=>'<tr'+(i===ri?' class="hl"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+
+      '</table><p class="ref">Unità di analogo rapido da aggiungere alla dose prandiale (o da sole se il paziente non mangia). Al momento di coricarsi: metà dose, solo se &gt;200 mg/dL. Colonna evidenziata: <b>'+sens+'</b> (sensibile: età ≥70 anni o creatinina ≥2 mg/dL/IRC; resistente: glucocorticoidi o fabbisogno domiciliare &gt;80 U/die).</p>';
+  }
+  const TITR='<table><tr><th>Glicemia a digiuno / pre-pasto</th><th>Variazione della basale (giornaliera)</th></tr><tr><td>&lt;70 mg/dL</td><td>−20% (e trattare l\'ipoglicemia)</td></tr><tr><td>70–99</td><td>−10%</td></tr><tr><td>100–140</td><td>invariata</td></tr><tr><td>141–180</td><td>+10%</td></tr><tr><td>&gt;180</td><td>+20%</td></tr></table>';
+  const IPO='<div class="box bad"><h4>Ipoglicemia (&lt;70 mg/dL) — in tutti i protocolli</h4>Paziente vigile: 15–20 g di glucosio per os, ricontrollo dopo 15 min. Paziente non collaborante o digiuno: glucosio 33% 30–50 mL e.v. (o 10% 150 mL), ricontrollo ogni 15 min fino a &gt;100 mg/dL; rivedere lo schema insulinico.</div>';
+
+  function out4(d,dx,g){
+    buildProto(dx.tipo);
+    const proto=$('proto').value; const w=d.peso;
+    const U=(perkg,dec,suf)=> w ? fk(perkg)+' U/kg'+(suf||'')+' = <b>'+f(perkg*w,dec==null?1:dec)+' U'+(suf||'')+'</b>' : fk(perkg)+' U/kg'+(suf||'')+' <span class="req">(inserire il peso)</span>';
+    const UR=(a,b)=> w ? fk(a)+'–'+fk(b)+' U/kg = <b>'+f(a*w,0)+'–'+f(b*w,0)+' U</b>' : fk(a)+'–'+fk(b)+' U/kg <span class="req">(inserire il peso)</span>';
+    const isDKA = dx.tipo==='DKA'||dx.tipo==='DKA_EU'||dx.tipo==='MISTA';
+    const isHHS = dx.tipo==='HHS';
+    const cauto = d.scomp||d.irc||(d.eta!=null&&d.eta>=75)||d.gravid||(d.eta!=null&&d.eta<25);
+    if(!proto){ $('out4').innerHTML='<div class="box warn"><h4>Diagnosi non determinata</h4>Completare i parametri necessari (<span class="req">*</span>) al Passo 1.</div>'; return {}; }
+    let h='';
+    const kok = d.k==null?null:d.k>=3.5;
+    const kblock = kok===false ? '<div class="box bad"><h4>K⁺ '+f(d.k,1)+' &lt;3,5 mmol/L</h4>Non avviare l\'insulina finché K⁺ non è ≥3,5: reintegro e.v. con monitor ECG.</div>' : '';
+    const fragile = cauto ? '<div class="box warn"><h4>Paziente a rischio di sovraccarico o di edema cerebrale</h4>(scompenso, IRC, età ≥75 o &lt;25 anni, gravidanza) Ridurre i volumi: boli da 250–500 mL con rivalutazione clinica dopo ciascuno.</div>' : '';
+
+    if(proto==='dka_ada'){
+      h+='<h3>Schema — '+PROTO[proto]+'</h3>'+kblock+fragile;
+      h+=sched([
+        ['0–1 h','Cristalloide isotonico: soluzione bilanciata (Ringer lattato/acetato) <i>o</i> NaCl 0,9%, 1000–1500 mL nella 1ª ora. Se PAS &lt;90: 500 mL in 10–15 min, ripetibili.',kADA(d.k),'Insulina regolare e.v. a velocità fissa '+U(0.1,1,'/h')+' (50 U in 50 mL NaCl 0,9% = 1 U/mL). Bolo iniziale opzionale '+U(0.1,0)+'; senza bolo si può usare 0,14 U/kg/h.','Glicemia e parametri vitali ogni ora; BHB, EGA venoso, elettroliti ogni 2–4 h.'],
+        ['1–4 h','500–1000 mL/h. Se Na⁺ corretto normale o alto: valutare NaCl 0,45%.',kADA(null),'Invariata. Se la glicemia non scende di almeno 50–75 mg/dL nella 1ª ora (con idratazione adeguata): aumentare l\'infusione ogni ora fino a calo costante.','Calo glicemico atteso 50–75 mg/dL/h.'],
+        ['&gt;4 h','250–500 mL/h secondo volemia e diuresi.','Come sopra','Invariata fino a glicemia &lt;250 mg/dL.','Diuresi &gt;0,5 mL/kg/h.'],
+        ['Glicemia &lt;250','Aggiungere <b>glucosio 5%</b> (in NaCl 0,45%) a 150–250 mL/h.','Come sopra','Ridurre a '+U(0.05,1,'/h')+'. Non sospendere prima della risoluzione della chetosi.','Mantenere la glicemia a 150–200 mg/dL.'],
+        ['Fino alla risoluzione','Proseguire secondo bilancio.','Come sopra','Insulina basale s.c.: proseguire quella domiciliare, oppure avvio precoce '+UR(0.15,0.3)+'.','Risoluzione: BHB &lt;0,6 e pH ≥7,30 o HCO₃⁻ ≥18 (Passo 6).']
+      ]);
+      if(dx.tipo==='DKA_EU') h+='<div class="box warn"><h4>DKA euglicemica</h4>Glucosio 5–10% fin dall\'inizio, insieme all\'insulina, per poter correggere la chetosi senza ipoglicemia.</div>';
+    }
+    if(proto==='dka_jbds'){
+      h+='<h3>Schema — '+PROTO[proto]+'</h3>'+kblock+fragile;
+      h+=sched([
+        ['0–1 h','NaCl 0,9% <b>1000 mL in 1 h</b>. Se PAS &lt;90: 500 mL in 10–15 min, ripetibili (dopo 2 boli: rivalutazione senior).','Di norma nessun K⁺ nel 1° litro.','<b>FRIII</b>: insulina regolare e.v. '+U(0.1,1,'/h')+' (50 U in 50 mL = 1 U/mL), <b>senza bolo</b>. Proseguire l\'insulina basale s.c. domiciliare.','BHB e glicemia capillari ogni ora; EGA venoso a 60 min, 2 h, poi ogni 2 h.'],
+        ['1–3 h','NaCl 0,9% 1000 mL in 2 h.',kJBDS(d.k),'Invariata.','Obiettivi: BHB −0,5 mmol/L/h; HCO₃⁻ +3 mmol/L/h; glicemia −54 mg/dL/h (3 mmol/L/h).'],
+        ['3–5 h','NaCl 0,9% 1000 mL in 2 h.',kJBDS(null),'Se gli obiettivi non sono raggiunti: controllare linea e pompa, poi <b>aumentare di 1 U/h</b>.','K⁺ a 1 h, 2 h, poi ogni 2 h.'],
+        ['5–9 h','NaCl 0,9% 1000 mL in 4 h.','Come sopra','Come sopra','Rivalutare stato volemico.'],
+        ['9–13 h','NaCl 0,9% 1000 mL in 4 h.','Come sopra','Come sopra','A 12 h: se non risolta, rivalutazione senior.'],
+        ['13–19 h','NaCl 0,9% 1000 mL in 6 h.','Come sopra','Come sopra','—'],
+        ['Glicemia &lt;250 (14 mmol/L)','Aggiungere <b>glucosio 10% 125 mL/h</b>, in parallelo a NaCl 0,9%.','Come sopra','<b>Non ridurre la FRIII</b> (0,1 U/kg/h) finché la chetosi non è risolta.','Obiettivo: glicemia 108–252 mg/dL (6–14 mmol/L).']
+      ]);
+      h+='<p class="ref">Nei pazienti fragili (anziani, scompenso, IRC, gravidanza, età 18–25 anni) il JBDS raccomanda velocità di infusione più caute.</p>';
+    }
+    if(proto==='dka_sc'){
+      const ok = (g.grav==='Lieve'||g.grav==='Moderata') && !(g.m&&g.m.length) && kok!==false;
+      h+='<h3>Schema — '+PROTO[proto]+'</h3>';
+      if(!ok) h+='<div class="box bad"><h4>Protocollo non applicabile a questo paziente</h4>Indicato solo per DKA lieve o moderata, senza marker di gravità, con K⁺ ≥3,5, emodinamica stabile e stato di coscienza integro. Scegliere un protocollo e.v.</div>';
+      h+=fragile+sched([
+        ['0–2 h','Cristalloide isotonico 1000–1500 mL nella 1ª ora, poi 500–1000 mL/h.',kADA(d.k),'Analogo rapido (lispro/aspart/glulisina) s.c.: dose iniziale '+UR(0.2,0.3)+'.','Glicemia ogni ora; BHB ed elettroliti ogni 2–4 h.'],
+        ['Successivamente','250–500 mL/h.','Come sopra',''+U(0.1,0)+' <b>ogni ora</b>, oppure '+U(0.2,0)+' <b>ogni 2 ore</b>.','Calo glicemico 50–75 mg/dL/h.'],
+        ['Glicemia &lt;250','Glucosio 5% (in NaCl 0,45%) 150–250 mL/h.','Come sopra',''+U(0.05,0)+' ogni ora, oppure '+U(0.1,0)+' ogni 2 ore.','Glicemia 150–200 mg/dL fino alla risoluzione.'],
+        ['Sempre','—','—','Insulina basale s.c. (domiciliare o avvio precoce '+UR(0.15,0.3)+').','Personale formato; controlli orari garantiti.']
+      ]);
+    }
+    if(proto==='hhs_jbds'||proto==='hhs_ada'){
+      const jb = proto==='hhs_jbds';
+      h+='<h3>Schema — '+PROTO[proto]+'</h3>'+kblock+fragile;
+      h+=sched([
+        ['0–1 h','NaCl 0,9% <b>1000 mL in 1 h</b> (più rapido se shock).',jb?kJBDS(d.k):kADA(d.k),'<b>Nessuna insulina</b> se BHB ≤1,0 mmol/L: la sola reidratazione riduce la glicemia.'+(d.bhb!=null&&d.bhb>1?' <b class="req">BHB '+f(d.bhb,1)+' &gt;1: avviare subito l\'insulina '+U(0.05,1,'/h')+'.</b>':''),'Osmolalità, Na⁺, glicemia, K⁺ ogni ora nelle prime 6 h. Bilancio idrico orario.'],
+        ['1–6 h','NaCl 0,9% 500–1000 mL/h secondo risposta. Obiettivo: <b>bilancio positivo di 2–3 L a 6 h</b>.','Come sopra','Avviare insulina e.v. a velocità fissa '+U(0.05,1,'/h')+' quando il calo glicemico con i soli liquidi rallenta (&lt;90 mg/dL/h).','Osmolalità −3/−8 mOsm/kg/h; glicemia −90/−100 mg/dL/h al massimo.'],
+        ['6–12 h','Proseguire per <b>bilancio positivo di 3–6 L a 12 h</b>. Se l\'osmolalità non scende nonostante un bilancio adeguato: NaCl 0,45%.','Come sopra','Se calo glicemico &lt;90 mg/dL/h con insulina: '+(jb?'aumentare a 0,1 U/kg/h':'aumentare l\'infusione')+'.','Na⁺: calo ≤10 mmol/L nelle 24 h (un aumento iniziale del Na misurato è atteso).'],
+        ['12–24 h','Reintegrare il deficit residuo.','Come sopra','Invariata.','Controlli ogni 2 h.'],
+        ['Glicemia &lt;'+(jb?'250':'300'),'Aggiungere glucosio 5% (o 10%).','Come sopra','Proseguire l\'insulina.',jb?'Obiettivo: glicemia 180–270 mg/dL (10–15 mmol/L) nelle prime 24 h.':'Obiettivo: glicemia 200–300 mg/dL fino al recupero dello stato mentale.']
+      ]);
+      h+='<div class="box info"><h4>Specifico per HHS</h4><ul><li>EBPM a dose profilattica per tutta la degenza (rischio trombotico elevato), salvo controindicazioni.</li><li>Protezione dei talloni, controllo della cute.</li><li>Calo del GCS durante la terapia: sospettare edema cerebrale o demielinizzazione osmotica.</li></ul></div>';
+    }
+    // ---- iperglicemia senza crisi ----
+    if(proto.startsWith('ipe_')){
+      const sens = (d.eta!=null&&d.eta>=70)||(d.crea!=null&&d.crea>=2)||d.irc ? 'sensibile' : ($('steroidi').checked||(d.tddhome!=null&&d.tddhome>80)) ? 'resistente' : 'usuale';
+      const home = $('terdom').value==='ins' && d.tddhome!=null;
+      h+='<h3>Schema — '+PROTO[proto]+'</h3>';
+      h+='<div class="box info"><h4>Obiettivi glicemici (ADA Standards of Care 2026 §16)</h4>Degenza non critica: <b>100–180 mg/dL</b>. Area critica: <b>140–180 mg/dL</b>, con avvio dell\'insulina per glicemie persistentemente ≥180. La sola scala di correzione ("sliding scale") come unico trattamento è sconsigliata.</div>';
+      if(proto==='ipe_bb'){
+        let pk = sens==='sensibile'?0.3:(d.glu!=null&&d.glu>200?0.5:0.4);
+        const tdd = home ? d.tddhome*(sens==='sensibile'?0.8:1) : (w?pk*w:null);
+        h+='<div class="box neutral"><h4>Dose totale giornaliera (TDD)</h4>'+(home?'Dalla dose domiciliare: '+f(d.tddhome,0)+' U'+(sens==='sensibile'?' ridotta del 20% (paziente sensibile)':'')+' → <b>'+f(tdd,0)+' U/die</b>':'Paziente senza insulina domiciliare: '+fk(pk)+' U/kg/die '+(sens==='sensibile'?'(età ≥70 anni o IRC)':(pk===0.5?'(glicemia 201–400 mg/dL)':'(glicemia 140–200 mg/dL)'))+' = <b>'+(tdd!=null?f(tdd,0)+' U/die':'inserire il peso')+'</b>')+'</div>';
+        h+=sched([
+          ['Basale','—','—','Glargine (o degludec/detemir) 1 volta/die: <b>'+(tdd!=null?f(tdd*0.5,0)+' U':'50% della TDD')+'</b> (50% della TDD).','Glicemia a digiuno.'],
+          ['Prandiale','—','—','Analogo rapido prima di colazione, pranzo e cena: <b>'+(tdd!=null?f(tdd*0.5/3,0)+' U':'50% della TDD ÷ 3')+' per pasto</b>. Omettere se il paziente salta il pasto.','Glicemia prima dei pasti.'],
+          ['Correzione','—','—','Aggiungere le unità della scala di correzione (sotto).','Glicemia prima dei pasti e al momento di coricarsi.']
+        ]);
+        h+='<h3>Scala di correzione (RABBIT 2)</h3>'+corrTable(sens,d.glu)+'<h3>Titolazione della basale</h3>'+TITR;
+        h+='<p class="ref">Alternativa nel diabete tipo 2 con iperglicemia lieve (&lt;200 mg/dL) e alimentazione regolare: inibitore DPP-4 + insulina basale (studio Sita-Hospital), se non controindicato.</p>';
+      }
+      if(proto==='ipe_bp'){
+        const pk = sens==='sensibile'?0.15:0.25;
+        h+=sched([
+          ['Basale','—','—','Glargine 1 volta/die: '+U(pk,0)+(sens==='sensibile'?' (età &gt;70 anni o creatinina ≥2)':'')+'. Se in insulina domiciliare: circa 50% della dose totale abituale come basale'+(home?' ('+f(d.tddhome*0.5,0)+' U)':'')+'.','Glicemia a digiuno.'],
+          ['Correzione','—','—','Analogo rapido secondo la scala di correzione: prima dei pasti se mangia, oppure ogni 6 h se a digiuno.','Glicemia ogni 6 h (digiuno) o prima dei pasti.'],
+          ['Ripresa alimentazione','—','—','Se 2 o più correzioni/die o glicemie &gt;180: passare al basal-bolus.','—']
+        ]);
+        h+='<h3>Scala di correzione</h3>'+corrTable(sens,d.glu)+'<h3>Titolazione della basale</h3>'+TITR;
+      }
+      if(proto==='ipe_ne'){
+        const tdd = home? d.tddhome : (w?0.4*w:null);
+        h+=sched([
+          ['Basale','—','—','Glargine 1 volta/die: 30–50% della TDD'+(tdd!=null?' (<b>'+f(tdd*0.3,0)+'–'+f(tdd*0.5,0)+' U</b>)':'')+', oppure 5 U o 0,1 U/kg se insulino-naive.','Glicemia ogni 4–6 h.'],
+          ['Copertura nutrizionale','Nutrizione enterale continua.','—','Insulina regolare s.c. <b>ogni 6 h</b> (o analogo rapido ogni 4 h): 1 U ogni 10–15 g di carboidrati della miscela infusa nell\'intervallo.','—'],
+          ['Correzione','—','—','Aggiungere la scala di correzione alla dose programmata.','—'],
+          ['Interruzione della NE','<b>Glucosio 10% a velocità equivalente</b> (rischio di ipoglicemia).','—','Sospendere la dose nutrizionale; mantenere la basale.','—']
+        ]);
+        h+='<h3>Scala di correzione</h3>'+corrTable(sens,d.glu);
+      }
+      if(proto==='ipe_ev'){
+        const st = d.glu!=null ? Math.round(d.glu/100*2)/2 : null;
+        h+=(d.glu!=null&&d.glu<180?'<div class="box ok"><h4>Glicemia &lt;180 mg/dL</h4>Infusione non indicata al momento: monitorare ogni 4–6 h.</div>':'');
+        h+=sched([
+          ['Avvio','Fonte di glucosio garantita (nutrizione o glucosio 5–10%).','Mantenere K⁺ 4–5 mmol/L.','Insulina regolare e.v. (1 U/mL). Avvio tipo Yale: bolo e velocità = glicemia ÷ 100, arrotondata a 0,5 U'+(st!=null?' → <b>bolo '+fk(st)+' U e '+fk(st)+' U/h</b>':'')+'.','Glicemia capillare ogni ora.'],
+          ['Titolazione','—','—','Secondo il protocollo di infusione validato in uso nel reparto (es. Yale modificato), in base al valore e alla velocità di variazione della glicemia.','Obiettivo 140–180 mg/dL. Dopo 4–6 valori stabili: controlli ogni 2 h.'],
+          ['Glicemia &lt;100','—','—','Sospendere l\'infusione e ricontrollare dopo 30 min; riprendere a velocità ridotta (~50%) quando &gt;140.','&lt;70: trattare l\'ipoglicemia.'],
+          ['Transizione s.c.','—','—','Basale s.c. 2 h prima di sospendere l\'infusione: 60–80% della dose e.v. delle ultime 24 h (da ricavare dalle ultime 6–8 h di infusione stabile).','—']
+        ]);
+      }
+      if($('steroidi').checked) h+='<div class="box warn"><h4>Iperglicemia da glucocorticoidi</h4>Con prednisone/prednisolone in dose unica mattutina: insulina <b>NPH al mattino</b>, insieme allo steroide, 0,1 U/kg ogni 10 mg di prednisone (massimo 0,4 U/kg)'+(w?' — per esempio 25 mg → '+f(Math.min(0.25,0.4)*w,0)+' U':'')+'. Iperglicemia prevalentemente pomeridiana/serale: correggere con le dosi prandiali di pranzo e cena. Ridurre l\'insulina in parallelo al décalage dello steroide.</div>';
+      h+='<div class="box neutral"><h4>Ipoglicemizzanti non insulinici</h4>In ospedale vanno in genere sospesi. In particolare: SGLT2-inibitori (rischio di DKA, sospenderli 3 giorni prima di interventi), metformina (instabilità emodinamica, IRA, mezzo di contrasto, ipossia), sulfoniluree (ipoglicemia).</div>';
+    }
+
+    // ---- provvedimenti comuni alle crisi ----
+    if(isDKA||isHHS){
+      h+='<h3>Altri provvedimenti</h3><div class="box neutral"><ul>';
+      if(d.ph!=null&&d.ph<7.0) h+='<li><b>pH '+f(d.ph,2)+' &lt;7,0 → bicarbonato</b>: 100 mEq di NaHCO₃ in 400 mL in 2 h (con 20 mEq di KCl se K⁺ non elevato), ripetibile ogni 2 h fino a pH ≥7,0 (Consensus). Il JBDS non lo raccomanda di routine.</li>';
+      else h+='<li>Bicarbonato non indicato (solo se pH &lt;7,0).</li>';
+      if(d.phos!=null&&d.phos<1.0) h+='<li><b>Fosforo '+f(d.phos,1)+' &lt;1,0 mg/dL → reintegro</b> con fosfato di potassio 20–30 mEq (controllare il calcio).</li>';
+      else h+='<li>Fosfato: reintegro solo se &lt;1,0 mg/dL o con disfunzione cardiaca, anemia, depressione respiratoria.</li>';
+      h+='<li>Magnesio: controllare e correggere se ridotto.</li>';
+      if(!isHHS) h+='<li>Profilassi TEV secondo il rischio individuale (sempre nella forma mista).</li>';
+      if(d.sglt2) h+='<li>SGLT2-inibitore: sospeso; non riprenderlo fino a stabilizzazione e risoluzione della chetosi.</li>';
+      if(d.gravid) h+='<li>Gravidanza: consulenza ostetrica urgente e monitoraggio fetale.</li>';
+      h+='<li>Trattare il fattore precipitante (Passo 2).</li>';
+      h+='</ul></div><p class="ref">KCl concentrato: sempre diluito, mai in bolo; velocità massima in vena periferica 10 mEq/h secondo il protocollo aziendale.</p>';
+    }
+    h+=IPO;
+    $('out4').innerHTML=h;
+    return {isDKA,isHHS,proto,protoName:PROTO[proto]};
+  }
+
+  // ---------- monitoraggio ----------
+  const tbody = document.querySelector('#montab tbody');
+  const mcols=['t','glu','bhb','ph','hco3','na','k','gcs'];
+  function addRow(vals){
+    const tr=document.createElement('tr');
+    mcols.forEach(c=>{const td=document.createElement('td');const i=document.createElement('input');i.type='number';i.step='any';i.dataset.c=c;if(vals&&vals[c]!=null)i.value=vals[c];i.oninput=update;td.appendChild(i);tr.appendChild(td);});
+    const td=document.createElement('td');const b=document.createElement('button');b.textContent='✕';b.className='btn sm sec';b.onclick=()=>{tr.remove();update();};td.appendChild(b);tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+  $('addrow').onclick=()=>{
+    const rows=readRows(); const last=rows.length?rows[rows.length-1].t:0;
+    addRow({t:(last||0)+1}); update();
+  };
+  function readRows(){
+    return [...tbody.querySelectorAll('tr')].map(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>{const v=String(i.value).replace(',','.');o[i.dataset.c]=v===''?null:parseFloat(v);});return o;}).filter(r=>r.t!=null).sort((a,b)=>a.t-b.t);
+  }
+
+  function out5(d,ctx){
+    const base={t:0,glu:d.glu,bhb:d.bhb,ph:d.ph,hco3:d.hco3,na:d.na,k:d.k,gcs:d.gcs};
+    const rows=[base,...readRows().filter(r=>r.t>0)];
+    if(rows.length<2){ $('out5').innerHTML='<div class="box neutral">Aggiungere almeno un controllo successivo per calcolare le velocità di variazione.</div>'; return {last:base,rows}; }
+    const osm = r => (r.na!=null&&r.glu!=null)?2*r.na+r.glu/18:null;
+    const ncor = r => (r.na!=null&&r.glu!=null)?r.na+1.6*(r.glu-100)/100:null;
+    let h='<h3>Velocità di variazione rispetto al controllo precedente</h3><table><tr><th>Intervallo</th><th>Δ glicemia /h</th><th>Δ BHB /h</th><th>Δ HCO₃⁻ /h</th><th>Δ osm. eff. /h</th><th>K⁺</th></tr>';
+    const alerts=[];
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],dt=b.t-a.t; if(dt<=0) continue;
+      const dg=(a.glu!=null&&b.glu!=null)?(b.glu-a.glu)/dt:null;
+      const db=(a.bhb!=null&&b.bhb!=null)?(b.bhb-a.bhb)/dt:null;
+      const dh=(a.hco3!=null&&b.hco3!=null)?(b.hco3-a.hco3)/dt:null;
+      const oa=osm(a),ob=osm(b); const dosm=(oa!=null&&ob!=null)?(ob-oa)/dt:null;
+      const lab=a.t+'→'+b.t+' h';
+      const cell=(v,dec,good)=> v==null?'—':'<span class="tag '+(good(v)?'t-ok':'t-warn')+'">'+(v>0?'+':'')+f(v,dec)+'</span>';
+      let kc='—'; if(b.k!=null) kc='<span class="tag '+(b.k<3.5||b.k>5.5?'t-bad':'t-ok')+'">'+f(b.k,1)+'</span>';
+      h+='<tr><td>'+lab+'</td><td>'+cell(dg,0,v=>ctx.isHHS? (v<=-0 && v>=-100) : (v<=-50&&v>=-100) || (b.glu!=null&&b.glu<250))+'</td><td>'+cell(db,2,v=>v<=-0.5)+'</td><td>'+cell(dh,1,v=>v>=3)+'</td><td>'+cell(dosm,1,v=>v<=-3&&v>=-8)+'</td><td>'+kc+'</td></tr>';
+      if(i===rows.length-1){
+        if(ctx.isDKA){
+          if(db!=null&&db>-0.5) alerts.push(['warn','BHB in calo &lt;0,5 mmol/L/h: verificare linea e pompa, poi aumentare l\'insulina di 1 U/h (JBDS).']);
+          else if(db==null&&dh!=null&&dh<3) alerts.push(['warn','HCO₃⁻ in aumento &lt;3 mmol/L/h: verificare linea e pompa, poi aumentare l\'insulina di 1 U/h (JBDS).']);
+          if(dg!=null&&dg>-50&&b.glu!=null&&b.glu>=250) alerts.push(['warn','Glicemia in calo &lt;50 mg/dL/h: rivalutare idratazione e dose di insulina.']);
+        }
+        if(dg!=null&&dg<-100) alerts.push(['bad','Glicemia in calo &gt;100 mg/dL/h: troppo rapido, rischio di edema cerebrale. Ridurre l\'insulina e/o aggiungere destrosio.']);
+        if(dosm!=null&&dosm<-8) alerts.push(['bad','Osmolalità in calo &gt;8 mOsm/kg/h: troppo rapido. Ridurre la velocità dei liquidi e/o dell\'insulina.']);
+        if(ctx.isHHS&&dosm!=null&&dosm>-3&&dosm<=0) alerts.push(['warn','Osmolalità in calo &lt;3 mOsm/kg/h: valutare l\'aumento dei liquidi; se il bilancio è già adeguato, considerare l\'avvio o l\'aumento dell\'insulina.']);
+        if(ctx.isHHS&&dg!=null&&dg>-90&&dg<=0&&b.glu!=null&&b.glu>300) alerts.push(['info','Calo glicemico &lt;90 mg/dL/h con i soli liquidi: indicato avviare insulina 0,05 U/kg/h.']);
+        if(b.k!=null&&b.k<3.5) alerts.push(['bad','K⁺ '+f(b.k,1)+' &lt;3,5: sospendere o ridurre l\'insulina e reintegrare K⁺ (monitor ECG).']);
+        if(b.k!=null&&b.k>5.5) alerts.push(['warn','K⁺ '+f(b.k,1)+' &gt;5,5: sospendere il reintegro di K⁺.']);
+        if(b.glu!=null&&b.glu<250&&ctx.isDKA) alerts.push(['info', ctx.proto==='dka_jbds' ? 'Glicemia &lt;250 mg/dL (14 mmol/L): aggiungere glucosio 10% 125 mL/h <b>senza ridurre la FRIII</b> (JBDS).' : ctx.proto==='dka_sc' ? 'Glicemia &lt;250 mg/dL: glucosio 5% e analogo rapido ridotto a 0,05 U/kg ogni ora (o 0,1 U/kg ogni 2 h). Obiettivo 150–200 mg/dL.' : 'Glicemia &lt;250 mg/dL: aggiungere glucosio 5% e ridurre l\'insulina a 0,05 U/kg/h. Obiettivo 150–200 mg/dL.']);
+        if(ctx.isHHS){ const th = ctx.proto==='hhs_jbds'?250:300; if(b.glu!=null&&b.glu<th) alerts.push(['info','Glicemia &lt;'+th+' mg/dL: aggiungere glucosio 5–10%. Obiettivo '+(th===250?'180–270':'200–300')+' mg/dL.']); }
+        if(b.glu!=null&&b.glu<70) alerts.push(['bad','IPOGLICEMIA: trattare subito (destrosio e.v.) e rivedere la velocità di infusione dell\'insulina.']);
+        if(b.gcs!=null&&a.gcs!=null&&b.gcs<a.gcs) alerts.push(['bad','Calo del GCS durante la terapia: sospettare edema cerebrale (cefalea, vomito, bradicardia, ipertensione). Mannitolo 0,5–1 g/kg e.v., ridurre i liquidi, TC encefalo.']);
+      }
+    }
+    h+='</table><p class="ref">Obiettivi: BHB −0,5 mmol/L/h · HCO₃⁻ +3 mmol/L/h · glicemia −50/−75 mg/dL/h (DKA) · osmolalità −3/−8 mOsm/kg/h (HHS).</p>';
+    // Na nelle 24h (HHS)
+    const r0=rows[0], rl=rows[rows.length-1];
+    if((ctx.isHHS||ctx.isDKA)&&r0.na!=null&&rl.na!=null&&rl.t>0){
+      const dna=rl.na-r0.na;
+      if(dna<-10 && rl.t<=24) alerts.push(['bad','Na⁺ sceso di '+f(-dna,0)+' mmol/L in '+rl.t+' h: oltre il limite di 10 mmol/L/24 h (rischio di demielinizzazione osmotica).']);
+      const nc0=ncor(r0),ncl=ncor(rl);
+      if(nc0!=null&&ncl!=null) h+='<p class="ref">Na⁺ corretto: '+f(nc0,1)+' → '+f(ncl,1)+' mmol/L.</p>';
+    }
+    if(alerts.length) h+=alerts.map(a=>'<div class="box '+a[0]+'">'+a[1]+'</div>').join('');
+    else h+='<div class="box ok"><h4>Andamento in linea con gli obiettivi</h4>Proseguire lo schema in corso.</div>';
+    $('out5').innerHTML=h;
+    return {last:rl,rows};
+  }
+
+  function out6(d,ctx,mon){
+    const L=mon.last||{};
+    let h='';
+    if(!ctx.isDKA&&!ctx.isHHS){$('out6').innerHTML='<div class="box neutral">Nessuna crisi iperglicemica confermata.</div>';return {};}
+    let res=null;
+    if(ctx.isDKA){
+      const c1=L.bhb==null?null:L.bhb<0.6;
+      const c2=OR(cmp(L.ph,v=>v>=7.30),cmp(L.hco3,v=>v>=18));
+      res=AND(c1,c2);
+      h+='<h3>Risoluzione DKA</h3><table><tr><td style="text-align:left">BHB &lt;0,6 mmol/L ('+f(L.bhb,1)+')</td><td>'+tag(c1)+'</td></tr><tr><td style="text-align:left">pH venoso ≥7,30 <i>o</i> HCO₃⁻ ≥18 mmol/L ('+f(L.ph,2)+' / '+f(L.hco3,1)+')</td><td>'+tag(c2)+'</td></tr></table>';
+      h+='<p class="ref">La sola normalizzazione della glicemia NON indica risoluzione. Non usare la chetonuria per valutare la risoluzione.</p>';
+    }
+    if(ctx.isHHS||(dxCache&&dxCache.tipo==='MISTA')){
+      const os=(L.na!=null&&L.glu!=null)?2*L.na+L.glu/18:null;
+      const c1=os==null?null:os<300, c2=L.glu==null?null:L.glu<250, c3=$('mentale').checked, c4=$('ipovol').checked;
+      const r2=AND(c1,c2,c3,c4);
+      res = res==null?r2:AND(res,r2);
+      h+='<h3>Risoluzione HHS</h3><table><tr><td style="text-align:left">Osmolalità effettiva &lt;300 mOsm/kg ('+f(os)+')</td><td>'+tag(c1)+'</td></tr><tr><td style="text-align:left">Glicemia &lt;250 mg/dL ('+f(L.glu)+')</td><td>'+tag(c2)+'</td></tr><tr><td style="text-align:left">Stato mentale ripristinato</td><td>'+tag(c3)+'</td></tr><tr><td style="text-align:left">Ipovolemia corretta / diuresi &gt;0,5 mL/kg/h</td><td>'+tag(c4)+'</td></tr></table>';
+    }
+    if(res===true){
+      const w=d.peso; const home=d.tddhome;
+      let tdd = home!=null?home:(w?0.5*w:null);
+      h+='<div class="box ok"><h4>Crisi risolta → transizione a insulina sottocute</h4><ul>';
+      if(!$('mangia').checked) h+='<li>Il paziente non si alimenta: proseguire l\'infusione e.v. con destrosio, oppure passare a insulina basale s.c. con correzioni.</li>';
+      h+='<li>Somministrare l\'<b>insulina basale s.c. 2 ore prima</b> di sospendere l\'infusione e.v. (sovrapposizione 1–2 h) se non già avviata.</li>';
+      if(tdd!=null){
+        h+='<li>Fabbisogno giornaliero stimato: <b>'+f(tdd,0)+' U/die</b> '+(home!=null?'(dose domiciliare; aumentarla se il controllo era inadeguato)':'(0,5 U/kg/die nel paziente naive; range 0,5–0,6)')+'.</li>';
+        h+='<li>Schema basal-bolus: basale ≈ <b>'+f(tdd*0.5,0)+' U</b> 1 volta/die + prandiale ≈ <b>'+f(tdd*0.5/3,0)+' U</b> per pasto + correzioni.</li>';
+      }
+      h+='<li>Prima della dimissione: educazione su tecnica iniettiva, automonitoraggio, misura dei chetoni (sangue o urine), gestione dei giorni di malattia (sick day rules); rivalutare l\'uso degli SGLT2-inibitori.</li></ul></div>';
+    } else if(res===false){
+      h+='<div class="box warn"><h4>Criteri di risoluzione non ancora soddisfatti</h4>Proseguire terapia e.v. e monitoraggio (Passo 5).'+(ctx.isDKA?' Se DKA non risolta entro 24 h: rivalutare terapia e fattore precipitante; consulenza diabetologica/intensivistica.':'')+'</div>';
+    } else h+='<div class="box neutral"><h4>Dati insufficienti</h4>Inserire l\'ultimo controllo al Passo 5.</div>';
+    $('out6').innerHTML=h;
+    return {res};
+  }
+
+  let dxCache=null;
+  function report(d,dx,g,ctx,mon,rs){
+    const L=[];
+    const now=new Date();
+    L.push('CRISI IPERGLICEMICA — VALUTAZIONE ('+now.toLocaleDateString('it-IT')+' '+now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')');
+    L.push('');
+    L.push('Paziente: età '+f(d.eta)+' aa, peso '+f(d.peso)+' kg; diabete noto: '+(d.dmnoto||'n.d.')+(d.dmtipo?' ('+d.dmtipo+')':'')+(d.sglt2?'; in terapia con SGLT2-i':'')+(d.gravid?'; gravidanza':'')+(d.scomp?'; scompenso cardiaco':'')+(d.irc?'; IRC avanzata':''));
+    L.push('Ingresso: glicemia '+f(d.glu)+' mg/dL; BHB '+f(d.bhb,1)+' mmol/L'+(d.kuria!=null?'; chetonuria '+(['neg','+','++','+++','++++'][d.kuria]):'')+'; pH '+f(d.ph,2)+'; HCO3 '+f(d.hco3,1)+'; Na '+f(d.na)+' (corretto '+f(d.nacorr,1)+'); K '+f(d.k,1)+'; Cl '+f(d.cl)+'; AG '+f(d.ag,1)+'; urea '+f(d.urea)+'; creatinina '+f(d.crea,2)+' mg/dL.');
+    L.push('Osmolalità effettiva '+f(d.osmEff)+' mOsm/kg; totale '+f(d.osmTot)+'.');
+    L.push('Clinica: GCS '+f(d.gcs)+', PAS '+f(d.pas)+' mmHg, FC '+f(d.fc)+' bpm, SpO2 '+f(d.spo2)+'%, T '+f(d.temp,1)+' °C.');
+    L.push('');
+    L.push('DIAGNOSI: '+label[dx.tipo]+(g.grav?' — gravità '+g.grav:''));
+    L.push('Marker di gravità (JBDS): '+(g.m&&g.m.length?g.m.join('; '):'nessuno'));
+    L.push('');
+    if(ctx.protoName){
+      L.push('PROTOCOLLO: '+ctx.protoName);
+      const tb=document.querySelector('#out4 table.sched');
+      if(tb) [...tb.querySelectorAll('tr')].slice(1).forEach(tr=>{
+        const c=[...tr.children].map(td=>{const divs=td.querySelectorAll('div'); const t=divs.length?[...divs].filter(x=>x.classList.contains('hl')).map(x=>x.textContent).join('; ')||'vedi schema':td.textContent; return t.replace(/\s+/g,' ').trim();});
+        const parts=[]; const hd=['Liquidi','K','Insulina','Controlli'];
+        c.slice(1).forEach((x,i)=>{ if(x&&x!=='—'&&x!=='Come sopra') parts.push(hd[i]+': '+x); });
+        L.push('- '+c[0]+' → '+parts.join(' | '));
+      });
+      if(ctx.isDKA||ctx.isHHS) L.push('- Bicarbonato: '+(d.ph!=null&&d.ph<7?'indicato (pH <7,0)':'non indicato')+'.');
+    }
+    if(mon.rows&&mon.rows.length>1){
+      L.push(''); L.push('MONITORAGGIO:');
+      mon.rows.forEach(r=>L.push('  h'+r.t+': glic '+f(r.glu)+', BHB '+f(r.bhb,1)+', pH '+f(r.ph,2)+', HCO3 '+f(r.hco3,1)+', Na '+f(r.na)+', K '+f(r.k,1)+(r.gcs!=null?', GCS '+r.gcs:'')));
+    }
+    if(rs&&rs.res!=null){ L.push(''); L.push('RISOLUZIONE: '+(rs.res?'criteri soddisfatti → transizione a insulina s.c. basal-bolus con sovrapposizione 1–2 h':'non ancora raggiunta')); }
+    L.push(''); L.push('Rif.: Umpierrez GE et al. Diabetes Care 2024;47:1257–75 / Diabetologia 2024;67:1455–79; JBDS-IP DKA 2023, HHS 2022; ADA Standards of Care 2026 §16.');
+    L.push('Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l\'apporto di Claude - Antropic — v1.2 (creazione 22/11/2026, agg. 15/12/2026)');
+    $('report').value=L.join('\n');
+  }
+
+  const REQ=['peso','glu','ph','hco3','na','k','gcs'];
+  let tried=false;
+  function markReq(d){
+    REQ.forEach(id=>$(id).classList.toggle('miss', tried && num(id)==null));
+    const kmiss = tried && d.bhb==null && d.kuria==null;
+    $('bhb').classList.toggle('miss',kmiss); $('kuria').classList.toggle('miss',kmiss);
+  }
+  function update(){
+    const d=data(); markReq(d);
+    out1(d);
+    const dx=diagnosi(d); dxCache=dx;
+    out2(d,dx);
+    const g=out3(d,dx);
+    const ctx=out4(d,dx,g)||{};
+    const mon=out5(d,ctx);
+    const rs=out6(d,ctx,mon);
+    report(d,dx,g,ctx,mon,rs);
+  }
+
+  document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
+  $('copy').onclick=()=>{
+    const t=$('report');
+    const done=()=>{$('copied').textContent='Copiato ✓';setTimeout(()=>$('copied').textContent='',2000);};
+    if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(done,()=>{t.select();document.execCommand('copy');done();});
+    else {t.select();document.execCommand('copy');done();}
+  };
+  go(0);
+})();
+</script>
+
+<!-- CT-FLOWCHART v1.0 (15/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "Crisi Iperglicemiche — DKA / HHS", "title": "Crisi iperglicemiche dell’adulto", "src": "ADA/EASD/JBDS/AACE/DTS 2024; JBDS-IP 2023", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Iperglicemia con malessere", "k": "start", "s": "glicemia, chetoni, EGA, elettroliti, osmolalità", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "DKA", "k": "al", "s": "glicemia ≥200 o diabete noto, BHB ≥3, pH <7,30 o HCO₃ <18", "d": "Possibile DKA euglicemica in corso di SGLT2-inibitori."}, {"id": "c", "r": 1, "c": 1, "t": "HHS", "k": "al", "s": "glicemia ≥600, osm eff >300, senza chetoacidosi"}, {"id": "d", "r": 1, "c": 2, "t": "Forma mista", "k": "al", "s": "criteri di entrambe"}, {"id": "e", "r": 2, "c": 0, "t": "Gravità e setting", "k": "dec", "s": "pH, HCO₃, GCS, K, comorbidità", "d": "Forme gravi: area critica.", "w": 3}, {"id": "f", "r": 3, "c": 0, "t": "Liquidi", "k": "tx", "s": "NaCl 0,9% o cristalloidi bilanciati"}, {"id": "g", "r": 3, "c": 1, "t": "Potassio", "k": "warn", "s": "K <3,5: correggere prima dell’insulina"}, {"id": "h", "r": 3, "c": 2, "t": "Insulina EV", "k": "tx", "s": "0,1 U/kg/h (HHS: dopo i liquidi, 0,05)"}, {"id": "i", "r": 4, "c": 0, "t": "Monitoraggio seriato", "k": "step", "s": "glicemia ogni ora, chetoni, EGA, K, osmolalità", "w": 3}, {"id": "j", "r": 5, "c": 0, "t": "Risoluzione?", "k": "dec", "s": "DKA: pH ≥7,30, HCO₃ ≥15, BHB <0,6; HHS: osm <300", "w": 2}, {"id": "k", "r": 5, "c": 2, "t": "Ricerca del fattore scatenante", "k": "step", "s": "infezioni, SCA, sospensione insulina"}, {"id": "l", "r": 6, "c": 0, "t": "Insulina sottocute", "k": "ok", "s": "basale 1-2 h prima di sospendere l’infusione", "w": 3}], "edges": [["a", "b"], ["a", "c"], ["a", "d"], ["b", "e"], ["c", "e"], ["d", "e"], ["e", "f"], ["e", "g"], ["e", "h"], ["f", "i"], ["g", "i"], ["h", "i"], ["i", "j"], ["i", "k"], ["j", "l", "sì"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 15/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>
