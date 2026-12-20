@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chi sono e metodo | ClinicalTOOLs</title>
+<meta name="description" content="Chi ha ideato ClinicalTOOLs, come vengono costruite le app, fonti, versione e data di aggiornamento di ciascuna, limiti d’uso e contatto per segnalare errori.">
+<link rel="canonical" href="https://clinicaltool.netlify.app/chi-sono.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClinicalTOOLs">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Chi sono e metodo | ClinicalTOOLs">
+<meta property="og:description" content="Chi ha ideato ClinicalTOOLs, come vengono costruite le app, fonti, versione e data di aggiornamento di ciascuna, limiti d’uso e contatto per segnalare errori.">
+<meta property="og:url" content="https://clinicaltool.netlify.app/chi-sono.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#f6f1e7; --border:#ddd2b9; --text:#3f4b49; --text-soft:#675f4f; --title:#3f5f5b;
+          --accent:#c9b27c; --accent-hover:#b59b5f; --soft-btn:#e6dac0; --soft-btn-hover:#d9c9a5; --note-border:#cdb98a; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .topbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn { padding: 8px 14px; font-size: .88rem; font-weight: 600; border-radius: 6px; text-decoration: none;
+         color: #3d3220; text-align:center; transition: background .15s ease; }
+  .btn-primary { background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--soft-btn); border: 1px solid var(--accent); }
+  .btn-secondary:hover { background: var(--soft-btn-hover); }
+  header { border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px 18px 14px; margin-bottom: 16px; }
+  .kicker { font-size: .78rem; letter-spacing: .5px; text-transform: uppercase; color: var(--text-soft); }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--title); font-weight: 600; margin: 2px 0 8px; }
+  h1 .ico { margin-right: 6px; }
+  .lead { font-size: 1rem; }
+  section { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; color: var(--title); font-weight: 600; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  ol.steps { list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 28px; height: 28px; border-radius: 50%;
+         background: var(--title); color: #f6f1e7; font-weight: 700; font-size: .85rem; display:flex; align-items:center; justify-content:center; }
+  ul.dots { padding-left: 20px; }
+  ul.dots li { margin: 4px 0; }
+  .warn { border-left: 3px solid var(--note-border); padding: 10px 14px; border-radius: 4px; font-size: .92rem; }
+  .disc { font-size: .8rem; color: var(--text-soft); font-style: italic; margin-top: 8px; }
+  footer { text-align: center; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-soft); }
+  footer a { color: var(--title); text-decoration: none; }
+  .meta { margin-top: 4px; opacity: .85; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--title); font-weight: 600; }
+  td.act { white-space: nowrap; }
+  td.act a { display:inline-block; margin: 2px 0; padding: 4px 9px; font-size: .8rem; }
+  .grp td { font-weight: 600; color: var(--title); background: #efe6d3; }
+  @media print { .topbar { display:none; } body { padding: 0; } section, header { break-inside: avoid; } }
+  @media (max-width: 560px) { body { padding: 10px; } section { padding: 14px; } td.act a { display:block; } }
+
+  .wrap { max-width: 1100px; }
+
+  section p + p, section ul + p { margin-top: 8px; }
+  section a { color: var(--title); }
+  .tab { overflow-x: auto; }
+  .tab table { min-width: 560px; }
+  .tab td:nth-child(2), .tab td:nth-child(3) { white-space: nowrap; }
+  .grp th { color: var(--title); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar">
+    <a class="btn btn-primary" href="index.html">← Torna alle app</a>
+    <a class="btn btn-secondary" href="guide/index.html">📚 Guide</a>
+  </nav>
+  <header>
+    <div class="kicker">ClinicalTOOLs</div>
+    <h1>Chi sono e metodo</h1>
+    <p class="lead">Chi ha ideato queste app, su quali fonti si basano e come segnalare un errore.</p>
+  </header>
+  <section>
+    <h2>Chi sono</h2>
+    <p>Sono Cesare Briglia, medico di Medicina Interna. Ho raccolto in questo portale le app che ho ideato a supporto della pratica clinica, perché anche altri colleghi possano usarle.</p>
+    <p>Il sito è un’iniziativa personale: non rappresenta la posizione di alcun ente o azienda sanitaria.</p>
+  </section>
+  <section>
+    <h2>Come sono costruite le app</h2>
+    <ul class="dots">
+      <li>Si basano sulle linee guida, sugli studi e sulle schede tecniche indicati nella tabella qui sotto.</li>
+      <li>Sono state realizzate con l’apporto di Claude, un sistema di intelligenza artificiale di Anthropic. Anche per questo dosi e calcoli vanno verificati prima dell’uso.</li>
+      <li>Ogni app riporta versione e data; le guide ne spiegano l’uso.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Limiti d’uso</h2>
+    <p class="warn">Le app sono destinate ai medici, non ai pazienti. Sono strumenti di supporto: non sostituiscono il giudizio clinico, le schede tecniche, le linee guida vigenti né i protocolli aziendali.</p>
+  </section>
+  <section>
+    <h2>Dati inseriti</h2>
+    <p>I calcoli avvengono nel browser e le app non prevedono l’invio dei dati inseriti. Alcune caricano caratteri o icone da servizi esterni. Non inserire comunque nomi o altri dati che identifichino il paziente, se non necessario.</p>
+  </section>
+  <section>
+    <h2>Segnalare un errore</h2>
+    <p>Se trovi un errore o un dato superato, scrivimi a <a href="mailto:cesarebriglia@gmail.com?subject=ClinicalTOOLs%20-%20segnalazione">cesarebriglia@gmail.com</a> indicando app, versione, dati inseriti (senza riferimenti al paziente), risultato ottenuto e risultato atteso, se possibile con la fonte.</p>
+  </section>
+  <section>
+    <h2>Versioni e fonti principali</h2>
+    <div class="tab"><table>
+      <thead><tr><th>App</th><th>Versione</th><th>Aggiornata</th><th>Fonti principali</th></tr></thead>
+      <tbody>
+<tr class="grp"><th colspan="4" scope="colgroup">Antimicrobici – posologia</th></tr>
+<tr><td><a href="AWaRe_Antibiotici_v11.html">Antibiotici AWaRe</a></td><td>11.1</td><td>15/12/2026</td><td>WHO AWaRe Antibiotic Book 2022; schede tecniche AIFA/EMA; KDIGO</td></tr>
+<tr><td><a href="Calcolatore_posologico_antifungini.Html">Antifungini – Calcolatore posologico</a></td><td>1.6</td><td>15/12/2026</td><td>ESCMID/ECMM 2025; IDSA candidosi 2016; schede tecniche</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Infezioni – percorsi clinici</th></tr>
+<tr><td><a href="sepsi_app.html">Sepsi</a></td><td>1.1</td><td>15/12/2026</td><td>Sepsis-3 (2016); Surviving Sepsis Campaign 2026</td></tr>
+<tr><td><a href="addome_app.html">Addome Acuto</a></td><td>1.1</td><td>15/12/2026</td><td>WSES 2017-2021; Tokyo Guidelines 2018; EASL 2018; SIS/IDSA</td></tr>
+<tr><td><a href="polmonite_app.html">Polmonite</a></td><td>1.1</td><td>15/12/2026</td><td>ATS/IDSA 2019 CAP; ERS/ESICM/ESCMID/ALAT 2017 HAP; ERS/ESCMID 2023 CAP grave</td></tr>
+<tr><td><a href="uti_app.html">UTI – Infezioni del Tratto Urinario</a></td><td>1.1</td><td>15/12/2026</td><td>EAU 2025; IDSA 2025 cUTI; IDSA 2019 batteriuria asintomatica</td></tr>
+<tr><td><a href="ssti_app.html">SSTI – Infezioni Cutanee</a></td><td>1.1</td><td>15/12/2026</td><td>IDSA 2014 SSTI; WSES/SIS-E 2022; IWGDF/IDSA 2023</td></tr>
+<tr><td><a href="osteoarticolari.html">Infezioni Osteoarticolari</a></td><td>1.3</td><td>15/12/2026</td><td>IDSA 2015 osteomielite vertebrale; EBJIS 2021; ICM 2018; IWGDF/IDSA 2023</td></tr>
+<tr><td><a href="fuo_percorso_clinico.html">FUO – Febbre di origine sconosciuta</a></td><td>1.5</td><td>15/12/2026</td><td>Wright &amp; Auwaerter NEJM 2022; EANM/SNMMI 2024; Haidar &amp; Singh NEJM 2022</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Cardiologia e anticoagulazione</th></tr>
+<tr><td><a href="Triage%20Troponina%20ESC.html">Triage Troponina ESC</a></td><td>1.1</td><td>15/12/2026</td><td>ESC 2023 Sindromi coronariche acute; HEART score</td></tr>
+<tr><td><a href="Score2_Cardiovascular_risk.html">SCORE2 – Rischio Cardiovascolare</a></td><td>2.12</td><td>15/12/2026</td><td>ESC 2021 Prevenzione CV; ESC/EAS 2019 e aggiornamento 2025 dislipidemie; ESC 2024 diabete/CKD</td></tr>
+<tr><td><a href="Dosaggio_DOACs.html">Dosaggio DOACs</a></td><td>1.1</td><td>15/12/2026</td><td>EHRA 2021 Practical Guide; schede tecniche; ESC 2024 FA</td></tr>
+<tr><td><a href="OrtoAnticoag.html">OrtoAnticoag</a></td><td>2.5</td><td>15/12/2026</td><td>ACCP 2012; NICE NG89; ESAIC 2022; ESRA/ASRA</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">PDTA e percorsi diagnostici</th></tr>
+<tr><td><a href="pdta_ictus_flowchart_v2.5.html">PDTA Ictus Cerebrale</a></td><td>2.5</td><td>16/11/2026</td><td>Linee guida ESO e AHA/ASA (bibliografia completa nell’app)</td></tr>
+<tr><td><a href="sincope_pdta.html">PDTA Sincope</a></td><td>2.1</td><td>15/12/2026</td><td>ESC 2018 Sincope; Canadian Syncope Risk Score; EGSYS</td></tr>
+<tr><td><a href="anemia_severa.html">Anemia Severa – Primo Riscontro</a></td><td>2.2</td><td>15/12/2026</td><td>AABB 2023; NICE NG24; ESGE 2021; Baveno VII; ESC/ESAIC 2023</td></tr>
+<tr><td><a href="Porpora_Flowchart.html">Porpora Cutanea – Percorso Clinico</a></td><td>2.2</td><td>15/12/2026</td><td>ISTH 2020; ASH 2019; EULAR 2022; IDSA</td></tr>
+<tr><td><a href="bpco_fadoi.html">PDTA BPCO – Algoritmo FADOI</a></td><td>1.1</td><td>15/12/2026</td><td>Algoritmo FADOI; GOLD 2025</td></tr>
+<tr><td><a href="crisi_iperglicemiche.html">Crisi Iperglicemiche – DKA / HHS</a></td><td>1.2</td><td>15/12/2026</td><td>ADA/EASD/JBDS/AACE/DTS 2024; JBDS-IP 2023</td></tr>
+<tr><td><a href="connettiviti_percorso_diagnostico.html">Connettiviti – Percorso diagnostico</a></td><td>1.3</td><td>15/12/2026</td><td>Criteri classificativi ACR/EULAR (bibliografia completa nell’app)</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Scale di valutazione</th></tr>
+<tr><td><a href="mmse_italia.html">MMSE – Mini-Mental State Examination</a></td><td>1.3</td><td>15/12/2026</td><td>Folstein 1975; Measso 1993; Magni 1996</td></tr>
+<tr><td><a href="dolore_neuropatico.html">NeuroPath – Dolore neuropatico</a></td><td>1.1</td><td>15/12/2026</td><td>DN4 (Bouhassira 2005); grading NeuPSIG 2016; NeuPSIG/IASP 2015-2025</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Convertitori</th></tr>
+<tr><td><a href="Convrtitore%20Steroidi.html">Convertitore Steroidi</a></td><td>1.3</td><td>15/12/2026</td><td>Tabelle di equivalenza glucocorticoide (BNF; Liu 2013)</td></tr>
+<tr><td><a href="convertitore_oppioidi.html">Convertitore Oppioidi</a></td><td>2.1</td><td>15/12/2026</td><td>CDC 2022; schede tecniche; Fine &amp; Portenoy</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Gastroenterologia e prescrizione</th></tr>
+<tr><td><a href="sibo.html">SIBO – Sovraccrescita batterica del tenue</a></td><td>1.2</td><td>15/12/2026</td><td>ACG 2020; AGA 2020; North American Consensus 2017</td></tr>
+<tr><td><a href="Vitamina_D_nota_96.html">Vitamina D – Nota AIFA 96</a></td><td>5.1</td><td>15/12/2026</td><td>Nota AIFA 96 (Det. 48/2023) e Allegato 1; EFSA 2023</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Procedure</th></tr>
+<tr><td><a href="accessi_vascolari_app.html">Accessi Vascolari</a></td><td>1.1</td><td>15/12/2026</td><td>MAGIC 2015; MAGIC-ONC 2025; GAVeCeLT 2024</td></tr>
+<tr class="grp"><th colspan="4" scope="colgroup">Nutrizione e dimissione</th></tr>
+<tr><td><a href="piano_dietetico_dimissione.html">Piano Dietetico alla Dimissione</a></td><td>2.4</td><td>15/12/2026</td><td>LARN 2014; ESPEN; linee guida CREA 2018</td></tr>
+      </tbody>
+    </table></div>
+    <p class="disc">La data indica l’ultimo aggiornamento dell’app, che può riguardare anche la sola grafica.</p>
+  </section>
+  <footer>
+    <div>Ideato dal dr. C.Briglia (<a href="mailto:cesarebriglia@gmail.com">cesarebriglia@gmail.com</a>) con l'apporto di Claude - Anthropic</div>
+    <div class="meta">Versione 1.0 · Data di creazione: 20/12/2026</div>
+  </footer>
+</div>
+</body>
+</html>
