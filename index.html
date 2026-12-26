@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ClinicalTOOLs – App e calcolatori clinici per la Medicina Interna</title>
-<meta name="description" content="28 app gratuite in italiano per medici: posologia di antibiotici e antifungini, score, PDTA, percorsi diagnostici e convertitori, con guida e fonti.">
+<meta name="description" content="30 app gratuite in italiano per medici: posologia di antibiotici e antifungini, score, PDTA, percorsi diagnostici e convertitori, con guida e fonti.">
 <link rel="canonical" href="https://clinicaltool.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ClinicalTOOLs">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="ClinicalTOOLs – App e calcolatori clinici per la Medicina Interna">
-<meta property="og:description" content="28 app gratuite in italiano per medici: posologia di antibiotici e antifungini, score, PDTA, percorsi diagnostici e convertitori, con guida e fonti.">
+<meta property="og:description" content="30 app gratuite in italiano per medici: posologia di antibiotici e antifungini, score, PDTA, percorsi diagnostici e convertitori, con guida e fonti.">
 <meta property="og:url" content="https://clinicaltool.netlify.app/">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -230,7 +230,7 @@
   <h1>ClinicalTOOLs</h1>
   <p class="subtitle">Raccolta di app a supporto della pratica in Medicina Interna</p>
   <p class="disclaimer">⚠️ Strumenti di supporto alla decisione clinica: non sostituiscono il giudizio del medico né le indicazioni delle schede tecniche e delle linee guida vigenti.</p>
-  <p class="subtitle">Novità 15/12/2026: 7 nuove app e, nelle app con percorso clinico, il pulsante <b>🗺 Flowchart</b> con lo schema interattivo stampabile.</p>
+  <p class="subtitle">Novità 26/12/2026: due nuove app, <b>Disionie</b> e <b>Appropriatezza prescrittiva</b>, con guida e <b>🗺 Flowchart</b> interattiva stampabile.</p>
   <a class="btn btn-guide summary-link" href="guide/index.html">📚 Riepilogo e guide delle app</a>
   <a class="btn btn-guide summary-link" href="chi-sono.html">👤 Chi sono e metodo</a>
   <p class="visits">👁️ Visite al portale: <b id="visits-total">–</b> · Utilizzi app: <b id="uses-total">–</b> · Download: <b id="downloads-total">–</b></p>
@@ -456,6 +456,16 @@
     </div>
   </div>
 
+  <div class="card" data-app="disionie">
+    <div class="card-header"><span class="card-icon">🧂</span><span class="card-title">Disionie – Terapia a passi</span><span class="badge-new">NUOVO</span></div>
+    <p class="card-desc">Ipo e iperpotassiemia, ipo e ipersodiemia, ipo e ipercalcemia: percorso a passi con prescrizione pronta, limiti di correzione e controllo dopo terapia.</p>
+    <div class="card-actions">
+      <a class="btn btn-primary" href="disionie.html">▶ avvia</a>
+      <a class="btn btn-secondary" href="disionie.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/disionie.html">📖 guida</a>
+    </div>
+  </div>
+
   <div class="card" data-app="connettiviti">
     <div class="card-header"><span class="card-icon">🧬</span><span class="card-title">Connettiviti – Percorso diagnostico</span><span class="badge-new">NUOVO</span></div>
     <p class="card-desc">Diagnosi delle connettiviti guidata dal laboratorio, dagli ANA ai criteri classificativi ACR/EULAR.</p>
@@ -537,6 +547,16 @@
     </div>
   </div>
 
+  <div class="card" data-app="appropriatezza">
+    <div class="card-header"><span class="card-icon">📋</span><span class="card-title">Appropriatezza prescrittiva</span><span class="badge-new">NUOVO</span></div>
+    <p class="card-desc">Cerca la molecola: Nota AIFA o percorso regionale (Lazio, ASL Latina), indicazioni rimborsate, piano terapeutico e durata massima della prescrizione.</p>
+    <div class="card-actions">
+      <a class="btn btn-primary" href="appropriatezza_prescrittiva.html">▶ avvia</a>
+      <a class="btn btn-secondary" href="appropriatezza_prescrittiva.html" download>⤓ scarica</a>
+      <a class="btn btn-guide" href="guide/appropriatezza.html">📖 guida</a>
+    </div>
+  </div>
+
   <div class="card" data-app="vitaminad">
     <div class="card-header"><span class="card-icon">☀️</span><span class="card-title">Vitamina D – Nota AIFA 96</span><span class="badge-new">NUOVO</span></div>
     <p class="card-desc">Prescrizione di vitamina D a carico del SSN secondo la Nota 96, con schema posologico e testo per la ricetta.</p>
@@ -586,7 +606,7 @@
 
 <footer>
   <div>Ideato dal dr. C.Briglia (<a href="mailto:cesarebriglia@gmail.com">cesarebriglia@gmail.com</a>) con l'apporto di Claude - Anthropic</div>
-  <div class="meta">Versione 3.2 · Data di creazione: 02/11/2026 · Ultimo aggiornamento: 20/12/2026</div>
+  <div class="meta">Versione 3.3 · Data di creazione: 02/11/2026 · Ultimo aggiornamento: 26/12/2026</div>
 </footer>
 
 <script>

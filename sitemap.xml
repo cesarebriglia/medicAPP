@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://clinicaltool.netlify.app/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/chi-sono.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/AWaRe_Antibiotici_v11.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/Calcolatore_posologico_antifungini.Html</loc><lastmod>2026-12-15</lastmod></url>
@@ -30,7 +30,7 @@
   <url><loc>https://clinicaltool.netlify.app/Vitamina_D_nota_96.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/accessi_vascolari_app.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/piano_dietetico_dimissione.html</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://clinicaltool.netlify.app/guide/index.html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/guide/index.html</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/guide/accessi.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/guide/addome.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/guide/anemia.html</loc><lastmod>2026-12-15</lastmod></url>
@@ -59,4 +59,8 @@
   <url><loc>https://clinicaltool.netlify.app/guide/troponina.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/guide/uti.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clinicaltool.netlify.app/guide/vitaminad.html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/disionie.html</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/appropriatezza_prescrittiva.html</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/guide/disionie.html</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://clinicaltool.netlify.app/guide/appropriatezza.html</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>

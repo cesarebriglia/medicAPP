@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appropriatezza prescrittiva</title>
+<meta name="description" content="Strumento clinico a passi di appropriatezza prescrittiva per Note AIFA e percorsi regionali (EBPM, antibiotici, ipolipemizzanti, fentanil): si cerca una molecola, si vedono le indicazioni della scheda tecnica marcate come rimborsabili o no, e si ottengono la Nota corrispondente, le condizioni di rimborsabilità SSN, il prescrittore, il piano terapeutico e la durata massima della prescrizione. Include l'indice delle Note vigenti, l'elenco delle Note abolite e le regole generali sulla ricetta SSN. Aspetto sobrio da prontuario, con tabella rigata e colore mattone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5c5750,#a8a199);--line:light-dark(#cfcac2,#3a3531);--acc:light-dark(#c8371e,#ff6a4d);--accbg:light-dark(#fbe9e5,#3a1f19);--ok:light-dark(#1f6b45,#6fd39f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:22px 0 18px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:700}
+header p{margin:6px 0 0;color:light-dark(#d9d4cc,#3b3631);max-width:70ch}
+.credit{margin-top:12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px;color:light-dark(#d9d4cc,#4a443e)}
+.credit b{color:var(--bg)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Appropriatezza prescrittiva</h1>
+    <p>Cerca il principio attivo, scegli l'indicazione e ottieni la Nota AIFA o la regola regionale (Lazio, ASL Latina), le condizioni di rimborsabilità SSN e la durata massima della prescrizione.</p>
+    <div class="credit"><span><b>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</b></span><span>Versione 1.2</span><span>Creata il 17/12/2026 · aggiornata il 18/12/2026</span><span>Dati verificati sul sito AIFA al 17/12/2026</span></div>
+  </div>
+</header>
+
+<style>
+.steps{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}
+.st{flex:1 1 180px;padding:10px 14px;border:2px solid var(--line);background:var(--panel);border-radius:6px;font-size:15px;color:var(--mute)}
+.st b{display:block;font-size:13px}
+.st.on{border-color:var(--acc);color:var(--ink)}
+.st.done{border-color:var(--ink);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.card h2{font-size:22px;margin-bottom:10px}
+.lab{font-size:14px;color:var(--mute);margin-bottom:6px;display:block}
+#q{width:100%;font-size:18px;padding:12px 14px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);min-height:48px}
+#res{list-style:none;margin:10px 0 0;padding:0;max-height:340px;overflow:auto}
+#res li button,.ind button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 8px;min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#res li button:hover,.ind button:hover{background:var(--accbg)}
+.tag{font-size:13px;font-weight:700;border:1.5px solid currentColor;border-radius:4px;padding:1px 7px;white-space:nowrap}
+.tag.ab{color:var(--mute)}
+.tag.ok{color:var(--ok)}.tag.nr{color:var(--acc)}.tag.xr{color:var(--mute)}.tag.vr{color:light-dark(#8a5a00,#e8b04a)}
+.ind button span:first-child{flex:1}
+.ind{margin-top:16px}
+.ind button.sel{background:var(--accbg);box-shadow:inset 4px 0 0 var(--acc)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+#out .empty{color:var(--mute);padding:30px 6px;text-align:center}
+.nn{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.nn .big{font-size:clamp(40px,7vw,60px);font-weight:700;color:var(--acc);line-height:1}
+.nn h3{font-size:21px}
+.dur{margin:16px 0;background:var(--accbg);border-left:6px solid var(--acc);padding:14px 16px;border-radius:4px}
+.dur span{font-size:13px;color:var(--mute);display:block}
+.dur strong{font-size:clamp(19px,2.6vw,24px);line-height:1.25;display:block;margin-top:2px}
+.dur p{margin:6px 0 0;font-size:15px}
+dl.kv{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 14px;margin:0 0 14px}
+dl.kv dt{font-size:14px;color:var(--mute)}
+dl.kv dd{margin:0}
+@media(max-width:520px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dd{margin-bottom:6px}}
+.cond{margin:0 0 12px;padding-left:20px}
+.cond li{margin:4px 0}
+.warn{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.abo{border:2px dashed var(--mute);padding:14px;border-radius:6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:44px;padding:8px 16px;border-radius:6px;border:2px solid var(--ink);background:var(--panel);font-weight:500}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.rr{font-size:14px;color:var(--mute);margin-top:12px}
+</style>
+<main class="wrap">
+  <div class="steps" aria-label="Avanzamento">
+    <div class="st on" id="s1"><b>Passo 1</b>Scegli la molecola</div>
+    <div class="st" id="s2"><b>Passo 2</b>Indicazione da scheda tecnica</div>
+    <div class="st" id="s3"><b>Passo 3</b>Nota e durata massima</div>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>Molecola</h2>
+      <label class="lab" for="q">Principio attivo (anche parziale)</label>
+      <input id="q" type="search" autocomplete="off" placeholder="es. pantoprazolo, apixaban, teriparatide">
+      <ul id="res" aria-live="polite"></ul>
+      <div class="ind" id="ind"></div>
+    </section>
+    <section class="card" id="out" aria-live="polite">
+      <div class="empty">Seleziona una molecola per vedere la Nota AIFA, le condizioni di rimborsabilità e la durata massima della prescrizione.</div>
+    </section>
+  </div>
+</main>
+
+<style>
+.band{margin-top:34px;padding:28px 0;border-top:2px solid var(--ink)}
+.band h2{font-size:clamp(24px,3.6vw,32px);margin-bottom:6px}
+.band > .wrap > p{color:var(--mute);margin:0 0 16px;max-width:75ch}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink)}
+td.n{font-weight:700;color:var(--acc);white-space:nowrap}
+.chip{border:1px solid var(--line);background:none;border-radius:20px;padding:4px 10px;margin:2px 2px;font-size:14px;min-height:32px}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.rule strong{display:block;font-size:26px;color:var(--acc);line-height:1.1}
+.rule span{font-size:15px}
+footer{background:var(--ink);color:var(--bg);padding:22px 0;margin-top:30px;font-size:14px}
+footer p{margin:4px 0;max-width:90ch}
+footer a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Regole generali sulla durata della ricetta SSN</h2>
+    <p>Valgono per tutti i farmaci in nota, in aggiunta ai limiti propri di ciascuna Nota e alla validità dell'eventuale piano terapeutico.</p>
+    <div class="rules">
+      <div class="rule"><strong>30 giorni</strong><span>Validità della ricetta SSN; di norma massimo 2 confezioni per ricetta.</span></div>
+      <div class="rule"><strong>6 confezioni · 180 giorni</strong><span>Esenti per patologia cronica, per farmaci già in uso da almeno 6 mesi (DL 90/2014, art. 26).</span></div>
+      <div class="rule"><strong>6 pezzi</strong><span>Antibiotici iniettabili e soluzioni per infusione.</span></div>
+      <div class="rule"><strong>Fino a 12 mesi</strong><span>Ricetta dematerializzata ripetibile per patologie croniche stabilizzate (L. 182/2025), secondo le modalità attuative regionali.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Indice delle Note vigenti</h2>
+    <p>Tocca una molecola per aprirne la scheda.</p>
+    <div class="scroll"><table class="stack" id="idx"><thead><tr><th>Nota</th><th>Ambito</th><th>Molecole</th><th>Piano terapeutico / scheda</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Percorsi regionali Lazio e ASL Latina</h2>
+    <p>Regole di prescrizione ed erogazione da documenti regionali e FarmaFocus della UOC Farmaceutica Territoriale ASL Latina.</p>
+    <div class="scroll"><table class="stack" id="reg"><thead><tr><th>Percorso</th><th>Ambito</th><th>Molecole</th><th>Fonte</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Note abolite o molecole uscite dalle Note</h2>
+    <p>Per queste molecole la prescrizione non è più vincolata alla Nota indicata: verificare la classe di rimborsabilità vigente.</p>
+    <div class="scroll"><table class="stack" id="abo"><thead><tr><th>Nota</th><th>Molecole</th><th>Stato</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic</b> · Versione 1.2 · Creata il 17/12/2026, aggiornata il 18/12/2026</p>
+    <p>Fonti: <a href="https://www.aifa.gov.it/elenco-note-aifa">Elenco Note AIFA</a>, <a href="https://www.ausl.latina.it/gs-guidaaiservizi/gs-farmaci/6427-appropriatezza-prescrittiva">ASL Latina – Appropriatezza prescrittiva</a> (FarmaFocus n. 6–10) e testi delle singole Note (aggiornamenti 2025–2026, incluse N01 e le revisioni delle Note 31, 39, 51, 74, 85, 97, 99). Le schede sono sintesi: per la prescrizione fa fede il testo integrale vigente pubblicato in Gazzetta Ufficiale e le eventuali modalità regionali (PT, centri autorizzati).</p>
+    <p>Strumento di supporto alla decisione; non sostituisce il giudizio clinico.</p>
+  </div>
+</footer>
+
+<script>
+{
+const A = 'https://www.aifa.gov.it/nota-';
+const NOTE = [
+{n:'N01',t:'Inibitori di pompa protonica (IPP)',agg:'Istituita nel 2026, sostituisce le Note 1 e 48 (pagina AIFA agg. 04/03/2026)',url:'https://www.aifa.gov.it/documents/20142/3471001/nota-N01.pdf',
+ mol:['esomeprazolo','lansoprazolo','omeprazolo','pantoprazolo','rabeprazolo'],
+ presc:'MMG e specialisti; anche gli specialisti ambulatoriali e i medici ospedalieri alla dimissione devono attenersi alle indicazioni della Nota',pt:'Nessun piano terapeutico',
+ ind:[
+  {l:'MRGE – terapia della fase acuta',c:['Malattia da reflusso gastroesofageo'],d:'4–8 settimane, poi rivalutazione clinica',x:'Nei responder sospendere o passare alla terapia al bisogno; evitare la terapia cronica senza indicazione chiara.'},
+  {l:'MRGE – terapia di mantenimento',c:['Recidive frequenti o ricomparsa dei sintomi alla sospensione','Malattia complicata: esofagite erosiva moderata-grave, stenosi esofagee'],d:'Nessun limite fisso: dose minima efficace, rivalutazione ogni 6–12 mesi',x:'Dose standard o al bisogno, la più bassa efficace.'},
+  {l:'Profilassi primaria in terapia cronica gastrolesiva',c:['Paziente ad alto rischio (es. cirrosi con ipertensione portale, malattia renale cronica avanzata, comorbilità gravi come scompenso cardiaco, neoplasia, diabete non controllato) e/o età > 65 anni','in trattamento con: A) FANS cronici (≥ 3 volte/settimana per ≥ 3 mesi); B) anticoagulanti; C) doppia antiaggregazione; D) corticosteroidi orali o parenterali cronici'],d:'Per la durata della terapia gastrolesiva, poi sospendere',x:'Privilegiare il dosaggio più basso utile; sospendere l\'IPP alla fine della terapia gastrolesiva, salvo indicazioni continuative.'},
+  {l:'Profilassi secondaria (pregressa ulcera o emorragia da ulcera)',c:['Pregressa ulcera peptica o sanguinamento da ulcera','in terapia con FANS, anticoagulanti, ASA a basse dosi, doppia antiaggregazione o corticosteroidi'],d:'Per tutta la durata della terapia gastrolesiva; rivalutazione ogni 6–12 mesi',x:'Rivalutare periodicamente se i farmaci gastrolesivi possono essere ridotti o sospesi.'},
+  {l:'Ulcera peptica – trattamento',c:['Ulcera gastrica o duodenale'],d:'4–8 settimane a dose standard',x:'Al termine rivalutazione clinica e/o endoscopica.'},
+  {l:'Eradicazione di H. pylori',c:['Infezione documentata, in associazione agli antibiotici, in particolare con ulcera gastrica/duodenale, linfoma MALT o dispepsia refrattaria'],d:'10–14 giorni secondo lo schema antibiotico',x:'In assenza di ulcera attiva sospendere l\'IPP al termine, salvo persistenza dell\'infezione.'},
+  {l:'Condizioni ipersecretive (es. Zollinger-Ellison)',c:['Sindrome di Zollinger-Ellison e altre condizioni ipersecretive'],d:'Terapia a lungo termine consentita',x:'Valutare regolarmente la necessità e titolare alla dose minima efficace.'}
+ ],w:'L\'uso cronico non giustificato espone a infezioni gastrointestinali, disbiosi, deficit di B12 e magnesio, osteoporosi, nefropatia. Antagonisti H2 e misoprostolo non sono più in nota.'},
+
+{n:'13',t:'Ipolipemizzanti',agg:'Agg. 19/01/2023',mol:['atorvastatina','fluvastatina','lovastatina','pravastatina','rosuvastatina','simvastatina','ezetimibe','bezafibrato','fenofibrato','gemfibrozil','omega-3 (PUFA-N3)'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Dislipidemie secondo rischio cardiovascolare',c:['Rimborsabilità in funzione del livello di rischio cardiovascolare e dei target di colesterolo LDL fissati dalla Nota','Statine come prima scelta; ezetimibe in associazione quando il target non è raggiunto con la statina alla dose massima tollerata, o se la statina non è tollerata','Dislipidemie familiari e ipertrigliceridemie secondo i criteri specifici della Nota (fibrati, PUFA-N3)','Associazioni precostituite rimborsate solo agli stessi dosaggi già assunti in modo estemporaneo e per dislipidemie incluse nella Nota'],d:'Terapia cronica, nessun limite di durata',x:'Verifica periodica del raggiungimento del target LDL e della tollerabilità.'}],
+ w:'Sintesi: le tabelle di rischio e i target LDL sono nel testo integrale della Nota.'},
+
+{n:'15',t:'Albumina umana',agg:'Testo storico in vigore',mol:['albumina umana'],
+ presc:'Su diagnosi e piano terapeutico di strutture specialistiche delle Aziende sanitarie',pt:'Piano terapeutico specialistico',
+ ind:[{l:'Indicazioni rimborsate',c:['Dopo paracentesi evacuativa a largo volume nella cirrosi epatica','Grave ritenzione idrosalina non responsiva a un trattamento diuretico appropriato, in cirrosi ascitica, sindrome nefrosica o sindromi da malassorbimento (es. intestino corto post-chirurgico, enteropatia proteino-disperdente), soprattutto con ipoalbuminemia e segni di ipovolemia'],d:'Nessun limite fisso: secondo piano terapeutico',x:'L\'ipoalbuminemia isolata non è indicazione all\'infusione.'}]},
+
+{n:'28',t:'Progestinici in oncologia e cachessia',agg:'Testo storico in vigore',mol:['medrossiprogesterone','megestrolo'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Indicazioni rimborsate',c:['Neoplasia della mammella e carcinoma dell\'endometrio','Sindrome anoressia/cachessia da neoplasia maligna avanzata o da AIDS'],d:'Nessun limite di durata nella Nota',x:''}],
+ w:'Carcinoma renale e prostatico non rientrano nella Nota (uso da valutare caso per caso).'},
+
+{n:'31',t:'Sedativi della tosse',agg:'Agg. 02/11/2026',mol:['diidrocodeina','diidrocodeina + acido benzoico'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Tosse persistente non produttiva',c:['Tosse persistente non produttiva nelle gravi pneumopatie croniche','Tosse nelle neoplasie polmonari primitive o secondarie'],d:'Nessun limite di durata nella Nota',x:'Non rimborsata per le altre indicazioni autorizzate.'}],
+ w:'Con l\'aggiornamento 2026 la levodropropizina non figura più tra i farmaci in Nota 31.'},
+
+{n:'36',t:'Testosterone',agg:'Testo storico in vigore',mol:['testosterone'],
+ presc:'Su diagnosi e piano terapeutico di strutture specialistiche, secondo modalità regionali',pt:'Piano terapeutico specialistico (validità secondo modalità regionali)',
+ ind:[{l:'Ipogonadismo maschile',c:['Ipogonadismo maschile primitivo o secondario con testosterone totale < 12 nmol/L (350 ng/dL)','in presenza di sintomi tipici (riduzione di libido e potenza sessuale, osteoporosi, riduzione della forza muscolare, obesità viscerale, alterazioni del tono dell\'umore)'],d:'Nessun limite fisso: rinnovo del piano terapeutico secondo modalità regionali',x:''}]},
+
+{n:'39',t:'Ormone della crescita',agg:'Agg. 08/07/2026 (in vigore dal 09/07/2026)',mol:['somatropina','somatrogon'],
+ presc:'Centri specializzati individuati dalle Regioni',pt:'Piano terapeutico del centro (validità secondo modalità regionali)',
+ ind:[{l:'Indicazioni della Nota 39',c:['Deficit di GH in età evolutiva, di transizione e adulta e altre condizioni previste (es. sindrome di Turner, insufficienza renale cronica, sindrome di Prader-Willi, nati piccoli per età gestazionale, deficit di SHOX), secondo i criteri diagnostici della Nota','Criteri diagnostici rivisti e ampliati con l\'aggiornamento di luglio 2026'],d:'Secondo piano terapeutico, con rivalutazione periodica da parte del centro',x:''}],
+ w:'Sintesi: i criteri auxologici e biochimici per ciascuna condizione sono nel testo integrale.'},
+
+{n:'42',t:'Bisfosfonati in Paget e osteolisi',agg:'Testo storico in vigore',mol:['acido etidronico','acido clodronico'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Morbo di Paget osseo',m:['acido etidronico'],c:['Malattia ossea di Paget'],d:'Nessun limite di durata nella Nota',x:''},
+      {l:'Osteolisi da metastasi o mieloma',m:['acido clodronico'],c:['Lesioni osteolitiche da metastasi ossee e da mieloma multiplo'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'51',t:'Analoghi del GnRH e farmaci per endometriosi/fibromi',agg:'Agg. 28/05/2026',mol:['buserelina','goserelina','leuprorelina','triptorelina','ulipristal acetato','relugolix/estradiolo/noretisterone','linzagolix'],
+ presc:'Su diagnosi e piano terapeutico di strutture specialistiche, secondo modalità regionali',pt:'Piano terapeutico specialistico',
+ ind:[
+  {l:'Carcinoma della prostata',m:['buserelina','goserelina','leuprorelina','triptorelina'],c:['Indicazione autorizzata'],d:'Nessun limite di durata nella Nota',x:''},
+  {l:'Carcinoma della mammella',m:['goserelina','leuprorelina','triptorelina'],c:['Donne in pre- e peri-menopausa con recettori estrogenici e/o progestinici positivi o non noti'],d:'Nessun limite di durata nella Nota',x:''},
+  {l:'Endometriosi genitale ed extragenitale (stadi I–IV)',m:['goserelina','leuprorelina','triptorelina'],c:['Indicazione autorizzata'],d:'Secondo RCP (nessun limite aggiuntivo nella Nota)',x:'Dosi e durate: fare riferimento all\'RCP del singolo farmaco.'},
+  {l:'Endometriosi sintomatica già trattata',m:['relugolix/estradiolo/noretisterone','linzagolix'],c:['Donne con precedenti trattamenti farmacologici o chirurgici per endometriosi'],d:'Secondo RCP (nessun limite aggiuntivo nella Nota)',x:''},
+  {l:'Fibromi uterini sintomatici – analoghi GnRH',m:['goserelina','leuprorelina','triptorelina'],c:['Sintomi moderati-gravi in donne adulte non in menopausa quando embolizzazione e/o chirurgia non sono adatte o hanno fallito'],d:'Trattamento intermittente, fino a 4 cicli',x:''},
+  {l:'Fibromi uterini sintomatici – ulipristal 5 mg',m:['ulipristal acetato'],c:['Stesse condizioni: sintomi moderati-gravi, embolizzazione/chirurgia non adatte o fallite'],d:'Cicli intermittenti di 3 mesi',x:''},
+  {l:'Fibromi uterini sintomatici – relugolix/E2/NETA',m:['relugolix/estradiolo/noretisterone'],c:['Donne in età riproduttiva per cui la chirurgia non è la scelta clinica'],d:'Trattamento continuativo fino a 24 mesi',x:'Ulteriori cicli valutabili clinicamente.'},
+  {l:'Fibromi uterini sintomatici – linzagolix',m:['linzagolix'],c:['Donne in età riproduttiva per cui la chirurgia non è la scelta clinica'],d:'Trattamento continuativo fino a 12 mesi',x:'Ulteriori cicli valutabili clinicamente.'},
+  {l:'Fibromi – trattamento pre-chirurgico',m:['goserelina','leuprorelina','triptorelina'],c:['Donne in età riproduttiva candidate a intervento'],d:'3 mesi prima di miomectomia/isterectomia (con metrorragia); 1 mese prima di ablazione endometriale o resezione isteroscopica di setto',x:''},
+  {l:'Pubertà precoce centrale',m:['leuprorelina','triptorelina'],c:['Pubertà precoce centrale'],d:'Nessun limite di durata nella Nota',x:''}
+ ]},
+
+{n:'55',t:'Antibiotici iniettabili per uso territoriale',agg:'Testo storico in vigore',mol:['amikacina','ampicillina + sulbactam','cefepime','ceftazidima','gentamicina','mezlocillina','netilmicina','piperacillina','piperacillina + tazobactam','tobramicina'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Indicazioni rimborsate',c:['Trattamento iniettivo di infezioni gravi delle vie respiratorie, urinarie, dei tessuti molli, intra-addominali, ostetrico-ginecologiche, ossee e articolari','Trattamento iniettivo di infezioni da microrganismi resistenti ai più comuni antibiotici, specie nei pazienti immunodepressi'],d:'Durata secondo indicazione clinica; fino a 6 pezzi per ricetta',x:''}]},
+
+{n:'56',t:'Antibiotici di riserva',agg:'Testo storico in vigore',mol:['aztreonam','imipenem + cilastatina','rifabutina','teicoplanina'],
+ presc:'Avvio in ospedale (con continuità a domicilio) oppure MMG con adeguato supporto microbiologico',pt:'Nessun piano terapeutico',
+ ind:[{l:'Indicazioni rimborsate',c:['Avvio in ambito ospedaliero per infezioni gravi senza alternative terapeutiche, con prosecuzione a domicilio dopo la dimissione','Avvio da parte del MMG solo con indagine microbiologica adeguata, efficacia documentata e assenza di alternative'],d:'Durata secondo indicazione clinica; fino a 6 pezzi per ricetta per gli iniettabili',x:''}]},
+
+{n:'65',t:'Sclerosi multipla',agg:'Agg. 15/09/2022',mol:['dimetilfumarato','glatiramer acetato','interferone beta-1a','interferone beta-1b','peginterferone beta-1a','teriflunomide'],
+ presc:'Neurologi dei centri per la sclerosi multipla individuati dalle Regioni',pt:'Diagnosi e piano terapeutico / scheda dei centri SM (in diverse Regioni validità 12 mesi)',
+ ind:[{l:'Sclerosi multipla',c:['Forme di sclerosi multipla secondo le indicazioni autorizzate e i criteri della Nota'],d:'Secondo piano terapeutico del centro SM, da rinnovare alla scadenza',x:''}]},
+
+{n:'66',t:'FANS',agg:'Testo storico in vigore',mol:['aceclofenac','acemetacina','acido mefenamico','acido tiaprofenico','amtolmetina guacile','celecoxib','cinnoxicam','codeina + ibuprofene','dexibuprofene','diclofenac','diclofenac + misoprostolo','etoricoxib','fentiazac','flurbiprofene','furprofene','ibuprofene','indometacina','ketoprofene','lornoxicam','meloxicam','nabumetone','naprossene','nimesulide','oxaprozina','piroxicam','proglumetacina','sulindac','tenoxicam'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Indicazioni rimborsate',c:['Artropatie su base connettivitica','Osteoartrosi in fase algica o infiammatoria','Dolore neoplastico','Attacco acuto di gotta'],d:'Nessun limite di durata nella Nota',x:'Usare la dose minima efficace per il periodo più breve; valutare rischio GI, CV e renale (gastroprotezione secondo Nota N01).'}]},
+
+{n:'74',t:'Farmaci per l\'infertilità',agg:'Agg. 26/06/2026 (in vigore dal 09/07/2026)',mol:['corifollitropina alfa','coriogonadotropina alfa','follitropina alfa','follitropina alfa/lutropina alfa','follitropina beta','follitropina delta','lutropina alfa','menotropina','urofollitropina'],
+ presc:'Centri specialistici autorizzati dalle Regioni',pt:'Piano terapeutico obbligatorio (anche informatizzato, secondo la Regione)',
+ ind:[{l:'Infertilità femminile e maschile',c:['Trattamento dell\'infertilità femminile nelle condizioni previste dalla Nota, con limite massimo di età della donna innalzato da 45 a 46 anni (allineato ai LEA per la PMA)','Infertilità maschile e preservazione della fertilità secondo i criteri della Nota'],d:'Secondo piano terapeutico (cicli prescritti dal centro)',x:''}]},
+
+{n:'75',t:'Disfunzione erettile neurogena',agg:'Testo storico in vigore',mol:['avanafil','sildenafil','tadalafil','vardenafil','alprostadil'],
+ presc:'Specialisti SSN: andrologo, endocrinologo, neurologo, urologo',pt:'Piano terapeutico specialistico',
+ ind:[{l:'Inibitori PDE5',m:['avanafil','sildenafil','tadalafil','vardenafil'],c:['Disfunzione erettile neurogena da lesione incompleta del midollo spinale o del plesso pelvico (traumatica, infiammatoria/degenerativa o iatrogena dopo chirurgia o radioterapia pelvica)'],d:'Secondo piano terapeutico specialistico',x:''},
+      {l:'Alprostadil intracavernoso',m:['alprostadil'],c:['Disfunzione erettile da lesione midollare completa','Lesioni incomplete solo se non risposta, intolleranza o controindicazione agli inibitori PDE5'],d:'Secondo piano terapeutico specialistico',x:''}]},
+
+{n:'79',t:'Osteoporosi',agg:'Agg. 26/09/2025',mol:['alendronato','risedronato','ibandronato','zoledronato','denosumab','raloxifene','bazedoxifene','teriparatide','abaloparatide','romosozumab'],
+ presc:'Variabile per farmaco (vedi indicazione)',pt:'Variabile per farmaco',
+ cond:['Prevenzione primaria e secondaria delle fratture nelle categorie di rischio della Nota: pregresse fratture vertebrali o di femore, T-score e rischio di frattura, terapia cortisonica prolungata, blocco ormonale adiuvante, comorbilità a rischio','Scelta del farmaco di prima, seconda o terza linea secondo gli algoritmi della Nota'],
+ ind:[
+  {l:'Bisfosfonati orali',m:['alendronato','risedronato','ibandronato'],c:[],p:'MMG e specialisti',q:'Nessun piano terapeutico',d:'Nessun limite fisso; rivalutare periodicamente, soprattutto dopo ≥ 5 anni',x:'Il rischio di osteonecrosi della mandibola e di fratture femorali atipiche cresce con durata e dose cumulativa.'},
+  {l:'Zoledronato',m:['zoledronato'],c:[],p:'Solo prescrizione e somministrazione in strutture pubbliche o convenzionate',q:'Nessun piano terapeutico',d:'Nessun limite fisso; rivalutazione periodica',x:''},
+  {l:'Denosumab',m:['denosumab'],c:[],p:'MMG e specialisti',q:'Nessun piano terapeutico',d:'Nessun limite di durata nella Nota',x:'Alla sospensione pianificare terapia antiriassorbitiva per evitare l\'effetto rebound.'},
+  {l:'SERM',m:['raloxifene','bazedoxifene'],c:[],p:'MMG e specialisti',q:'Nessun piano terapeutico',d:'Nessun limite di durata nella Nota',x:'Aumento significativo del rischio di ictus e tromboembolismo venoso.'},
+  {l:'Teriparatide',m:['teriparatide'],c:['Prima scelta in prevenzione secondaria con ≥ 3 fratture vertebrali o di femore, e nelle altre condizioni previste'],p:'Centri ospedalieri o specialisti (internista, reumatologo, endocrinologo, ginecologo, geriatra, ortopedico, fisiatra, nefrologo)',q:'Piano terapeutico di 6 mesi, rinnovabile 3 volte',d:'Massimo 24 mesi complessivi',x:''},
+  {l:'Abaloparatide',m:['abaloparatide'],c:['Donne in post-menopausa con T-score tra −2,5 e −5,0 e storia di fratture'],p:'Centri ospedalieri o specialisti autorizzati',q:'Piano terapeutico di 6 mesi, rinnovabile 2 volte',d:'Massimo 18 mesi complessivi',x:''},
+  {l:'Romosozumab',m:['romosozumab'],c:['Solo pazienti di sesso femminile','Rischio di frattura a 10 anni ≥ 20% e impossibilità di proseguire altri trattamenti efficaci','Escluse pazienti con pregressi eventi cardiovascolari o condizioni di rischio cardiovascolare'],p:'Centri ospedalieri o specialisti autorizzati',q:'Piano terapeutico di 12 mesi, non rinnovabile',d:'Massimo 12 mesi, poi antiriassorbitivo (bisfosfonato o denosumab)',x:''}
+ ]},
+
+{n:'82',t:'Antileucotrieni',agg:'Testo in vigore; revisione approvata dal CdA AIFA il 30/11/2026',mol:['montelukast','zafirlukast'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Indicazioni rimborsate',c:['Asma persistente moderato, in seconda linea, in aggiunta ai corticosteroidi inalatori quando non controllano adeguatamente la malattia anche dopo l\'aggiunta di β2-agonisti','Profilassi dell\'asma da sforzo'],d:'Nessun limite di durata nella Nota',x:'Montelukast: attenzione al rischio di eventi avversi neuropsichiatrici.'}],
+ w:'La Nota è tra quelle oggetto di revisione approvata a fine 2026 con efficacia dall\'anno successivo: verificare il testo vigente.'},
+
+{n:'83',t:'Sostituti lacrimali e ciclosporina oftalmica',agg:'Agg. 07/02/2023',mol:['carbomer','ciclosporina collirio'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Carbomer gel oftalmico',m:['carbomer'],c:['Trattamento sintomatico dei pazienti con malattia o fenomeno di Sjögren'],d:'Nessun limite di durata nella Nota',x:''},
+      {l:'Ciclosporina A 1 mg/ml collirio',m:['ciclosporina collirio'],c:['Cheratite grave in adulti con malattia di Sjögren e occhio secco non migliorato nonostante i sostituti lacrimali'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'85',t:'Malattia di Alzheimer',agg:'Agg. 05/03/2026',mol:['donepezil','galantamina','rivastigmina','memantina','donepezil/memantina'],
+ presc:'Centri per i Disturbi Cognitivi e le Demenze (CDCD) individuati dalle Regioni',pt:'Piano terapeutico AIFA: validità massima 12 mesi',
+ ind:[{l:'Demenza di Alzheimer',c:['Malattia di Alzheimer nei gradi di gravità previsti dalla Nota per inibitori dell\'acetilcolinesterasi e memantina','Associazione donepezil/memantina solo in pazienti già adeguatamente controllati con i due farmaci alle stesse dosi'],d:'Piano terapeutico valido al massimo 12 mesi, da rinnovare dopo rivalutazione al CDCD',x:''}],
+ w:'Sintesi: le soglie di gravità e la tempistica di rivalutazione sono nel testo integrale aggiornato al 05/03/2026.'},
+
+{n:'87',t:'Incontinenza urinaria da urgenza',agg:'Agg. 12/03/2024',mol:['fesoterodina','ossibutinina','solifenacina','tolterodina'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Incontinenza da urgenza neurogena',c:['Incontinenza urinaria da urgenza correlata a patologie del sistema nervoso centrale (es. ictus, Parkinson, traumi, tumori, spina bifida, sclerosi multipla)','Solo confezioni negoziate in classe A/RR Nota 87'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'88',t:'Corticosteroidi dermatologici',agg:'Testo storico in vigore',mol:['corticosteroidi topici (preparati dermatologici)'],
+ presc:'Su diagnosi specialistica, secondo modalità regionali',pt:'Diagnosi specialistica',
+ ind:[{l:'Patologie cutanee gravi e croniche',c:['Patologie cutanee gravi e croniche (es. psoriasi, dermatite atopica)'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'89',t:'Antistaminici',agg:'Testo storico in vigore',mol:['acrivastina','cetirizina','desloratadina','ebastina','fexofenadina','ketotifene','levocetirizina','loratadina','mizolastina','oxatomide','prometazina','rupatadina'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Allergie di grado medio-grave',c:['Patologie su base allergica di grado medio e grave: rinocongiuntivite allergica stagionale, orticaria persistente non vasculitica'],d:'Rimborsati solo per trattamenti prolungati, superiori a 60 giorni',x:'I trattamenti brevi (≤ 60 giorni) non sono a carico del SSN.'}]},
+
+{n:'90',t:'Stipsi da oppioidi',agg:'Agg. 16/04/2020',mol:['metilnaltrexone','naldemedina','naloxegol'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Stipsi indotta da oppioidi',c:['Adulti con stipsi indotta da oppioidi (criteri di Roma IV) in terapia oppioide cronica e continuativa','Resistenza ad almeno due lassativi, di cui uno ad azione osmotica'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'91',t:'Febuxostat',agg:'Testo storico in vigore',mol:['febuxostat'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Iperuricemia cronica',c:['Iperuricemia cronica con anamnesi o presenza di tofi e/o artrite gottosa','in pazienti non adeguatamente controllati con allopurinolo o che non lo tollerano'],d:'Nessun limite di durata nella Nota',x:''}]},
+
+{n:'95',t:'Cheratosi attinica',agg:'Agg. 01/07/2023',mol:['diclofenac 3% gel','5-fluorouracile/acido salicilico','imiquimod 3,75%','5-fluorouracile 4%','tirbanibulina'],
+ presc:'Secondo modalità regionali',pt:'In alcune Regioni scheda/PT di centri prescrittori',
+ cond:['Adulti con lesioni multiple (≥ 6)','Ogni trattamento è scelto informando il paziente su benefici e rischi'],
+ ind:[
+  {l:'Diclofenac 3% in ialuronato',m:['diclofenac 3% gel'],c:['Cheratosi attinica'],d:'2 volte/die per 60–90 giorni',x:'Non più di 8 g al giorno.'},
+  {l:'5-fluorouracile/acido salicilico',m:['5-fluorouracile/acido salicilico'],c:['Cheratosi attinica di grado Olsen I/II di viso e/o cuoio capelluto'],d:'Secondo RCP (applicazione quotidiana fino a risoluzione, al massimo 12 settimane)',x:''},
+  {l:'Imiquimod 3,75%',m:['imiquimod 3,75%'],c:['Cheratosi attinica non ipercheratosica non ipertrofica'],d:'Secondo RCP: 2 cicli di 2 settimane separati da 2 settimane di pausa',x:''},
+  {l:'5-fluorouracile 4% crema',m:['5-fluorouracile 4%'],c:['Lesioni Olsen I/II di viso, orecchie e/o cuoio capelluto'],d:'1 volta/die, massimo 4 settimane',x:''},
+  {l:'Tirbanibulina 10 mg/g',m:['tirbanibulina'],c:['Esclusivamente lesioni Olsen I di viso o cuoio capelluto'],d:'1 volta/die per un ciclo di 5 giorni consecutivi',x:''}
+ ]},
+
+{n:'96',t:'Vitamina D',agg:'Agg. 21/02/2023',mol:['colecalciferolo','colecalciferolo + calcio','calcifediolo'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ ind:[{l:'Prevenzione e trattamento della carenza nell\'adulto',c:['Senza dosaggio di 25(OH)D: persone istituzionalizzate; donne in gravidanza o allattamento; osteoporosi o osteopatie accertate non candidate a terapia remineralizzante','Con 25(OH)D < 20 ng/mL: sintomi attribuibili a ipovitaminosi D, osteoporosi candidata a terapia remineralizzante, patologie o terapie che interferiscono con il metabolismo della vitamina D, malassorbimento','Con 25(OH)D < 12 ng/mL: in tutti gli altri casi'],d:'Nessun limite di durata nella Nota',x:'Rivalutare la necessità di proseguire secondo il quadro clinico.'}]},
+
+{n:'97',t:'Anticoagulanti orali nella FANV',agg:'Agg. 26/06/2026 (in vigore dal 09/07/2026)',mol:['warfarin','acenocumarolo','apixaban','dabigatran','edoxaban','rivaroxaban'],
+ presc:'MMG e specialisti',pt:'Nessuno: Scheda di valutazione e prescrizione abrogata dal 09/07/2026',
+ ind:[{l:'Prevenzione di ictus ed embolia sistemica nella FANV',c:['Fibrillazione atriale non valvolare con CHA2DS2-VASc ≥ 2 nell\'uomo o ≥ 3 nella donna','DOAC preferiti con TTR < 70% o difficile accesso al monitoraggio INR e dopo emorragia intracranica','AVK preferiti con ClCr < 15 mL/min, farmaci interferenti, protesi valvolari meccaniche o stenosi mitralica reumatica (DOAC non raccomandati in questi casi)'],d:'Terapia cronica, nessun limite di durata',x:'DOAC: controllo della funzione renale almeno ogni 6 mesi. AVK: INR periodico secondo stabilità.'}]},
+
+{n:'98',t:'Anti-VEGF intravitreali',agg:'Agg. 14/11/2025',mol:['aflibercept','bevacizumab','brolucizumab','faricimab','ranibizumab'],
+ presc:'Oculisti dei centri individuati dalle Regioni',pt:'Prescrizione e somministrazione presso i centri autorizzati',
+ ind:[{l:'Patologie retiniche',c:['Indicazioni oftalmiche previste dalla Nota per ciascun farmaco (es. degenerazione maculare neovascolare, edema maculare diabetico, edema maculare da occlusione venosa)','Bevacizumab intravitreale ai sensi della L. 648/96'],d:'Secondo il protocollo del centro, con rivalutazione periodica',x:''}],
+ w:'Sintesi: le indicazioni rimborsate per singolo farmaco sono nel testo integrale.'},
+
+{n:'99',t:'Terapia inalatoria di mantenimento nella BPCO',agg:'Agg. 26/06/2026 (in vigore dal 09/07/2026)',mol:['formoterolo','indacaterolo','olodaterolo','salmeterolo','aclidinio','glicopirronio','tiotropio','umeclidinio','beclometasone/formoterolo','budesonide/formoterolo','fluticasone/salmeterolo','fluticasone furoato/vilanterolo','indacaterolo/glicopirronio','umeclidinio/vilanterolo','tiotropio/olodaterolo','aclidinio/formoterolo','glicopirronio/formoterolo','beclometasone/formoterolo/glicopirronio','fluticasone furoato/umeclidinio/vilanterolo','budesonide/glicopirronio/formoterolo'],
+ presc:'MMG (FEV1 ≥ 50%) o specialista; invio allo specialista entro 6 mesi se FEV1 < 50% o quadro grave',pt:'Nessuno: Scheda di valutazione e prescrizione abrogata, anche per le triplici',
+ ind:[{l:'BPCO confermata',c:['Diagnosi certa di BPCO con spirometria post-broncodilatatore FEV1/FVC < 0,70','Scelta terapeutica secondo GOLD 2026 (LAMA/LABA, ICS se eosinofili adeguati, triplice nei pazienti a rischio)'],d:'Terapia cronica, nessun limite di durata',x:'Spirometria di controllo in media ogni 2 anni; rivalutazione periodica, soprattutto con FEV1 < 50%.'}]},
+
+{n:'100',t:'Antidiabetici: SGLT2i, GLP1-RA, DPP4i, tirzepatide',agg:'Agg. 15/12/2025',mol:['canagliflozin','dapagliflozin','empagliflozin','ertugliflozin','dulaglutide','exenatide','liraglutide','lixisenatide','semaglutide','tirzepatide','alogliptin','linagliptin','saxagliptin','sitagliptin','vildagliptin'],
+ presc:'MMG e specialisti SSN; le associazioni tra farmaci in Nota sono di pertinenza specialistica',pt:'Scheda di valutazione e prescrizione (Sistema TS): prima prescrizione max 6 mesi, rinnovo max 12 mesi',
+ ind:[{l:'Diabete mellito tipo 2',c:['Adulti con diabete tipo 2 in controllo glicemico inadeguato, secondo gli schemi della Nota (anche in base a rischio cardiovascolare, malattia renale, scompenso)','Compilazione della scheda di prima prescrizione o di rinnovo'],d:'Prima scheda: max 6 mesi · Rinnovo: max 12 mesi',x:'Follow-up ogni 6–12 mesi secondo il quadro clinico.'}]}
+];
+
+const ABOL = [
+ {n:'1 e 48',mol:['ranitidina','famotidina','cimetidina','nizatidina','roxatidina','misoprostolo'],s:'Abolite nel 2026 e sostituite dalla Nota N01, che include solo gli IPP'},
+ {n:'2',mol:['acido ursodesossicolico','acido tauroursodesossicolico','acido chenodesossicolico'],s:'Abolita dal 07/08/2025'},
+ {n:'4',mol:['duloxetina','gabapentin','pregabalin'],s:'Abolita dal 07/08/2025'},
+ {n:'8',mol:['levocarnitina'],s:'Abolita (pagina AIFA agg. 18/11/2025)'},
+ {n:'11',mol:['calcio folinato'],s:'Abolita nel 2026 (delibera CdA 28/01/2026)'},
+ {n:'31',mol:['levodropropizina'],s:'Non più inclusa nella Nota 31 aggiornata (02/11/2026)'},
+ {n:'41',mol:['calcitonina'],s:'Abolita dal 07/08/2025'},
+ {n:'84',mol:['aciclovir','valaciclovir','famciclovir','brivudina'],s:'Abolita nel 2026 (delibera CdA 28/01/2026)'},
+ {n:'92',mol:['benzilpenicillina benzatinica'],s:'Abolita (pagina AIFA agg. 22/10/2025)'},
+ {n:'93',mol:['midazolam oromucosale'],s:'Abolita (pagina AIFA agg. 12/01/2024)'},
+ {n:'101',mol:['warfarin','acenocumarolo','apixaban','dabigatran','edoxaban','rivaroxaban'],s:'Abolita (agg. 18/11/2025); per la FANV resta la Nota 97'}
+];
+
+// ===== Indicazioni da scheda tecnica (RCP, sez. 4.1) =====
+// stato: numero = indice dell'indicazione rimborsata nella Nota; 'n' = non rimborsata SSN (a carico dell'assistito);
+// 'x' = non soggetta a questa Nota (altro regime/specialità diversa); '?' = rimborsabilità da verificare nel testo della Nota
+const ipp = [
+ ['Esofagite da reflusso / MRGE erosiva: trattamento',0],
+ ['Trattamento a lungo termine e prevenzione delle recidive di esofagite da reflusso',1],
+ ['Trattamento sintomatico della malattia da reflusso gastroesofageo',0],
+ ['Ulcera duodenale e ulcera gastrica: trattamento',4],
+ ['Eradicazione di Helicobacter pylori in associazione ad antibiotici',5],
+ ['Ulcere gastroduodenali associate a FANS: trattamento',4],
+ ['Prevenzione delle ulcere da FANS nei pazienti a rischio – senza pregressa ulcera',2],
+ ['Prevenzione delle ulcere da FANS nei pazienti a rischio – con pregressa ulcera',3],
+ ['Sindrome di Zollinger-Ellison e condizioni ipersecretive patologiche',6]
+];
+const without = (arr, words) => arr.filter(r => !words.some(w => r[0].includes(w)));
+const statina = [['Ipercolesterolemia primaria o dislipidemia mista, in aggiunta alla dieta',0],['Ipercolesterolemia familiare omozigote, in aggiunta a dieta e altre terapie ipolipemizzanti',0],['Prevenzione degli eventi cardiovascolari in pazienti ad alto rischio',0]];
+const fibrato = [['Ipertrigliceridemia grave, con o senza basso colesterolo HDL',0],['Iperlipidemia mista quando la statina è controindicata o non tollerata',0]];
+const aminogl = [['Infezioni gravi da germi Gram-negativi sensibili: basse vie respiratorie, vie urinarie complicate, intra-addominali, cute e tessuti molli, ossa e articolazioni',0],['Sepsi, batteriemia, endocardite (in associazione)','?'],['Neutropenia febbrile (in associazione)','?']];
+const betalatt = [['Infezioni gravi delle basse vie respiratorie, incluse polmoniti nosocomiali',0],['Infezioni complicate delle vie urinarie',0],['Infezioni intra-addominali complicate',0],['Infezioni della cute e dei tessuti molli',0],['Infezioni ostetrico-ginecologiche',0],['Infezioni di ossa e articolazioni',0],['Neutropenia febbrile, sepsi, batteriemia','?']];
+const sm = [['Sclerosi multipla recidivante-remittente',0],['Sindrome clinicamente isolata (CIS) ad alto rischio di conversione','?']];
+const fans = [['Artrite reumatoide e altre artropatie infiammatorie (spondilite anchilosante): trattamento sintomatico',0],['Osteoartrosi: trattamento sintomatico',0],['Attacco acuto di gotta',0],['Dolore acuto lieve-moderato (post-traumatico, post-operatorio, odontoiatrico)','n'],['Dismenorrea primaria','n'],['Reumatismo extra-articolare (tendiniti, borsiti)','n']];
+const ivfsh = [['Anovulazione (inclusa PCOS) non responsiva al clomifene',0],['Stimolazione ovarica controllata per tecniche di PMA',0],['Uomo: induzione della spermatogenesi nell\'ipogonadismo ipogonadotropo (con hCG)',0]];
+const pde5 = [['Disfunzione erettile',0]];
+const bpcoOnly = [['BPCO: terapia broncodilatatrice di mantenimento',0]];
+const bpcoAsma = [['BPCO: terapia di mantenimento',0],['Asma: terapia di mantenimento','x']];
+const antiH = [['Rinite allergica stagionale e perenne: trattamento sintomatico',0],['Orticaria cronica idiopatica: trattamento sintomatico',0]];
+const dpp4 = [['Diabete mellito tipo 2 nell\'adulto, in monoterapia o in associazione, quando dieta ed esercizio non bastano',0]];
+const glp1 = [['Diabete mellito tipo 2 non adeguatamente controllato, in aggiunta a dieta ed esercizio',0]];
+const nao = [['FANV: prevenzione di ictus ed embolia sistemica',0],['Trattamento di TVP ed EP e prevenzione delle recidive','x'],['Prevenzione del TEV dopo protesi d\'anca o di ginocchio','x']];
+const avk = [['FANV: profilassi del tromboembolismo',0],['Profilassi e trattamento di TVP ed EP','x'],['Protesi valvolari cardiache e valvulopatie: profilassi del tromboembolismo','x']];
+const antiVEGF = [['Degenerazione maculare legata all\'età neovascolare (essudativa)',0],['Compromissione visiva da edema maculare diabetico',0],['Edema maculare secondario a occlusione venosa retinica (di branca o centrale)',0]];
+const RCP = {
+ 'esomeprazolo': ipp.concat([['Prevenzione del risanguinamento dopo terapia endoscopica di ulcera sanguinante (ev)','x']]),
+ 'lansoprazolo': ipp, 'omeprazolo': ipp,
+ 'pantoprazolo': without(ipp,['associate a FANS']),
+ 'rabeprazolo': without(ipp,['FANS']),
+ 'atorvastatina':statina,'rosuvastatina':statina,'simvastatina':statina,'pravastatina':statina.concat([['Prevenzione dopo trapianto d\'organo in terapia immunosoppressiva','?']]),
+ 'fluvastatina':[['Ipercolesterolemia primaria o dislipidemia mista, in aggiunta alla dieta',0],['Prevenzione secondaria di eventi coronarici dopo PCI',0]],
+ 'lovastatina':[['Ipercolesterolemia primaria, in aggiunta alla dieta',0],['Rallentamento dell\'aterosclerosi coronarica',0]],
+ 'ezetimibe':[['Ipercolesterolemia primaria, con statina o in monoterapia se la statina non è tollerata',0],['Ipercolesterolemia familiare omozigote, con statina',0],['Riduzione degli eventi CV in coronaropatici con pregressa SCA, in associazione a statina',0],['Sitosterolemia omozigote','?']],
+ 'bezafibrato':fibrato,'gemfibrozil':fibrato,
+ 'fenofibrato':fibrato.concat([['In aggiunta alla statina in pazienti ad alto rischio CV con dislipidemia mista non controllata',0]]),
+ 'omega-3 (PUFA-N3)':[['Ipertrigliceridemia endogena, in aggiunta alla dieta se la risposta è insufficiente',0]],
+ 'albumina umana':[['Ripristino e mantenimento del volume circolante quando il deficit è dimostrato e un colloide è appropriato',0]],
+ 'megestrolo':[['Trattamento palliativo del carcinoma mammario o endometriale avanzato',0],['Anoressia e cachessia o perdita di peso inspiegata in pazienti con neoplasia avanzata o AIDS',0]],
+ 'medrossiprogesterone':[['Carcinoma della mammella e dell\'endometrio (alte dosi)',0],['Carcinoma del rene e della prostata','n'],['Indicazioni ginecologiche a basso dosaggio e contraccezione (specialità diverse)','x']],
+ 'diidrocodeina':[['Trattamento sintomatico della tosse non produttiva',0]],
+ 'diidrocodeina + acido benzoico':[['Trattamento sintomatico della tosse non produttiva',0]],
+ 'testosterone':[['Terapia sostitutiva dell\'ipogonadismo maschile con carenza di testosterone confermata clinicamente e biochimicamente',0]],
+ 'somatropina':[['Bambini: deficit di GH',0],['Sindrome di Turner',0],['Insufficienza renale cronica in età prepuberale',0],['Sindrome di Prader-Willi',0],['Bassa statura nei nati piccoli per età gestazionale (SGA)',0],['Deficit del gene SHOX',0],['Adulti: deficit di GH',0]],
+ 'somatrogon':[['Bambini e adolescenti dai 3 anni con deficit di GH',0]],
+ 'acido etidronico':[['Malattia ossea di Paget',0],['Osteoporosi postmenopausale (schema ciclico)','n']],
+ 'acido clodronico':[['Osteolisi da metastasi ossee e mieloma multiplo',1],['Ipercalcemia neoplastica','?'],['Osteoporosi (formulazioni intramuscolari)','n']],
+ 'leuprorelina':[['Carcinoma della prostata ormono-dipendente',0],['Carcinoma della mammella in pre/perimenopausa',1],['Endometriosi',2],['Fibromi uterini sintomatici',4],['Fibromi: trattamento pre-chirurgico',8],['Pubertà precoce centrale',9]],
+ 'triptorelina':[['Carcinoma della prostata ormono-dipendente',0],['Carcinoma della mammella in pre/perimenopausa ad alto rischio, in associazione a tamoxifene o inibitore dell\'aromatasi',1],['Endometriosi',2],['Fibromi uterini: trattamento pre-chirurgico',8],['Pubertà precoce centrale',9]],
+ 'goserelina':[['Carcinoma della prostata ormono-dipendente',0],['Carcinoma della mammella in pre/perimenopausa',1],['Endometriosi',2],['Fibromi uterini: trattamento pre-chirurgico',8],['Assottigliamento endometriale prima di ablazione',8]],
+ 'buserelina':[['Carcinoma della prostata ormono-dipendente',0]],
+ 'ulipristal acetato':[['Sintomi moderati-gravi da fibromi uterini in donne adulte in età fertile non idonee a embolizzazione o chirurgia (5 mg)',5],['Contraccezione d\'emergenza (30 mg, specialità diversa)','x']],
+ 'relugolix/estradiolo/noretisterone':[['Sintomi moderati-gravi da fibromi uterini in donne adulte in età fertile',6],['Endometriosi sintomatica in donne con precedente trattamento',3]],
+ 'linzagolix':[['Sintomi moderati-gravi da fibromi uterini in donne adulte in età fertile',7],['Dolore associato a endometriosi in donne con precedente trattamento',3]],
+ 'amikacina':aminogl,'gentamicina':aminogl,'netilmicina':aminogl,
+ 'tobramicina':aminogl.concat([['Formulazioni inalatorie in fibrosi cistica (specialità diverse)','x']]),
+ 'ceftazidima':betalatt.concat([['Meningite batterica','?']]),'cefepime':betalatt.concat([['Meningite batterica','?']]),
+ 'piperacillina':betalatt,'piperacillina + tazobactam':betalatt,'mezlocillina':betalatt,'ampicillina + sulbactam':betalatt,
+ 'teicoplanina':[['Infezioni gravi da Gram-positivi: cute e tessuti molli, ossa e articolazioni, polmonite, vie urinarie complicate, endocardite',0],['Peritonite associata a dialisi peritoneale',0],['Diarrea e colite da Clostridioides difficile (orale)',0]],
+ 'imipenem + cilastatina':[['Infezioni intra-addominali complicate, polmonite grave incluse nosocomiali, infezioni urinarie complicate e intra/post-partum',0],['Infezioni complicate di cute e tessuti molli',0],['Neutropenia febbrile con sospetta infezione batterica',0]],
+ 'aztreonam':[['Infezioni da Gram-negativi sensibili: vie urinarie, basse vie respiratorie, intra-addominali, ginecologiche, cute, sepsi',0],['Formulazione inalatoria in fibrosi cistica (specialità diversa)','x']],
+ 'rifabutina':[['Profilassi delle infezioni da Mycobacterium avium complex in pazienti HIV con CD4 bassi',0],['Infezioni da micobatteri non tubercolari',0],['Tubercolosi polmonare (in associazione)',0]],
+ 'interferone beta-1a':sm,'interferone beta-1b':sm.concat([['Sclerosi multipla secondariamente progressiva con malattia attiva',0]]),
+ 'peginterferone beta-1a':[['Sclerosi multipla recidivante-remittente',0]],
+ 'glatiramer acetato':[['Sclerosi multipla recidivante',0]],
+ 'teriflunomide':[['Sclerosi multipla recidivante-remittente (adulti e pazienti pediatrici ≥ 10 anni)',0]],
+ 'dimetilfumarato':[['Sclerosi multipla recidivante-remittente',0],['Psoriasi a placche (specialità diversa)','x']],
+ 'celecoxib':[['Osteoartrosi: trattamento sintomatico',0],['Artrite reumatoide e spondilite anchilosante: trattamento sintomatico',0]],
+ 'etoricoxib':[['Osteoartrosi, artrite reumatoide, spondilite anchilosante: trattamento sintomatico',0],['Artrite gottosa acuta',0],['Dolore moderato dopo chirurgia dentale (breve termine)','n']],
+ 'nimesulide':[['Dolore acuto (seconda linea)','n'],['Dismenorrea primaria (seconda linea)','n']],
+ 'piroxicam':[['Sollievo sintomatico di osteoartrosi, artrite reumatoide e spondilite anchilosante (non di prima scelta)',0]],
+ 'cinnoxicam':[['Sollievo sintomatico di osteoartrosi, artrite reumatoide e spondilite anchilosante (non di prima scelta)',0]],
+ 'meloxicam':[['Riacutizzazioni di osteoartrosi (breve termine)',0],['Artrite reumatoide e spondilite anchilosante: trattamento sintomatico a lungo termine',0]],
+ 'lornoxicam':[['Dolore acuto lieve-moderato','n'],['Osteoartrosi e artrite reumatoide: trattamento sintomatico',0]],
+ 'ibuprofene':[['Artrite reumatoide, osteoartrosi e altre artropatie: trattamento sintomatico',0],['Dolore lieve-moderato, dismenorrea','n'],['Febbre','n']],
+ 'dexibuprofene':[['Osteoartrosi: trattamento sintomatico',0],['Dolore lieve-moderato e dismenorrea primaria','n']],
+ 'codeina + ibuprofene':[['Dolore acuto moderato non controllato da altri analgesici','n']],
+ 'diclofenac + misoprostolo':[['Artrite reumatoide e osteoartrosi in pazienti a rischio di ulcera da FANS',0]],
+ 'acido mefenamico':[['Dolore lieve-moderato e dismenorrea primaria','n'],['Artrite reumatoide e osteoartrosi: trattamento sintomatico',0]],
+ 'nabumetone':[['Osteoartrosi e artrite reumatoide: trattamento sintomatico',0]],
+ 'carbomer':[['Sostituto lacrimale nella cheratocongiuntivite secca (occhio secco)',0]],
+ 'ciclosporina collirio':[['Cheratite grave in adulti con occhio secco non migliorato nonostante i sostituti lacrimali',1]],
+ 'donepezil':[['Demenza di Alzheimer di grado lieve-moderatamente grave: trattamento sintomatico',0]],
+ 'galantamina':[['Demenza di Alzheimer di grado lieve-moderato: trattamento sintomatico',0]],
+ 'rivastigmina':[['Demenza di Alzheimer di grado lieve-moderatamente grave: trattamento sintomatico',0],['Demenza lieve-moderata in pazienti con malattia di Parkinson idiopatica','?']],
+ 'memantina':[['Malattia di Alzheimer di grado moderato-grave',0]],
+ 'donepezil/memantina':[['Alzheimer moderato-grave in pazienti già stabilizzati con donepezil e memantina alle stesse dosi',0]],
+ 'fesoterodina':[['Sindrome della vescica iperattiva: urgenza, aumento della frequenza, incontinenza da urgenza',0]],
+ 'solifenacina':[['Sindrome della vescica iperattiva: incontinenza da urgenza, urgenza, aumento della frequenza',0]],
+ 'tolterodina':[['Sindrome della vescica iperattiva: incontinenza da urgenza, urgenza, aumento della frequenza',0]],
+ 'ossibutinina':[['Incontinenza da urgenza, urgenza e frequenza nella vescica instabile (idiopatica o neurogena)',0],['Bambini ≥ 5 anni: vescica neurogena, enuresi notturna associata a iperattività detrusoriale','?']],
+ 'corticosteroidi topici (preparati dermatologici)':[['Dermatosi responsive ai corticosteroidi (psoriasi, dermatite atopica, eczemi, lichen)',0]],
+ 'prometazina':[['Manifestazioni allergiche cutanee e respiratorie',0],['Sedazione, nausea e vomito, cinetosi','n']],
+ 'ketotifene':[['Rinite allergica e congiuntivite allergica',0],['Profilassi dell\'asma allergico (aggiuntiva)','n']],
+ 'oxatomide':antiH,'mizolastina':antiH,'loratadina':antiH,'levocetirizina':antiH,'fexofenadina':[['Rinite allergica stagionale (120 mg)',0],['Orticaria cronica idiopatica (180 mg)',0]],'ebastina':antiH,'desloratadina':antiH,'cetirizina':antiH,'acrivastina':antiH,'rupatadina':antiH,
+ 'naloxegol':[['Stipsi indotta da oppioidi in adulti con risposta inadeguata ai lassativi',0]],
+ 'naldemedina':[['Stipsi indotta da oppioidi in adulti già trattati con un lassativo',0]],
+ 'metilnaltrexone':[['Stipsi indotta da oppioidi in adulti con risposta inadeguata ai lassativi',0]],
+ 'febuxostat':[['Iperuricemia cronica con depositi di urato (tofi e/o artrite gottosa in atto o pregressa)',0],['Prevenzione e trattamento dell\'iperuricemia in chemioterapia per neoplasie ematologiche (120 mg)','x']],
+ 'diclofenac 3% gel':[['Cheratosi attinica',0]],
+ '5-fluorouracile/acido salicilico':[['Cheratosi attinica ipercheratosica di grado lieve-moderato (Olsen I/II) in adulti immunocompetenti',1]],
+ 'imiquimod 3,75%':[['Cheratosi attinica non ipercheratosica e non ipertrofica di viso e cuoio capelluto calvo',2],['Condilomi genitali e carcinoma basocellulare superficiale (imiquimod 5%, specialità diversa)','x']],
+ '5-fluorouracile 4%':[['Cheratosi attinica non ipercheratosica non ipertrofica (Olsen I/II) di viso, orecchie e cuoio capelluto',3]],
+ 'tirbanibulina':[['Cheratosi attinica non ipercheratosica non ipertrofica (Olsen I) di viso o cuoio capelluto',4]],
+ 'colecalciferolo':[['Prevenzione e trattamento della carenza di vitamina D',0]],
+ 'colecalciferolo + calcio':[['Correzione della carenza combinata di calcio e vitamina D negli anziani',0],['Supplemento in aggiunta a terapia specifica per l\'osteoporosi',0]],
+ 'calcifediolo':[['Trattamento della carenza di vitamina D negli adulti',0]],
+ 'warfarin':avk,'acenocumarolo':avk,
+ 'apixaban':nao,'dabigatran':nao,'edoxaban':without(nao,['protesi']),
+ 'rivaroxaban':nao.concat([['Prevenzione di eventi aterotrombotici dopo SCA o in CAD/PAD (2,5 mg con antiaggregante)','x']]),
+ 'aflibercept':antiVEGF.concat([['Neovascolarizzazione coroideale miopica',0]]),
+ 'ranibizumab':antiVEGF.concat([['Neovascolarizzazione coroideale (miopica e da altre cause)',0],['Retinopatia diabetica proliferante','?'],['Retinopatia del prematuro','?']]),
+ 'brolucizumab':without(antiVEGF,['occlusione']),
+ 'faricimab':antiVEGF,
+ 'bevacizumab':[['Uso intravitreale nella degenerazione maculare neovascolare (L. 648/96 o specialità oftalmica dedicata)',0],['Indicazioni oncologiche (carcinoma colon-retto, polmone, mammella, ovaio, rene, cervice)','x']],
+ 'formoterolo':bpcoAsma,'salmeterolo':bpcoAsma,'indacaterolo':bpcoOnly,'olodaterolo':bpcoOnly,
+ 'aclidinio':bpcoOnly,'glicopirronio':bpcoOnly,'umeclidinio':bpcoOnly,
+ 'tiotropio':[['BPCO: terapia di mantenimento',0],['Asma grave: terapia aggiuntiva (Respimat)','x']],
+ 'beclometasone/formoterolo':bpcoAsma,'budesonide/formoterolo':bpcoAsma,'fluticasone/salmeterolo':bpcoAsma,'fluticasone furoato/vilanterolo':bpcoAsma,
+ 'indacaterolo/glicopirronio':bpcoOnly,'umeclidinio/vilanterolo':bpcoOnly,'tiotropio/olodaterolo':bpcoOnly,'aclidinio/formoterolo':bpcoOnly,'glicopirronio/formoterolo':bpcoOnly,
+ 'beclometasone/formoterolo/glicopirronio':bpcoAsma,'fluticasone furoato/umeclidinio/vilanterolo':bpcoAsma,'budesonide/glicopirronio/formoterolo':bpcoOnly,
+ 'canagliflozin':dpp4,'ertugliflozin':dpp4,
+ 'dapagliflozin':dpp4.concat([['Insufficienza cardiaca cronica sintomatica','x'],['Malattia renale cronica','x']]),
+ 'empagliflozin':dpp4.concat([['Insufficienza cardiaca cronica sintomatica','x'],['Malattia renale cronica','x']]),
+ 'dulaglutide':glp1,'exenatide':glp1,'lixisenatide':glp1,
+ 'liraglutide':glp1.concat([['Gestione del peso / obesità (specialità diversa)','n']]),
+ 'semaglutide':glp1.concat([['Gestione del peso / obesità (specialità diversa)','n']]),
+ 'tirzepatide':glp1.concat([['Gestione del peso / obesità','n']]),
+ 'alogliptin':dpp4,'linagliptin':dpp4,'saxagliptin':dpp4,'sitagliptin':dpp4,'vildagliptin':dpp4,
+ 'montelukast':[['Asma persistente lieve-moderato non controllato con corticosteroide inalatorio: terapia aggiuntiva',0],['Profilassi dell\'asma da sforzo',0],['Rinite allergica stagionale in pazienti asmatici','n'],['Bambini 2–14 anni: alternativa al corticosteroide inalatorio a basse dosi','?']],
+ 'zafirlukast':[['Asma persistente lieve-moderato (≥ 12 anni)',0]],
+ 'alendronato':[['Osteoporosi postmenopausale: riduzione del rischio di fratture vertebrali e femorali',0],['Osteoporosi maschile',0],['Osteoporosi indotta da glucocorticoidi',0]],
+ 'risedronato':[['Osteoporosi postmenopausale: trattamento e prevenzione in donne ad aumentato rischio',0],['Osteoporosi maschile ad alto rischio di frattura',0],['Osteoporosi indotta da glucocorticoidi',0],['Malattia ossea di Paget (30 mg)','x']],
+ 'ibandronato':[['Osteoporosi postmenopausale ad aumentato rischio di frattura',0]],
+ 'zoledronato':[['Osteoporosi postmenopausale e maschile ad aumentato rischio di frattura (5 mg)',1],['Osteoporosi da glucocorticoidi (5 mg)',1],['Malattia ossea di Paget (5 mg)','x'],['Eventi scheletrici in neoplasie avanzate e ipercalcemia neoplastica (4 mg, specialità diversa)','x']],
+ 'denosumab':[['Osteoporosi postmenopausale e maschile ad aumentato rischio di frattura (60 mg)',2],['Perdita ossea da ablazione ormonale nel carcinoma prostatico (60 mg)',2],['Perdita ossea da glucocorticoidi (60 mg)',2],['Eventi scheletrici da metastasi ossee e tumore a cellule giganti (120 mg, specialità diversa)','x']],
+ 'raloxifene':[['Trattamento e prevenzione dell\'osteoporosi postmenopausale',3]],
+ 'bazedoxifene':[['Osteoporosi postmenopausale in donne ad aumentato rischio di frattura',3]],
+ 'teriparatide':[['Osteoporosi postmenopausale e maschile ad alto rischio di frattura',4],['Osteoporosi da terapia sistemica prolungata con glucocorticoidi ad alto rischio',4]],
+ 'abaloparatide':[['Osteoporosi in donne in postmenopausa ad aumentato rischio di frattura',5]],
+ 'romosozumab':[['Osteoporosi severa in donne in postmenopausa ad alto rischio di frattura',6]]
+};
+['aceclofenac','acemetacina','acido tiaprofenico','amtolmetina guacile','diclofenac','fentiazac','flurbiprofene','furprofene','indometacina','ketoprofene','naprossene','oxaprozina','proglumetacina','sulindac','tenoxicam'].forEach(m => RCP[m] = fans);
+['corifollitropina alfa','follitropina alfa','follitropina beta','follitropina delta','urofollitropina','menotropina'].forEach(m => RCP[m] = ivfsh);
+RCP['follitropina alfa/lutropina alfa'] = [['Stimolazione follicolare in donne con grave deficit di LH e FSH',0]];
+RCP['lutropina alfa'] = [['In associazione a FSH nelle donne con grave deficit di LH e FSH',0]];
+RCP['coriogonadotropina alfa'] = [['Induzione della maturazione follicolare finale e dell\'ovulazione nella PMA e nell\'induzione dell\'ovulazione',0]];
+['sildenafil','tadalafil','vardenafil','avanafil'].forEach(m => RCP[m] = pde5);
+RCP['sildenafil'] = pde5.concat([['Ipertensione arteriosa polmonare (20 mg, specialità diversa)','x']]);
+RCP['tadalafil'] = pde5.concat([['Sintomi da iperplasia prostatica benigna (5 mg)','n'],['Ipertensione arteriosa polmonare (specialità diversa)','x']]);
+RCP['alprostadil'] = [['Disfunzione erettile (uso intracavernoso)',1],['Arteriopatie periferiche e pervietà del dotto arterioso (formulazioni ev, specialità diverse)','x']];
+const STAT = {n:['Non rimborsata SSN','nr'],x:['Altro regime / non in questa Nota','xr'],'?':['Da verificare nel testo della Nota','vr']};
+
+// ===== Percorsi regionali Lazio / ASL Latina (pagina "Appropriatezza prescrittiva" ASL Latina, FarmaFocus) =====
+const AUSL = 'https://www.ausl.latina.it/attachments/article/6427/';
+const EBPM = ['enoxaparina','nadroparina','parnaparina','tinzaparina'];
+const ebpmRow = (l,d,can,pt,pr,tag,m) => ({l,tag,m,d,p:pr,q:`${pt?'PT online WebCare obbligatorio':'Nessun PT'} · canale: ${can}`,c:[`Canale di erogazione: ${can}`]});
+const REG = [
+{reg:1,n:'EBPM',big:'EBPM',t:'Eparine a basso peso molecolare e fondaparinux',agg:'FarmaFocus ASL Latina n. 10 del 29/05/2026',url:AUSL+'FarmaFocus%20n.10%20-%20EBPM.pdf',
+ mol:EBPM.concat(['fondaparinux']),presc:'Vedi indicazione',pt:'PT online WebCare per usi protratti e L. 648/96',
+ cond:['DPC riservata agli usi protratti: indicazioni L. 648/96 e indicazioni PHT (es. chirurgia generale e ortopedica maggiore); convenzionata per tutte le altre indicazioni autorizzate in RCP','Per usi protratti e L. 648/96 lo specialista (oncologico, ginecologico, chirurgico, vascolare/centri TAO) inserisce il PT online su WebCare; solo dopo il MMG può ripetere la prescrizione in DPC'],
+ ind:[
+  ebpmRow('Profilassi TVP in chirurgia ortopedica maggiore','35 giorni (5 settimane)','DPC',1,'Specialista ortopedico','RCP'),
+  ebpmRow('Profilassi TVP in chirurgia generale maggiore','28 giorni (4 settimane)','DPC',1,'Specialista chirurgo','RCP'),
+  ebpmRow('Profilassi TVP in chirurgia generale e ortopedica minore','10 giorni','convenzionata',0,'MMG','RCP'),
+  ebpmRow('Profilassi TVP in pazienti non chirurgici allettati e a rischio','14 giorni','convenzionata',0,'MMG','RCP'),
+  ebpmRow('Trattamento della TVP','10 giorni','convenzionata',0,'MMG','RCP'),
+  ebpmRow('Trattamento prolungato di TVP/EP e prevenzione delle recidive nel paziente oncologico','183 giorni (6 mesi)','DPC',1,'Specialista oncologo','RCP / L. 648',EBPM),
+  ebpmRow('Trombosi venosa superficiale acuta degli arti inferiori senza TVP concomitante','45 giorni','DPC',0,'MMG','RCP',['fondaparinux']),
+  ebpmRow('Profilassi del tromboembolismo in gravidanza e puerperio nelle pazienti a rischio','287 giorni (41 settimane)','DPC',1,'Specialista ginecologo','L. 648/96',EBPM),
+  ebpmRow('Bridging therapy nella sospensione degli AVK per manovre chirurgiche o invasive','7 giorni','DPC',1,'Specialista vascolare (centri TAO)','L. 648/96',EBPM),
+  ebpmRow('Profilassi TVP nel paziente oncologico ambulatoriale a rischio (Khorana > 3)','365 giorni (1 anno)','DPC',1,'Specialista oncologo','L. 648/96',EBPM),
+  ebpmRow('Altre indicazioni in uso consolidato in pediatria','365 giorni (1 anno)','distribuzione diretta',0,'Specialista','Uso consolidato',EBPM),
+  ebpmRow('Pazienti allettati dopo evento acuto in carico al CAD','30 giorni','ADI – CAD',0,'Richiesta CAD dal MMG','Off-label CAD')
+ ],w:'In DPC le specialità elencate (allegato 1, giugno 2026): enoxaparina (Enoxaparina Rovi, Inhixa), nadroparina (Seleparina, Seledie), parnaparina (Fluxum), tinzaparina (Innohep). Verificare che l\'indicazione sia in RCP per la singola molecola.'},
+
+{reg:1,n:'BEMP',big:'Ac. bempedoico',t:'Acido bempedoico e acido bempedoico/ezetimibe',agg:'Determine AIFA 20 e 21 del 13/01/2023 · FarmaFocus ASL Latina n. 7 del 19/12/2024',url:AUSL+'PT%20cartaceo%20acido%20bempedoico.pdf',
+ mol:['acido bempedoico','acido bempedoico/ezetimibe'],presc:'MMG e specialisti di strutture pubbliche e private accreditate',pt:'Scheda AIFA di prescrizione e di follow-up',
+ cond:['Ipercolesterolemia primaria (familiare eterozigote o non familiare) o dislipidemia mista nell\'adulto, in aggiunta alla dieta','Classe di rischio CV e target LDL secondo Nota 13','Distanza dal target non superiore al 20% nonostante la terapia di 1° e 2° livello (target < 115 → LDL ≤ 145; < 100 → ≤ 125; < 70 → ≤ 88 mg/dL)','Statina alla massima dose tollerata oppure intolleranza; ezetimibe oppure intolleranza (in tal caso escludere l\'associazione con ezetimibe)','Erogazione in distribuzione diretta presso le farmacie della ASL di residenza, con la scheda AIFA: non in farmacia convenzionata'],
+ ind:[
+  {l:'Con statina (± altri ipolipemizzanti) se il target non è raggiunto alla dose massima tollerata',m:['acido bempedoico'],tag:'Scheda AIFA',d:'Prima prescrizione valida al massimo 6 mesi; follow-up entro 3 mesi, poi ogni 6–12 mesi'},
+  {l:'Monoterapia o associazione in pazienti intolleranti alle statine o con controindicazione',m:['acido bempedoico'],tag:'Scheda AIFA',d:'Prima prescrizione valida al massimo 6 mesi; follow-up entro 3 mesi, poi ogni 6–12 mesi'},
+  {l:'Con statina se il target non è raggiunto con statina alla dose massima tollerata più ezetimibe',m:['acido bempedoico/ezetimibe'],tag:'Scheda AIFA',d:'Prima prescrizione valida al massimo 6 mesi; follow-up entro 3 mesi, poi ogni 6–12 mesi'},
+  {l:'Monoterapia in pazienti intolleranti alle statine che non raggiungono il target con il solo ezetimibe',m:['acido bempedoico/ezetimibe'],tag:'Scheda AIFA',d:'Prima prescrizione valida al massimo 6 mesi; follow-up entro 3 mesi, poi ogni 6–12 mesi'},
+  {l:'Pazienti già in trattamento con acido bempedoico ed ezetimibe in compresse separate (± statina)',m:['acido bempedoico/ezetimibe'],tag:'Scheda AIFA',d:'Prima prescrizione valida al massimo 6 mesi; follow-up entro 3 mesi, poi ogni 6–12 mesi'}
+ ]},
+
+{reg:1,n:'PCSK9',big:'Anti-PCSK9',t:'Anti-PCSK9 e inclisiran',agg:'FarmaFocus ASL Latina n. 7 del 19/12/2024',url:AUSL+'FarmaFocus%20n.7.pdf',
+ mol:['alirocumab','evolocumab','inclisiran'],presc:'Centro ospedaliero o specialista cardiologo, internista, endocrinologo, neurologo',pt:'Piano terapeutico AIFA',
+ ind:[{l:'Ipercolesterolemia nei criteri di rimborsabilità AIFA',tag:'PT AIFA',c:['Erogazione in distribuzione diretta dal centro prescrittore, non in farmacia convenzionata'],d:'Secondo la validità del piano terapeutico AIFA',x:'L\'erogazione in farmacia aperta al pubblico è stata rilevata come canale inappropriato.'}]},
+
+{reg:1,n:'ROO',big:'Fentanil ROO',t:'Fentanil a rapida insorgenza (ROO) nel dolore episodico intenso oncologico',agg:'FarmaFocus ASL Latina n. 6 del 17/12/2024 · Det. Lazio G06036/2023',url:AUSL+'FarmaFocus%20n.%206%20-%20ROO%20Rapid%20Onset%20Opioid.pdf',
+ mol:['fentanil ROO (transmucosale, buccale, sublinguale, nasale)'],presc:'MMG e specialisti, ricetta dematerializzata con posologia obbligatoria',pt:'Nessun piano terapeutico',
+ ind:[{l:'Dolore episodico intenso (breakthrough) nel paziente oncologico',tag:'Indicatore Lazio',
+  c:['Solo adulti in terapia di mantenimento con oppioide per dolore oncologico cronico da almeno 1 settimana, con almeno: morfina orale 60 mg/die, fentanil TD 25 mcg/h, ossicodone 30 mg/die, idromorfone orale 8 mg/die o dose equianalgesica','Senza un\'adeguata terapia di fondo con oppioidi (non ROO) la prescrizione è inappropriata','Specialità: Actiq (bastoncino), Effentora, Fenroo, Fentanil Ari (buccale), Abstral, Vellofent, Dogetic, Sublifen (sublinguale), Pecfent, Instanyl (spray nasale)'],
+  d:'Per ricetta: max 2 confezioni senza esenzione, 3 con esenzione per patologia; con codice TDL le confezioni utili a coprire fino a 30 giorni',
+  x:'Massimo 4 episodi trattati al giorno, almeno 4 ore tra un episodio e l\'altro; mai due formulazioni di fentanil insieme; la conversione tra formulazioni non è mai 1:1. Oltre 4 episodi/die: rivedere la terapia di fondo.'}]},
+
+{reg:1,n:'LT4',big:'Levotiroxina',t:'Levotiroxina sodica orale',agg:'Det. Lazio G17982 del 24/12/2024 · FarmaFocus ASL Latina n. 8 del 04/12/2025',url:AUSL+'FarmaFocus_n.8_Levotiroxina.pdf',
+ mol:['levotiroxina'],presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ cond:['Indicatore regionale sul rapporto costo/beneficio: la formulazione liquida costa significativamente più delle compresse','Prima di prescrivere la forma liquida valutare: costo/beneficio, storia clinica e stili di vita, terapie e patologie concomitanti, aderenza'],
+ ind:[{l:'Ipotiroidismo: terapia sostitutiva',tag:'Indicatore Lazio',d:'Terapia cronica: nessun limite oltre alle regole generali della ricetta'},
+      {l:'Gozzo eutiroideo benigno e prevenzione della recidiva dopo tiroidectomia',tag:'Indicatore Lazio',d:'Nessun limite oltre alle regole generali della ricetta'},
+      {l:'Carcinoma tiroideo: terapia soppressiva e sostitutiva',tag:'Indicatore Lazio',d:'Terapia cronica: nessun limite oltre alle regole generali della ricetta'}]},
+
+{reg:1,n:'ABX',big:'Antibiotici',t:'Antibiotici: indicatori regionali AWaRe',agg:'Det. Lazio G08853 del 10/07/2025 · FarmaFocus ASL Latina n. 9 del 17/12/2025',url:AUSL+'FarmaFocus%20n.9.pdf',
+ mol:['amoxicillina','amoxicillina/acido clavulanico','cefalexina','cefazolina','nitrofurantoina','doxiciclina','trimetoprim/sulfametoxazolo','metronidazolo','cefuroxima','cefaclor','cefprozil','cefixima','cefpodoxima','cefditoren','ceftriaxone','cefotaxima','ceftibuten','ciprofloxacina','levofloxacina','moxifloxacina','norfloxacina','prulifloxacina','rufloxacina','azitromicina','claritromicina','eritromicina','roxitromicina','spiramicina'],
+ presc:'MMG e specialisti',pt:'Nessun piano terapeutico',
+ cond:['Classificazione OMS AWaRe: Access = prima scelta nelle infezioni comuni; Watch = infezioni più gravi o con probabile resistenza agli Access; Reserve = germi multiresistenti','La prescrizione di un antibiotico Watch è subordinata alla documentazione e registrazione della resistenza alle altre scelte terapeutiche'],
+ ind:[
+  {l:'Access: amoxicillina',m:['amoxicillina'],tag:'Access',c:['Indicatore 1: amoxicillina ≥ 70% delle DDD di amoxicillina + amoxicillina/clavulanato (le infezioni respiratorie di adulti e bambini rispondono anche alla sola amoxicillina)'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Access ad ampio spettro: amoxicillina/clavulanato',m:['amoxicillina/acido clavulanico'],tag:'Access',c:['Indicatore 1: usare l\'associazione solo per specifiche esigenze cliniche','Indicatore 5: molecola ad ampio spettro, da limitare (best practice 10,6%, Lazio 26,4%)'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Access: prima scelta nelle infezioni comuni',m:['cefalexina','cefazolina','nitrofurantoina','doxiciclina','trimetoprim/sulfametoxazolo','metronidazolo'],tag:'Access',c:['Spettro ristretto e buon profilo di sicurezza: da preferire nella maggior parte delle infezioni frequenti'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Cefalosporine di II generazione (Watch, ampio spettro)',m:['cefuroxima','cefaclor','cefprozil'],tag:'Watch',c:['Indicatore 5: molecole ad ampio spettro, da limitare (best practice 10,6%, Lazio 26,4%)'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Cefalosporine di III-IV generazione (Watch)',m:['cefixima','cefpodoxima','cefditoren','ceftriaxone','cefotaxima','ceftibuten'],tag:'Watch',c:['Indicatore 2: best practice 9,4% del consumo di antibiotici sistemici, Lazio 14,6%','Solo per infezioni resistenti, il meno possibile in ambito territoriale'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Cefditoren dopo dimissione per intervento chirurgico',m:['cefditoren'],tag:'Watch',c:['Indicatore 6: evitare antibiotici Watch come profilassi dopo intervento chirurgico: la profilassi non deve proseguire sul territorio'],d:'Non indicato: la profilassi chirurgica non prosegue a domicilio'},
+  {l:'Fluorochinoloni (Watch)',m:['ciprofloxacina','levofloxacina','moxifloxacina','norfloxacina','prulifloxacina','rufloxacina'],tag:'Watch',c:['Indicatore 3: best practice 6,1% del consumo di antibiotici sistemici, Lazio 10,5%','Solo in caso di infezioni resistenti'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'},
+  {l:'Macrolidi (Watch)',m:['azitromicina','claritromicina','eritromicina','roxitromicina','spiramicina'],tag:'Watch',c:['Indicatore 4: best practice 2,5% del consumo di antibiotici sistemici, Lazio 4,1%','Solo in caso di infezioni resistenti'],d:'Durata secondo l\'indicazione clinica (nessun limite fissato)'}
+ ]}
+];
+NOTE.push(...REG);
+const lab = n => { const N = NOTE.find(z=>z.n===n); return N && N.reg ? N.big : 'Nota '+n; };
+
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const $ = id => document.getElementById(id);
+
+// indice molecole
+const IDX = [];
+NOTE.forEach(N => N.mol.forEach(m => IDX.push({m, n:N.n, ab:false})));
+ABOL.forEach(B => B.mol.forEach(m => { if(!IDX.some(x=>x.m===m && !x.ab && B.n==='101')) IDX.push({m, n:B.n, ab:true}); }));
+
+let state = {mol:null, nota:null, ab:null, ind:null};
+
+function setSteps(k){
+  ['s1','s2','s3'].forEach((s,i)=>{const e=$(s);e.className='st'+(i+1<k?' done':i+1===k?' on':'');});
+}
+
+function search(){
+  const q = norm($('q').value.trim());
+  const list = q ? IDX.filter(x=>norm(x.m).includes(q)) : [];
+  list.sort((a,b)=>(a.ab-b.ab)||(norm(a.m).indexOf(q)-norm(b.m).indexOf(q))||a.m.localeCompare(b.m));
+  $('res').innerHTML = q && !list.length
+    ? '<li class="hint">Nessuna molecola trovata tra quelle soggette a Nota AIFA.</li>'
+    : list.slice(0,40).map((x,i)=>`<li><button data-i="${IDX.indexOf(x)}"><span>${x.m}</span><span class="tag${x.ab?' ab':''}">${x.ab?'Nota '+x.n+' abolita':lab(x.n)}</span></button></li>`).join('');
+}
+
+function pick(i){
+  const x = IDX[i];
+  state = {mol:x.m, nota:x.n, ab:x.ab, ind:null};
+  $('q').value = x.m;
+  $('res').innerHTML = '';
+  if(x.ab){ renderAbol(x); $('ind').innerHTML=''; setSteps(3); save(); return; }
+  const N = NOTE.find(n=>n.n===x.n);
+  renderInd(N);
+  $('out').innerHTML='<div class="empty">Passo 2: scegli a sinistra un\'indicazione della scheda tecnica. Per quelle rimborsabili vedrai condizioni della Nota e durata massima.</div>';
+  setSteps(2);
+  save();
+}
+
+function rows(){
+  const N = NOTE.find(n=>n.n===state.nota);
+  const r = RCP[state.mol];
+  if(r) return r.map(([t,s])=>({t,s}));
+  return N.ind.filter(d=>!d.m || d.m.includes(state.mol)).map(d=>({t:d.l,s:N.ind.indexOf(d),tag:d.tag}));
+}
+
+function renderInd(N){
+  const R = rows();
+  $('ind').innerHTML = `<span class="lab">Indicazioni da scheda tecnica (RCP, sez. 4.1) – ${state.mol}</span>` +
+    R.map((o,i)=>{const st = typeof o.s==='number' ? [o.tag||lab(N.n),'ok'] : STAT[o.s];
+      return `<button data-r="${i}" class="${i===state.r?'sel':''}"><span>${o.t}</span><span class="tag ${st[1]}">${st[0]}</span></button>`;}).join('') +
+    `<p class="hint">Sintesi della sezione 4.1 dell'RCP; le indicazioni possono differire tra specialità e dosaggi della stessa molecola: verificare l'RCP della specialità sulla <a href="https://medicinali.aifa.gov.it/">Banca Dati Farmaci AIFA</a>.</p>`;
+}
+
+function chooseRow(i){
+  const o = rows()[i];
+  state.r = i;
+  $('ind').querySelectorAll('button[data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===i));
+  if(typeof o.s==='number'){ state.ind=o.s; render(o.t); }
+  else { state.ind=null; renderNon(o); }
+  setSteps(3); save();
+}
+
+function renderNon(o){
+  const N = NOTE.find(n=>n.n===state.nota);
+  const msg = {
+    n:`Questa indicazione è autorizzata in scheda tecnica ma <b>non rientra nelle condizioni della Nota ${N.n}</b>: la prescrizione non è a carico del SSN e il farmaco è a carico dell'assistito.`,
+    x:`Questa indicazione <b>non è disciplinata dalla Nota ${N.n}</b>: riguarda una specialità o un dosaggio diverso, oppure segue un altro regime (classe H, piano terapeutico specifico, altra nota o nessuna nota). Verificare la classe di rimborsabilità della specialità.`,
+    '?':`La rimborsabilità di questa indicazione <b>va verificata nel testo integrale della Nota ${N.n}</b>: la sintesi non consente di stabilirla con certezza.`
+  }[o.s];
+  $('out').innerHTML = `
+   <div class="nn"><span class="big">${lab(N.n)}</span><h3>${N.t}</h3></div>
+   <p class="hint">${state.mol} · ${o.t}</p>
+   <div class="dur" style="border-left-color:var(--mute);background:transparent;border:2px dashed var(--mute)"><span>Rimborsabilità SSN</span><strong>${STAT[o.s][0]}</strong><p>${msg}</p></div>
+   <span class="lab">Indicazioni rimborsate dalla Nota ${N.n}</span>
+   <ul class="cond">${N.ind.filter(d=>!d.m||d.m.includes(state.mol)).map(d=>`<li>${d.l}</li>`).join('')}</ul>
+   <div class="acts"><button class="btn" id="reset">Nuova ricerca</button><a class="btn" href="${N.url||A+N.n}">Testo AIFA</a></div>`;
+  $('reset').onclick = reset;
+}
+
+function render(rt){
+  const N = NOTE.find(n=>n.n===state.nota), D = N.ind[state.ind];
+  const cond = (N.cond||[]).concat(D.c||[]);
+  const url = N.url || A + N.n;
+  $('out').innerHTML = `
+   <div class="nn"><span class="big">${lab(N.n)}</span><h3>${N.t}</h3></div>
+   <p class="hint">${state.mol}${rt?` · Indicazione RCP: ${rt}`:''}<br>${N.reg?'Indicazione':'Rientra nella Nota come'}: <b>${D.l}</b></p>
+   <div class="dur"><span>Durata massima della prescrizione / del trattamento rimborsato</span><strong>${D.d}</strong>${D.x?`<p>${D.x}</p>`:''}</div>
+   <dl class="kv">
+     <dt>Prescrittore</dt><dd>${D.p||N.presc}</dd>
+     <dt>Piano terapeutico</dt><dd>${D.q||N.pt}</dd>
+     <dt>Testo della Nota</dt><dd>${N.agg}</dd>
+   </dl>
+   ${cond.length?`<span class="lab">Condizioni di rimborsabilità</span><ul class="cond">${cond.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}
+   ${N.w?`<p class="warn">${N.w}</p>`:''}
+   <p class="rr">Per ogni ricetta valgono anche i limiti generali: 2 confezioni (fino a 6 per esenti cronici, max 180 giorni di terapia).</p>
+   <div class="acts"><button class="btn pri" id="copy">Copia sintesi</button><button class="btn" id="reset">Nuova ricerca</button><a class="btn" href="${url}">${N.reg?'Documento fonte':'Testo AIFA'}</a></div>
+   <p class="hint" id="cmsg"></p>`;
+  $('copy').onclick = () => {
+    const t = `${state.mol} – ${N.reg?N.agg:'Nota AIFA '+N.n} (${N.t})\nIndicazione: ${D.l}\nDurata massima: ${D.d}${D.x?' – '+D.x:''}\nPrescrittore: ${D.p||N.presc}\nPiano terapeutico: ${D.q||N.pt}\nCondizioni: ${cond.join('; ')}`;
+    navigator.clipboard.writeText(t).then(()=>$('cmsg').textContent='Sintesi copiata.').catch(()=>$('cmsg').textContent='Copia non consentita in questo contesto.');
+  };
+  $('reset').onclick = reset;
+}
+
+function renderAbol(x){
+  const B = ABOL.find(b=>b.n===x.n);
+  const still = NOTE.find(N=>N.mol.includes(x.m));
+  $('out').innerHTML = `
+   <div class="nn"><span class="big" style="color:var(--mute)">Nota ${B.n}</span><h3>Non più vincolante</h3></div>
+   <div class="abo" style="margin-top:16px"><p style="margin:0"><b>${x.m}</b>: ${B.s}.</p>
+   <p class="hint">La prescrizione non richiede più l'apposizione di questa Nota. Verificare la classe di rimborsabilità vigente della specialità.</p></div>
+   ${still?`<p class="warn">La molecola è tuttora inclusa nella <b>Nota ${still.n}</b> (${still.t}). <button class="btn" id="goto">Apri Nota ${still.n}</button></p>`:''}
+   <div class="acts"><button class="btn" id="reset">Nuova ricerca</button></div>`;
+  $('reset').onclick = reset;
+  if(still) $('goto').onclick = () => pick(IDX.findIndex(i=>i.m===x.m && !i.ab));
+}
+
+function reset(){
+  state = {mol:null,nota:null,ab:null,ind:null};
+  $('q').value=''; $('res').innerHTML=''; $('ind').innerHTML='';
+  $('out').innerHTML='<div class="empty">Seleziona una molecola per vedere la Nota AIFA, le condizioni di rimborsabilità e la durata massima della prescrizione.</div>';
+  setSteps(1); save(); $('q').focus();
+}
+
+function save(){ window.claude?.hot?.snapshot?.(()=>state); }
+
+$('q').addEventListener('input', search);
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter'){ const b=$('res').querySelector('button'); if(b) b.click(); }});
+$('res').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.i); });
+$('ind').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-r]'); if(!b) return;
+  chooseRow(+b.dataset.r);
+});
+
+// indice
+$('idx').querySelector('tbody').innerHTML = NOTE.filter(N=>!N.reg).map(N=>`<tr><td class="n">${N.n}</td><td>${N.t}</td><td>${N.mol.map(m=>`<button class="chip" data-m="${m}" data-n="${N.n}">${m}</button>`).join('')}</td><td>${N.pt}</td></tr>`).join('');
+$('abo').querySelector('tbody').innerHTML = ABOL.map(B=>`<tr><td class="n" style="color:var(--mute)">${B.n}</td><td>${B.mol.join(', ')}</td><td>${B.s}</td></tr>`).join('');
+$('reg').querySelector('tbody').innerHTML = NOTE.filter(N=>N.reg).map(N=>`<tr><td class="n">${N.big}</td><td>${N.t}</td><td>${N.mol.map(m=>`<button class="chip" data-m="${m}" data-n="${N.n}">${m}</button>`).join('')}</td><td><a href="${N.url}">${N.agg}</a></td></tr>`).join('');
+$('reg').addEventListener('click', e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  pick(IDX.findIndex(x=>x.m===b.dataset.m && x.n===b.dataset.n && !x.ab));
+  document.querySelector('.steps').scrollIntoView({behavior:'smooth'});
+});
+$('idx').addEventListener('click', e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  pick(IDX.findIndex(x=>x.m===b.dataset.m && x.n===b.dataset.n && !x.ab));
+  document.querySelector('.steps').scrollIntoView({behavior:'smooth'});
+});
+
+addEventListener('claude:export', e=>e.detail.setRows('#idx', NOTE.map(N=>({Nota:lab(N.n), Ambito:N.t, Molecole:N.mol.join(', '), 'Piano terapeutico':N.pt, Aggiornamento:N.agg}))));
+
+function start(d){
+  if(d && d.mol){
+    const i = IDX.findIndex(x=>x.m===d.mol && x.n===d.nota && x.ab===d.ab);
+    if(i>=0){ pick(i); if(d.r!=null && !d.ab && rows()[d.r]) chooseRow(d.r); }
+  }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+
+<!-- CT-FLOWCHART v1.0 (26/12/2026) · inizio -->
+<style id="ctf-style">
+#ctf-btn{position:fixed;left:14px;bottom:14px;z-index:9990;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2f4f4b;color:#fff;border:0;border-radius:999px;padding:11px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:44px}
+@media(max-width:600px){#ctf-btn{left:8px;bottom:8px;padding:9px 12px;font-size:13px;min-height:40px;opacity:.92}}
+#ctf-btn:hover{background:#243d3a}#ctf-btn:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+#ctf-root{position:fixed;inset:0;z-index:9995;background:rgba(20,24,23,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:14px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2624}
+#ctf-root[hidden]{display:none}
+#ctf-root *{box-sizing:border-box}
+.ctf-sheet{background:#fff;color:#1d2624;width:100%;max-width:860px;border-radius:14px;padding:16px 18px 18px;margin:auto 0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ctf-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ctf-top h2{margin:0;font-size:19px;line-height:1.25;color:#1d2624}
+.ctf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ctf-b{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid #2f4f4b;background:#2f4f4b;color:#fff;cursor:pointer}
+.ctf-b.g{background:#fff;color:#2f4f4b}
+.ctf-b:focus-visible{outline:3px solid #8ebcf0;outline-offset:2px}
+.ctf-help{font-size:13.5px;color:#56635f;margin:8px 0 6px}
+.ctf-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56635f;margin:4px 0 8px}
+.ctf-leg span{display:inline-flex;align-items:center;gap:5px}.ctf-leg i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid}
+.ctf-wrap{overflow-x:auto;border:1px solid #e3e6e4;border-radius:10px;background:#fcfcfb}
+.ctf-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.ctf-n{cursor:pointer}.ctf-n rect,.ctf-n polygon{stroke-width:1}
+.ctf-n:focus{outline:none}.ctf-n:focus-visible rect,.ctf-n:focus-visible polygon{stroke:#1c5694;stroke-width:3}
+.ctf-n.sel rect,.ctf-n.sel polygon{stroke:#111;stroke-width:3.2}
+.ctf-n.cur rect,.ctf-n.cur polygon{stroke-dasharray:6 3}
+.ctf-n text{pointer-events:none}
+.ctf-e{fill:none;stroke:#9aa39f;stroke-width:1.3}.ctf-e.on{stroke:#111;stroke-width:2.6}
+.ctf-el{font:11.5px system-ui,sans-serif;fill:#56635f}
+.ctf-det{margin-top:10px;border-left:4px solid #2f4f4b;background:#f4f6f5;border-radius:8px;padding:10px 13px;font-size:14.5px;min-height:46px}
+.ctf-det b.k{display:block;font-size:12.5px;color:#56635f;margin-bottom:2px;font-weight:600}
+.ctf-det p{margin:0 0 6px}.ctf-det ul{margin:4px 0 6px;padding-left:20px}
+.ctf-plist{display:none}
+.ctf-foot{margin-top:12px;font-size:12.5px;color:#56635f;border-top:1px solid #e3e6e4;padding-top:8px}
+.ctf-ph{display:none}
+@media print{
+ html.ctf-print body>*:not(#ctf-root){display:none!important}
+ html.ctf-print,html.ctf-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.ctf-print #ctf-root,html.ctf-print #ctf-root *{visibility:visible!important}
+ html.ctf-print #ctf-root{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ html.ctf-print .ctf-sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+ html.ctf-print .ctf-acts,html.ctf-print .ctf-help,html.ctf-print .ctf-det{display:none!important}
+ html.ctf-print .ctf-wrap{border:0;overflow:visible;background:#fff}
+ html.ctf-print .ctf-wrap svg{min-width:0;max-height:none}
+ html.ctf-print .ctf-ph{display:block;font-size:12px;color:#333;margin:2px 0 6px}
+ html.ctf-print .ctf-plist{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;columns:2;column-gap:22px}
+ html.ctf-print .ctf-plist div{break-inside:avoid;margin:0 0 5px}
+ html.ctf-print .ctf-n rect,html.ctf-print .ctf-n polygon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.ctf-print #ctf-btn{display:none!important}
+ html.ctf-print .ctf-n.cur rect,html.ctf-print .ctf-n.cur polygon{stroke-dasharray:none}
+ @page{margin:12mm}
+}
+@media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
+</style>
+<script id="ctf-data">
+window.CTFLOW = {"app": "Appropriatezza prescrittiva", "title": "Appropriatezza prescrittiva: dalla molecola alla ricetta SSN", "src": "Note AIFA vigenti; ASL Latina, Appropriatezza prescrittiva (FarmaFocus n. 6-10); RCP sez. 4.1; DL 90/2014 art. 26", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Farmaco da prescrivere a carico del SSN", "k": "start", "s": "cercare il principio attivo", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "È soggetto a una Nota o a un percorso regionale?", "k": "dec", "d": "Se la molecola non compare nell’app non significa che sia rimborsata: verificare la classe di rimborsabilità sulla Banca Dati Farmaci AIFA.", "w": 3}, {"id": "c", "r": 2, "c": 0, "t": "Nota AIFA vigente", "k": "step", "s": "indice delle Note nell’app", "w": 1}, {"id": "d", "r": 2, "c": 1, "t": "Percorso Lazio / ASL Latina", "k": "step", "s": "EBPM, anti-PCSK9, fentanil ROO e altri", "d": "EBPM e fondaparinux, acido bempedoico, anti-PCSK9 e inclisiran, fentanil a rapida insorgenza, levotiroxina, antibiotici (AWaRe).", "w": 1}, {"id": "e", "r": 2, "c": 2, "t": "Nota abolita", "k": "warn", "s": "la Nota non va più apposta", "d": "Verificare la classe di rimborsabilità vigente. Alcune molecole restano incluse in un’altra Nota: l’app lo segnala.", "w": 1}, {"id": "f", "r": 3, "c": 0, "t": "L’indicazione del paziente è tra quelle rimborsate?", "k": "dec", "s": "confrontare le indicazioni della scheda tecnica", "w": 3}, {"id": "g", "r": 4, "c": 0, "t": "Rimborsabile", "k": "ok", "s": "rientra nella Nota o nel percorso", "w": 1}, {"id": "h", "r": 4, "c": 1, "t": "Non rimborsata", "k": "al", "s": "a carico dell’assistito", "d": "Indicazione autorizzata in scheda tecnica ma fuori dalle condizioni della Nota.", "w": 1}, {"id": "i", "r": 4, "c": 2, "t": "Altro regime o dubbio", "k": "warn", "s": "verificare testo e classe", "d": "Specialità o dosaggio diverso, altra Nota, piano terapeutico specifico; oppure da verificare nel testo integrale della Nota.", "w": 1}, {"id": "j", "r": 5, "c": 0, "t": "Verificare le condizioni", "k": "step", "s": "criteri clinici, prescrittore abilitato, piano terapeutico o scheda", "w": 3}, {"id": "k", "r": 6, "c": 0, "t": "Durata e confezioni", "k": "tx", "s": "durata massima della Nota; di norma 2 confezioni per ricetta", "d": "Esenti per patologia cronica con farmaco già in uso da almeno 6 mesi: fino a 6 confezioni, massimo 180 giorni di terapia. Antibiotici iniettabili e soluzioni per infusione: fino a 6 pezzi.", "w": 3}, {"id": "l", "r": 7, "c": 0, "t": "Prescrizione e rivalutazione", "k": "ok", "s": "copiare la sintesi in cartella; programmare rinnovo o sospensione", "w": 3}], "edges": [["a", "b"], ["b", "c", "Nota"], ["b", "d", "regionale"], ["b", "e", "abolita"], ["c", "f"], ["d", "f"], ["f", "g", "sì"], ["f", "h", "no"], ["f", "i", "non chiaro"], ["g", "j"], ["j", "k"], ["k", "l"]]};
+</script>
+<script id="ctf-engine">
+(function(){
+'use strict';
+var D=window.CTFLOW; if(!D||!D.nodes) return;
+var K={start:['#e8eef7','#1c5694','Inizio'],step:['#e1f5ee','#0f6e56','Valutazione / esame'],dec:['#f1efe8','#5f5e5a','Decisione'],ok:['#e9f5ee','#17663f','Esito favorevole'],warn:['#fdf3e2','#8a5300','Attenzione'],al:['#fdecea','#a8201a','Urgenza / allarme'],tx:['#eeedfe','#534ab7','Terapia / azione']};
+var NS='http://www.w3.org/2000/svg',W=720,PADX=10,GAPY=38,TOP=16;
+var sel={},cur=null,N={},byRow={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=s||'';return d.textContent||''}
+function wrap(t,max){var w=String(t||'').split(/\s+/),L=[],l='';w.forEach(function(x){if(!x)return;if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L}
+var cols=0;D.nodes.forEach(function(n){N[n.id]=n;cols=Math.max(cols,(n.c||0)+(n.w||1));(byRow[n.r]=byRow[n.r]||[]).push(n)});
+var colW=(W-2*PADX)/cols;
+// misure
+D.nodes.forEach(function(n){var span=n.w||1,bw=colW*span-16,cpl=Math.max(10,Math.floor(bw/7.4)),cps=Math.max(12,Math.floor(bw/6.4));n._t=wrap(n.t,cpl).slice(0,3);n._s=n.s?wrap(n.s,cps).slice(0,3):[];n._w=bw;n._h=14+n._t.length*16+(n._s.length?4+n._s.length*14:0)+8;if(n.k==='dec')n._h+=6});
+var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b}),rowY={},rowH={},y=TOP;
+rows.forEach(function(r){var h=0;byRow[r].forEach(function(n){h=Math.max(h,n._h)});rowY[r]=y;rowH[r]=h;y+=h+GAPY});
+var H=y-GAPY+TOP+4;
+D.nodes.forEach(function(n){var span=n.w||1;n._x=PADX+colW*(n.c||0)+8;n._cx=n._x+n._w/2;n._y=rowY[n.r]+(rowH[n.r]-n._h)/2;n._cy=n._y+n._h/2});
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+ var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Flowchart: '+D.title});
+ var defs=el('defs',{},svg),m=el('marker',{id:'ctf-ar',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9z',fill:'#7d8783'},m);
+ var gE=el('g',{},svg),gN=el('g',{},svg),lane=0;
+ (D.edges||[]).forEach(function(e,i){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var d,lx,ly,anchor='start';
+  if(b.r>a.r+1||b.r<a.r){var xr=W-3-(lane++%3)*4,yA=a._y+a._h,yB=b._y;d='M'+a._cx+' '+yA+' V'+(yA+10)+' H'+xr+' V'+(yB-10)+' H'+b._cx+' V'+(yB-2);lx=xr-4;ly=yA+22;anchor='end'}
+  else if(b.r>a.r){var x1=a._cx,y1=a._y+a._h,x2=b._cx,y2=b._y;
+   if(Math.abs(x1-x2)<2){d='M'+x1+' '+y1+' V'+(y2-2);lx=x1+5;ly=y1+14}
+   else{var ym=y1+Math.min(GAPY/2,(y2-y1)/2);if(b.r>a.r+1){ym=y1+GAPY/2}
+    // se il bersaglio è più in basso di una riga e la colonna è diversa, scendi nella colonna del bersaglio
+    d='M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+(y2-2);lx=x2+6;ly=y2-6;anchor='start'}}
+  else if(b.r===a.r){var l2r=b._x>a._x,x1=l2r?a._x+a._w:a._x,x2=l2r?b._x:b._x+b._w,yy=a._cy;d='M'+x1+' '+yy+' H'+(l2r?x2-2:x2+2);lx=l2r?b._x+6:b._x+b._w-6;ly=b._y-5;anchor=l2r?'start':'end'}
+  else{var xr=W-4,y1=a._cy,y2=b._cy;d='M'+(a._x+a._w)+' '+y1+' H'+xr+' V'+y2+' H'+(b._x+b._w+2);lx=xr-4;ly=(y1+y2)/2;anchor='end'}
+  var p=el('path',{d:d,'class':'ctf-e','marker-end':'url(#ctf-ar)','data-a':e[0],'data-b':e[1]},gE);
+  if(e[2]){var t=el('text',{x:lx,y:ly,'class':'ctf-el','text-anchor':anchor},gE);t.textContent=e[2]}
+ });
+ D.nodes.forEach(function(n){var k=K[n.k]||K.step,g=el('g',{'class':'ctf-n','data-id':n.id,tabindex:'0',role:'button','aria-pressed':'false','aria-label':n.t+(n.s?': '+n.s:'')},gN);
+  if(n.k==='dec'){var x=n._x,y=n._y,w=n._w,h=n._h,c=10;el('polygon',{points:[x+c,y,x+w-c,y,x+w,y+h/2,x+w-c,y+h,x+c,y+h,x,y+h/2].join(' '),fill:k[0],stroke:k[1]},g)}
+  else el('rect',{x:n._x,y:n._y,width:n._w,height:n._h,rx:n.k==='start'?18:8,fill:k[0],stroke:k[1]},g);
+  var ty=n._y+12+(n.k==='dec'?3:0);
+  n._t.forEach(function(l){ty+=15;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:k[1]},g);t.textContent=l});
+  if(n._s.length){ty+=3;n._s.forEach(function(l){ty+=14;var t=el('text',{x:n._cx,y:ty-3,'text-anchor':'middle',style:'font:11.5px system-ui,-apple-system,Segoe UI,Roboto,sans-serif',fill:'#3d4643'},g);t.textContent=l})}
+  if(n.d){var tt=el('title',{},g);tt.textContent=strip(n.d).slice(0,300)}
+  g.addEventListener('click',function(){toggle(n.id)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(n.id)}});
+ });
+ return svg;
+}
+var root,svgBox,det,plist;
+function paint(){
+ root.querySelectorAll('.ctf-n').forEach(function(g){var id=g.getAttribute('data-id');g.classList.toggle('sel',!!sel[id]);g.classList.toggle('cur',id===cur);g.setAttribute('aria-pressed',sel[id]?'true':'false')});
+ root.querySelectorAll('.ctf-e').forEach(function(p){p.classList.toggle('on',!!(sel[p.getAttribute('data-a')]&&sel[p.getAttribute('data-b')]))});
+ var n=cur&&N[cur];
+ det.innerHTML=n?('<b class="k">'+esc((K[n.k]||K.step)[2])+(sel[n.id]?' · nel percorso del paziente':'')+'</b><p><b>'+esc(n.t)+'</b>'+(n.s?' — '+esc(n.s):'')+'</p>'+(n.d||'')+(n.go?'<p><button type="button" class="ctf-b g" id="ctf-go">'+esc(n.go.label||'Apri la sezione nell’app')+'</button></p>':'')):'<b class="k">Come si usa</b>Tocca un riquadro per leggere i dettagli e segnarlo nel percorso del paziente; tocca di nuovo per toglierlo. I collegamenti tra riquadri segnati si evidenziano e restano nella stampa.';
+ var gb=document.getElementById('ctf-go');if(gb&&n&&n.go)gb.onclick=function(){close();try{(new Function(n.go.js))()}catch(e){}};
+ var ids=Object.keys(sel).filter(function(k){return sel[k]}),list=ids.length?D.nodes.filter(function(x){return sel[x.id]}):D.nodes.filter(function(x){return x.d});
+ plist.innerHTML='<div><b>'+(ids.length?'Percorso segnato (in ordine di schema):':'Note dei riquadri:')+'</b></div>'+list.map(function(x){return '<div><b>'+esc(x.t)+'</b>'+(x.s?' — '+esc(x.s):'')+(x.d?': '+esc(strip(x.d)):'')+'</div>'}).join('');
+}
+function toggle(id){if(cur===id||!sel[id]){sel[id]=!sel[id]}cur=id;paint()}
+function open(){root.hidden=false;document.documentElement.style.overflow='hidden';var f=root.querySelector('.ctf-n');setTimeout(function(){(root.querySelector('#ctf-close')).focus()},30)}
+function close(){root.hidden=true;document.documentElement.style.overflow='';document.getElementById('ctf-btn').focus()}
+function printIt(){var h=document.documentElement;h.classList.add('ctf-print');var ph=root.querySelector('.ctf-ph');ph.textContent='Stampato il '+new Date().toLocaleString('it-IT')+(Object.keys(sel).some(function(k){return sel[k]})?' · in nero i passaggi segnati per il paziente':'');setTimeout(function(){window.print()},60)}
+window.addEventListener('afterprint',function(){document.documentElement.classList.remove('ctf-print')});
+function init(){
+ if(document.getElementById('ctf-root'))return;
+ var b=document.createElement('button');b.id='ctf-btn';b.type='button';b.setAttribute('aria-haspopup','dialog');b.textContent='🗺 Flowchart';b.title='Flowchart interattiva del percorso (stampabile)';
+ root=document.createElement('div');root.id='ctf-root';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','ctf-h');
+ var leg=Object.keys(K).filter(function(k){return D.nodes.some(function(n){return (n.k||'step')===k})}).map(function(k){return '<span><i style="background:'+K[k][0]+';border-color:'+K[k][1]+'"></i>'+K[k][2]+'</span>'}).join('');
+ root.innerHTML='<div class="ctf-sheet"><div class="ctf-top"><h2 id="ctf-h">Flowchart — '+esc(D.title)+'</h2><div class="ctf-acts"><button type="button" class="ctf-b g" id="ctf-reset">Azzera percorso</button><button type="button" class="ctf-b" id="ctf-print">🖨 Stampa</button><button type="button" class="ctf-b g" id="ctf-close">Chiudi</button></div></div>'+
+  '<div class="ctf-ph"></div><p class="ctf-help">'+esc(D.intro||'Schema riassuntivo del percorso dell’app. Tocca i riquadri per i dettagli e per segnare il percorso del paziente, poi stampa.')+'</p><div class="ctf-leg">'+leg+'<span><i style="background:#fff;border:3px solid #111"></i>Segnato nel percorso</span></div><div class="ctf-wrap"></div><div class="ctf-det" aria-live="polite"></div><div class="ctf-plist"></div>'+
+  '<div class="ctf-foot">'+esc(D.src?('Fonti: '+D.src+'. '):'')+'Schema di sintesi: non sostituisce il giudizio clinico né le linee guida e i protocolli aziendali.<br>Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l’apporto di Claude - Antropic · '+esc(D.app||'')+' · Flowchart v1.0 aggiunta il 26/12/2026</div></div>';
+ document.body.appendChild(b);document.body.appendChild(root);
+ svgBox=root.querySelector('.ctf-wrap');det=root.querySelector('.ctf-det');plist=root.querySelector('.ctf-plist');
+ svgBox.appendChild(build());paint();
+ b.addEventListener('click',open);
+ root.querySelector('#ctf-close').addEventListener('click',close);
+ root.querySelector('#ctf-print').addEventListener('click',printIt);
+ root.querySelector('#ctf-reset').addEventListener('click',function(){sel={};cur=null;paint()});
+ root.addEventListener('click',function(e){if(e.target===root)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!root.hidden)close()});
+ window.CTFLOW.open=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- CT-FLOWCHART · fine -->
+
+</body>
+</html>
