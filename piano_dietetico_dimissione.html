@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Piano Dietetico alla Dimissione</title>
-<meta name="version" content="2.2">
-<meta name="date" content="2026-10-25">
+<meta name="version" content="2.5">
+<meta name="date" content="2026-12-26">
 <style>
   :root {
     --bg: #F7FAFC;
@@ -285,7 +285,7 @@
         <input type="number" id="peso" min="30" max="250" step="0.5" placeholder="70" oninput="updateDoc()">
       </div>
       <div>
-        <label>Altezza (cm)</label>
+        <label>Altezza (cm) — per il BMI</label>
         <input type="number" id="altezza" min="100" max="220" placeholder="170" oninput="updateDoc()">
       </div>
     </div>
@@ -406,7 +406,7 @@
   <div class="form-block" id="modificatoriBlock" style="display:none">
     <div class="section-title">➕ Modificatori aggiuntivi <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#718096">(selezionabili più di uno)</span></div>
     <div class="alert-box alert-teal" style="margin-bottom:8px">
-      ℹ️ I modificatori integrano il setting principale con sezioni aggiuntive nel documento, gestendo automaticamente i conflitti clinici rilevanti.
+      ℹ️ Sodio, diabete, nefropatia e arricchimento modificano anche lo <strong>schema quantità e il menù</strong>. Per disfagia, basso residuo ed epatopatia lo schema si sospende e l'app indica il setting da usare.
     </div>
     <div id="modificatoriGrid" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
   </div>
@@ -590,7 +590,7 @@
 </div>
 </div>
 
-<div class="app-credits">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic · Versione 2.4 · creata il 12/11/2026 · aggiornata il 15/12/2026</div>
+<div class="app-credits">Ideato dal dr. C.Briglia (cesarebriglia@gmail.com) con l'apporto di Claude - Antropic · Versione 2.5 · creata il 12/11/2026 · aggiornata il 26/12/2026</div>
 
 <script>
 // ============================================================
@@ -621,7 +621,7 @@ const SETTINGS = {
     colore: "#C05621",
     energia_target: "≥30 kcal/kg/die",
     proteine_target: "≥1.2 g/kg/die (fino a 1.5–2.0 in casi selezionati)",
-    carboidrati: "50% dell'energia totale",
+    carboidrati: "45–55% dell'energia totale",
     lipidi: "30–35% dell'energia totale",
     descrizione: `<p>Durante il ricovero il suo corpo ha consumato più energie e proteine del solito. Ora ha bisogno di <strong>mangiare di più</strong> rispetto a prima della malattia, per recuperare forza e massa muscolare. Non si preoccupi se l'appetito è ridotto: esistono modi semplici per arricchire i pasti senza aumentare la quantità di cibo.</p>`,
     raccomandazioni: `<ul>
@@ -649,8 +649,8 @@ const SETTINGS = {
     descrizione: `<p>Ha il diabete, quindi deve prestare attenzione agli <strong>zuccheri e ai carboidrati</strong> (pane, pasta, riso, patate). L'obiettivo <em>non</em> è eliminarli — sono necessari — ma distribuirli in modo regolare durante la giornata, evitando picchi di zucchero nel sangue. Non salti i pasti: specialmente se usa insulina o altri farmaci per il diabete, saltare un pasto può far scendere troppo lo zucchero nel sangue (ipoglicemia).</p>`,
     raccomandazioni: `<ul>
       <li>Faccia sempre <strong>3 pasti principali</strong> alla stessa ora ogni giorno, senza saltarne nessuno</li>
-      <li>Ogni pasto deve contenere una <strong>quantità simile di carboidrati</strong>: non abbondi in un pasto e rinunci in un altro</li>
-      <li>Preferisca carboidrati "lenti": pane integrale, pasta di semola, riso integrale, legumi — fanno alzare lo zucchero più gradualmente</li>
+      <li>Mantenga ogni giorno la <strong>stessa quantità di carboidrati allo stesso pasto</strong>: non abbondi in un pasto per rinunciare in un altro</li>
+      <li>Preferisca carboidrati "lenti": pane, pasta e riso integrali, legumi — fanno alzare lo zucchero più gradualmente</li>
       <li>Eviti zucchero, dolci, miele, marmellate, bibite zuccherate e succhi di frutta</li>
       <li>Se usa l'insulina, il medico o il diabetologo le spiegherà come "contare" i grammi di carboidrati per adattare la dose</li>
       <li>Controlli la glicemia a casa secondo le indicazioni del diabetologo</li>
@@ -705,7 +705,7 @@ const SETTINGS = {
       <li>Torni dal nefrologo entro 2–4 settimane dalla dimissione</li>
     </ul>`,
     alimenti: `<p><strong>Fonti proteiche da preferire</strong> (in porzioni controllate): albume d'uovo, pesce bianco al vapore, petto di pollo o tacchino.</p>
-    <p><strong>Se deve limitare il potassio:</strong> riduca banane, kiwi, albicocche secche, pomodori, patate, spinaci e legumi. Cuocia le verdure in abbondante acqua e le butti via; non usi il liquido di cottura.</p>
+    <p><strong>Se deve limitare il potassio:</strong> riduca banane, kiwi, albicocche secche, pomodori, patate, spinaci e legumi. Cuocia le verdure in abbondante acqua e getti l'acqua di cottura.</p>
     <p><strong>Se deve limitare il fosforo:</strong> riduca latte intero, yogurt, formaggi, cola e altre bibite gassate, prodotti da forno industriali (biscotti, merendine). Preferisca alimenti freschi senza additivi.</p>`,
     opzioni: [
       { id: "no_krt", label: "Non in dialisi (insufficienza renale moderata-grave)" },
@@ -722,17 +722,17 @@ const SETTINGS = {
     energia_target: "35–40 kcal/kg/die",
     proteine_target: "1.2–1.5 g/kg/die (non ridurre le proteine)",
     carboidrati: "50–55% dell'energia totale",
-    lipidi: "25–30% dell'energia totale",
+    lipidi: "30–35% dell'energia totale",
     descrizione: `<p>Il suo fegato è affaticato, ma questo <strong>non significa che deve mangiare meno proteine</strong>. Al contrario: ridurre la carne o le proteine sarebbe dannoso, perché il corpo perderebbe muscoli. La cosa più importante è mangiare spesso e in piccole quantità, distribuendo bene i pasti durante la giornata — compreso uno spuntino serale leggero, che evita che il fegato rimanga "a digiuno" troppo a lungo durante la notte.</p>`,
     raccomandazioni: `<ul>
-      <li>Faccia <strong>4–6 pasti piccoli</strong> al giorno, incluso uno <strong>spuntino serale</strong> prima di andare a letto (es. un toast con affettato magro, o uno yogurt proteico con frutta)</li>
+      <li>Faccia <strong>4–6 pasti piccoli</strong> al giorno, incluso uno <strong>spuntino serale</strong> prima di andare a letto (es. pane tostato con ricotta, o uno yogurt proteico con frutta)</li>
       <li><strong>Non elimini carne, pesce o uova</strong> dalla sua dieta: le proteine sono necessarie per mantenere i muscoli</li>
       <li><strong>Niente alcol in nessuna forma</strong>: birra, vino, superalcolici e anche liquori nei dolci sono vietati</li>
       <li>Non mangi carne cruda, pesce crudo (carpaccio, sushi, ostriche): il fegato malato rende le infezioni più pericolose</li>
       <li>Se ha la pancia gonfia (ascite), segua anche le indicazioni sul sale (veda il foglio apposito)</li>
       <li>Se ha episodi di confusione mentale (encefalopatia): avvisi subito il medico; in quel caso potrebbe essere utile preferire proteine di origine vegetale (legumi, tofu)</li>
     </ul>`,
-    alimenti: `<p><strong>Spuntino serale consigliato (importante!):</strong> pane tostato con affettato magro, o crackers con ricotta, o yogurt greco con un frutto, o un bicchiere di latte.</p>
+    alimenti: `<p><strong>Spuntino serale consigliato (importante!):</strong> pane tostato con ricotta, o yogurt greco con un frutto, o un bicchiere di latte.</p>
     <p><strong>Proteine consigliate:</strong> pesce, pollo, tacchino, uova, legumi (fagioli, lenticchie, ceci), tofu. Se ha episodi di confusione, preferisca legumi e tofu.</p>
     <p><strong>Da evitare assolutamente:</strong> qualsiasi bevanda alcolica; carne cruda, pesce crudo, uova crude; cibi molto salati se ha gonfiore alla pancia.</p>`,
     opzioni: [
@@ -746,7 +746,7 @@ const SETTINGS = {
     colore: "#553C9A",
     energia_target: "25–35 kcal/kg/die",
     proteine_target: "1.0–1.5 g/kg/die",
-    carboidrati: "50% dell'energia totale",
+    carboidrati: "45–55% dell'energia totale",
     lipidi: "30–35% dell'energia totale",
     descrizione: `<p>Ha difficoltà a deglutire (mandare giù) i cibi solidi o i liquidi. Questo può succedere dopo un ictus, in caso di malattie neurologiche o semplicemente con l'avanzare dell'età. È molto importante adattare la <strong>consistenza dei cibi</strong> per evitare che il cibo "vada di traverso" nei polmoni, cosa pericolosa. I cibi devono essere della giusta morbidezza: né troppo solidi, né liquidi se anche questi creano problemi.</p>`,
     raccomandazioni: `<ul>
@@ -773,8 +773,8 @@ const SETTINGS = {
     colore: "#2F855A",
     energia_target: "25–30 kcal/kg/die",
     proteine_target: "1.0–1.2 g/kg/die",
-    carboidrati: "50% dell'energia totale (cibi facilmente digeribili)",
-    lipidi: "25–30% dell'energia totale",
+    carboidrati: "50–60% dell'energia totale (cibi facilmente digeribili)",
+    lipidi: "25–35% dell'energia totale",
     descrizione: `<p>Il suo intestino (o lo stomaco) ha bisogno di riposarsi e riprendersi. Deve cominciare con cibi molto leggeri e facili da digerire, poi aggiungere gradualmente altri alimenti, man mano che si sente meglio. Non abbia fretta: è normale che all'inizio mangi poco — l'importante è non sovraccaricare l'intestino. Se la situazione non migliora o peggiora, avvisi subito il medico.</p>`,
     raccomandazioni: `<ul>
       <li>Cominci con cibi <strong>semplicissimi e leggeri</strong>, poi aggiunga un alimento nuovo alla volta, ogni 1–2 giorni, solo se si sente bene</li>
@@ -784,8 +784,8 @@ const SETTINGS = {
       <li>Se ha avuto un'operazione all'intestino: il medico le dirà se e quando riprendere vitamine specifiche (in particolare la vitamina B12 e le vitamine A, D, E, K)</li>
       <li>Se mangia pochissimo per più di 2–3 giorni, avvisi il medico: potrebbe servire un integratore nutrizionale liquido</li>
     </ul>`,
-    alimenti: `<p><strong>Cibi da mangiare subito (fase iniziale):</strong> riso in bianco, pasta in bianco con poco olio, patate lesse, pane bianco tostato, semolino, carote cotte, zucchine cotte, petto di pollo o tacchino bollito, pesce bianco al vapore, banana matura, mela cotta senza buccia, brodo di verdure leggero.</p>
-    <p><strong>Cibi da aggiungere gradualmente (dopo qualche giorno, se sta bene):</strong> uova, yogurt magro, prosciutto cotto, latticini magri.</p>
+    alimenti: `<p><strong>Cibi da mangiare subito (fase iniziale):</strong> riso in bianco, pasta in bianco con poco olio, patate lesse, pane bianco tostato, semolino, carote cotte, zucchine cotte, petto di pollo o tacchino bollito, pesce bianco al vapore, uova ben cotte, yogurt magro se tollerato, banana matura, mela cotta senza buccia, brodo di verdure leggero.</p>
+    <p><strong>Cibi da aggiungere gradualmente (dopo qualche giorno, se sta bene):</strong> prosciutto cotto, altri latticini magri, verdure e legumi in piccole quantità.</p>
     <p><strong>Cibi da evitare all'inizio:</strong> verdure crude, insalate, legumi interi, cibi fritti o grassi, cibi piccanti, caffè, alcolici, latte intero, dolci, pane integrale o con crusca.</p>`,
     opzioni: [
       { id: "post_chir", label: "Dopo un'operazione all'intestino" },
@@ -800,8 +800,8 @@ const SETTINGS = {
     colore: "#B7791F",
     energia_target: "500–700 kcal/die in meno rispetto al fabbisogno stimato",
     proteine_target: "≥1.0–1.2 g/kg/die (peso ideale)",
-    carboidrati: "40–45% dell'energia totale",
-    lipidi: "30% dell'energia totale",
+    carboidrati: "40–50% dell'energia totale",
+    lipidi: "25–35% dell'energia totale",
     descrizione: `<p>Il suo peso è superiore a quello ideale per la sua salute. Perdere peso, anche solo il 5–10% del peso attuale, migliora la pressione, il diabete, le articolazioni e il cuore. <strong>Importante:</strong> durante il ricovero non si inizia mai una dieta dimagrante, perché il corpo ha bisogno di energie per guarire. Ora che torna a casa è il momento giusto per cominciare, con gradualità e senza eccessi.</p>`,
     raccomandazioni: `<ul>
       <li>L'obiettivo realistico è perdere <strong>0,5–1 kg a settimana</strong>: dimagrire troppo in fretta è dannoso e non dura</li>
@@ -828,8 +828,8 @@ const SETTINGS = {
     colore: "#C53030",
     energia_target: "25–30 kcal/kg/die",
     proteine_target: "1.0–1.2 g/kg/die",
-    carboidrati: "50% dell'energia totale",
-    lipidi: "30% dell'energia totale",
+    carboidrati: "45–55% dell'energia totale",
+    lipidi: "30–35% dell'energia totale",
     descrizione: `<p>Il suo cuore fa fatica a pompare il sangue in modo efficiente, e questo causa gonfiore (alle gambe, ai piedi, al ventre) e affanno. La dieta ha un ruolo fondamentale: <strong>mangiare poco sale e controllare i liquidi</strong> aiuta il cuore a lavorare meglio e riduce il gonfiore. È anche importante non perdere peso in modo involontario: pesarsi ogni giorno è uno dei controlli più importanti che può fare a casa.</p>`,
     raccomandazioni: `<ul>
       <li><strong>Niente sale aggiunto:</strong> non usi il sale in cottura né a tavola. Condisca con erbe aromatiche, limone, aceto</li>
@@ -855,8 +855,8 @@ const SETTINGS = {
     colore: "#9B2335",
     energia_target: "25–30 kcal/kg/die",
     proteine_target: "0.8–1.0 g/kg/die",
-    carboidrati: "50% dell'energia totale (preferire integrali)",
-    lipidi: "30% dell'energia totale (privilegiare grassi buoni)",
+    carboidrati: "45–55% dell'energia totale (preferire integrali)",
+    lipidi: "30–35% dell'energia totale (privilegiare grassi buoni)",
     descrizione: `<p>Ha avuto un evento cardiaco importante (infarto, angina, intervento al cuore) oppure ha una malattia delle arterie del cuore. La dieta giusta aiuta a <strong>proteggere le arterie</strong>, ridurre il colesterolo cattivo e abbassare il rischio di un nuovo evento. Lo stile alimentare più efficace è la cosiddetta <strong>dieta mediterranea</strong>: tanta verdura, pesce, olio d'oliva, legumi, frutta secca — cibi che fanno bene al cuore e alle arterie.</p>`,
     raccomandazioni: `<ul>
       <li>Mangi <strong>pesce almeno 2–3 volte a settimana</strong>, preferibilmente pesce azzurro (sgombro, sardine, alici, salmone): contiene grassi omega-3 che proteggono il cuore</li>
@@ -883,8 +883,8 @@ const SETTINGS = {
     colore: "#553C9A",
     energia_target: "25–30 kcal/kg/die",
     proteine_target: "0.8–1.0 g/kg/die",
-    carboidrati: "45–50% (preferire integrali; ridurre zuccheri se trigliceridi alti)",
-    lipidi: "25–30% (ridurre saturi, aumentare insaturi)",
+    carboidrati: "45–55% (preferire integrali; ridurre zuccheri se trigliceridi alti)",
+    lipidi: "30–35% (ridurre saturi, aumentare insaturi)",
     descrizione: `<p>I suoi valori di colesterolo e/o trigliceridi nel sangue sono troppo alti. Questo aumenta il rischio di problemi al cuore e alle arterie nel tempo. La buona notizia è che la dieta può aiutare in modo significativo: cambiare il tipo di grassi che si mangiano — non necessariamente la quantità totale — è la cosa più importante. Se ha anche i trigliceridi alti, dovrà limitare anche gli zuccheri e l'alcol.</p>`,
     raccomandazioni: `<ul>
       <li>Sostituisca i <strong>grassi "cattivi"</strong> (burro, strutto, grassi animali, formaggi grassi, carni grasse) con i <strong>grassi "buoni"</strong> (olio d'oliva, frutta secca, pesce azzurro)</li>
@@ -919,7 +919,7 @@ const RIFERIMENTI = {
   espen_geri: "Volkert D, Beck AM, Cederholm T, et al. ESPEN guideline on clinical nutrition and hydration in geriatrics. Clin Nutr. 2019;38(1):10-47.",
   glim: "Cederholm T, Jensen GL, Correia MITD, et al. GLIM criteria for the diagnosis of malnutrition – a consensus report from the global clinical nutrition community. Clin Nutr. 2019;38(1):1-9.",
   jama_ons: "Gomes F, Baumgartner A, Bounoure L, et al. Association of nutritional support with clinical outcomes among medical inpatients who are malnourished or at nutritional risk: an updated systematic review and meta-analysis. JAMA Netw Open. 2019;2(11):e1915138.",
-  ada: "American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes—2026. Diabetes Care. 2026;49(Suppl 1).",
+  ada: "American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes—2027. Diabetes Care. 2027;50(Suppl 1).",
   evert: "Evert AB, Dennison M, Gardner CD, et al. Nutrition therapy for adults with diabetes or prediabetes: a consensus report. Diabetes Care. 2019;42(5):731-754.",
   sidamd: "Associazione Medici Diabetologi (AMD), Società Italiana di Diabetologia (SID). Standard italiani per la cura del diabete mellito 2018. 2018.",
   esc_hf: "McDonagh TA, Metra M, Adamo M, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J. 2021;42(36):3599-3726.",
@@ -986,6 +986,7 @@ function buildRefs() {
   const add = k => { if (RIFERIMENTI[k] && !order.includes(k)) order.push(k); };
   if (currentSetting) (RIF_SETTING[currentSetting] || []).forEach(add);
   MODIFICATORI.forEach(m => { if (activeModifiers.has(m.id)) (RIF_MOD[m.id] || []).forEach(add); });
+  if (currentSetting) { const F = comorb(); if (F.dm) RIF_MOD.diabetico.forEach(add); if (F.na) RIF_MOD.iposodico.forEach(add); if (F.ckd) RIF_MOD.ckd.forEach(add); }
   return order;
 }
 function citeStr(keys, order) {
@@ -1090,12 +1091,12 @@ function pianoAproteici(peso, gkg, noZ, kcalTarget) {
     ['Pranzo', 'Pasta aproteica (peso a crudo)', r10(base.pa1 * f), APRO, 'pasta'],
     ['Pranzo', 'Carne o pesce magro (peso a crudo, senza scarti)', c1, ALIM, 'carne'],
     ['Pranzo', 'Verdura', 125, ALIM, 'verdura'],
-    ['Pranzo', 'Olio extravergine d\'oliva (circa 2–3 cucchiai)', 25, ALIM, 'olio'],
+    ['Pranzo', 'Olio extravergine d\'oliva a crudo', 20, ALIM, 'olio'],
     ['Cena', 'Pasta aproteica, anche in minestra (peso a crudo)', r10(base.pa2 * f), APRO, 'pasta'],
     ['Cena', 'Carne o pesce magro (peso a crudo, senza scarti)', c2, ALIM, 'carne'],
     ['Cena', 'Pane aproteico a fette', r10(base.pn * f), APRO, 'pane'],
     ['Cena', 'Verdura', 125, ALIM, 'verdura'],
-    ['Cena', 'Olio extravergine d\'oliva (circa 1–2 cucchiai)', 15, ALIM, 'olio'],
+    ['Cena', 'Olio extravergine d\'oliva a crudo', 20, ALIM, 'olio'],
     ['Spuntini', 'Frutta fresca (2 porzioni)', frut, ALIM, 'frutta'],
     ['Spuntini', 'Biscotti aproteici', r5(base.bs * f), APRO, 'biscotto']
   ].filter(r => r[2] > 0);
@@ -1104,10 +1105,30 @@ function pianoAproteici(peso, gkg, noZ, kcalTarget) {
     const uova = Math.round((c1 * ALIM.carne.p / 100) / (50 * ALIM.uovo.p / 100) * 2) / 2;
     scambi.push(`Al posto di ${c1} g di carne: <strong>pesce magro ${r5(c1 * ALIM.carne.p / ALIM.pesce.p)} g</strong>` + (uova >= 1 && uova <= 3 ? ` oppure <strong>${String(uova).replace('.', ',')} uova</strong>.` : '.'));
   }
-  return { righe, scambi, prodotti: Object.values(APRO), q: { b: r5(base.b * f), dolce, pa1: r10(base.pa1 * f), pa2: r10(base.pa2 * f), pn: r10(base.pn * f), bs: r5(base.bs * f), c1, c2, verd: 125, olio1: 25, olio2: 15, frutta: frut } };
+  return { righe, scambi, prodotti: Object.values(APRO), q: { b: r5(base.b * f), dolce, pa1: r10(base.pa1 * f), pa2: r10(base.pa2 * f), pn: r10(base.pn * f), bs: r5(base.bs * f), c1, c2, verd: 125, olio1: 20, olio2: 20, frutta: frut } };
 }
 
-function menuSettimanale(mode, q, noZ) {
+// Setting 5: adattamenti per dieta iposodica e diabete
+function adattaRighe5(righe, F) {
+  return righe.map(r => {
+    r = r.slice();
+    if (F.na && r[3] === ALIM && ['pane', 'fette', 'cornetto'].includes(r[4])) {
+      if (r[4] !== 'pane') { r[2] = r5(r[2] * ALIM[r[4]].k / ALIM.pane.k); r[1] = 'Pane senza sale (tipo toscano) tostato'; r[4] = 'pane'; }
+      else r[1] = 'Pane senza sale (tipo toscano)';
+    }
+    if (F.dm && r[4] === 'biscotto') { r[2] = r5(r[2] * APRO.biscotto.k / APRO.biscottato.k); r[1] = 'Pane biscottato aproteico'; r[4] = 'biscottato'; }
+    if (r[4] === 'olio') { r[1] = 'Olio extravergine d\'oliva a crudo'; r[5] = txtOlio(r[2]); }
+    return r;
+  });
+}
+function notaAdattamenti5(F) {
+  const r = [];
+  if (F.dm) r.push('<strong>diabete:</strong> niente marmellata, miele né biscotti');
+  if (F.na) r.push('<strong>poco sale:</strong> pane senza sale al posto di pane comune e fette biscottate');
+  return `<p>Misura dell'olio: 1 cucchiaio = 10 g.</p>` + (r.length ? `<p><strong>Adattamenti già applicati allo schema e al menù</strong> — ${r.join('; ')}.</p>` : '');
+}
+
+function menuSettimanale(mode, q, noZ, F) {
   const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
   const FR = [['Mela', 'Pera'], ['Pera', 'Mela'], ['Mela', 'Ananas fresco'], ['Pera', 'Uva'], ['Mela', 'Fragole'], ['Pera', 'Mela'], ['Ananas fresco', 'Mela']];
   const CONT = ['insalata mista', 'finocchi', 'zucchine grigliate', 'carote alla julienne', 'cetrioli e lattuga', 'cavolfiore lessato', 'insalata di lattuga e carote'];
@@ -1202,7 +1223,7 @@ function menuSettimanale(mode, q, noZ) {
   }
 
   let sumP = 0, sumK = 0;
-  const html = giorni.map((righe, i) => {
+  const html = giorni.map(x => adattaRighe5(x, F)).map((righe, i) => {
     const t = totaliPiano(righe);
     sumP += t.p; sumK += t.k;
     let prev = '';
@@ -1220,74 +1241,8 @@ function menuSettimanale(mode, q, noZ) {
 }
 
 // ------------------------------------------------------------
-// SCHEMA QUANTITÀ — DIETA NORMALE (Setting 1)
+// RENDER DEL MENÙ SETTIMANALE
 // ------------------------------------------------------------
-// Alimenti comuni aggiuntivi (valori medi per 100 g, CREA/INRAN; legumi = peso a secco)
-Object.assign(ALIM, {
-  latte:      { p: 3.3,  k: 46 },    // latte parzialmente scremato
-  yogurt:     { p: 3.8,  k: 66 },    // yogurt bianco intero
-  parm:       { p: 33,   k: 392 },   // Parmigiano Reggiano
-  mozz:       { p: 18.7, k: 253 },   // mozzarella di vacca
-  lenticchie: { p: 22.7, k: 291 },   // lenticchie secche
-  secca:      { p: 17,   k: 650 }    // frutta secca (noci/mandorle), valore medio
-});
-// Prodotti commerciali con valori da etichetta per 100 g (consultati online, ottobre 2026)
-const COMM = {
-  pasta:    { p: 12.8, k: 359, nome: 'Pasta di semola – Barilla Spaghetti n.5 (o formato equivalente)', sale: '0,01 g' },
-  fette:    { p: 12,   k: 391, nome: 'Fette biscottate – Mulino Bianco (Dorate / Rigate)',              sale: '1,4 g' },
-  biscotto: { p: 6,    k: 482, nome: 'Biscotti – Mulino Bianco Macine',                                 sale: '0,8 g' }
-};
-
-function pianoStandard(peso, gkg, noZ, kcalTarget, mode) {
-  const C = mode === 'commerciali';
-  const T = { pasta: C ? COMM.pasta : ALIM.pasta, fette: C ? COMM.fette : ALIM.fette };
-  const P = peso * gkg;
-  const dolce = noZ ? 0 : 20, olio1 = 15, olio2 = 20;
-  const fissi = [['latte', 200], ['yogurt', 125], ['verdura', 300], ['frutta', 300], ['secca', 20], ['parm', 10], ['dolce', dolce], ['olio', olio1 + olio2]];
-  let fixP = 0, fixK = 0;
-  fissi.forEach(([k, g]) => { fixP += g * ALIM[k].p / 100; fixK += g * ALIM[k].k / 100; });
-  const base = { pasta: 90, pane: 80, fette: 35 };
-  const kB = base.pasta * T.pasta.k / 100 + base.pane * ALIM.pane.k / 100 + base.fette * T.fette.k / 100;
-  let f = 1, carne = 0, kN = 0;
-  for (let i = 0; i < 6; i++) {
-    const cP = f * (base.pasta * T.pasta.p / 100 + base.pane * ALIM.pane.p / 100 + base.fette * T.fette.p / 100);
-    carne = Math.min(200, Math.max(60, (P - fixP - cP) / (ALIM.carne.p / 100)));
-    kN = fixK + carne * ALIM.carne.k / 100;
-    f = Math.min(1.25, Math.max(0.6, (kcalTarget - kN) / kB));
-  }
-  // energia residua (oltre il massimo di cereali): coperta con olio extravergine a cena (max +25 g)
-  const deficit = kcalTarget - (kN + f * kB);
-  const olioExtra = deficit > 0 ? Math.min(25, r5(deficit / (ALIM.olio.k / 100))) : 0;
-  const olio2x = olio2 + olioExtra;
-  const pasta = Math.max(50, r10(base.pasta * f)), pane = r5(base.pane * f), fette = r5(base.fette * f), c = r5(carne);
-  const righe = [
-    ['Colazione', 'Latte parzialmente scremato (con caffè o orzo)', 200, ALIM, 'latte'],
-    ['Colazione', C ? T.fette.nome : 'Fette biscottate', fette, C ? COMM : ALIM, 'fette'],
-    ['Colazione', 'Marmellata o miele', dolce, ALIM, 'dolce'],
-    ['Spuntino', 'Frutta fresca (1 porzione)', 150, ALIM, 'frutta'],
-    ['Pranzo', (C ? 'Pasta di semola (Barilla)' : 'Pasta') + ', peso a crudo', pasta, C ? COMM : ALIM, 'pasta'],
-    ['Pranzo', 'Parmigiano Reggiano grattugiato', 10, ALIM, 'parm'],
-    ['Pranzo', 'Verdura', 150, ALIM, 'verdura'],
-    ['Pranzo', 'Olio extravergine d\'oliva (circa 1 cucchiaio)', olio1, ALIM, 'olio'],
-    ['Merenda', 'Yogurt bianco intero (1 vasetto)', 125, ALIM, 'yogurt'],
-    ['Merenda', 'Frutta secca (noci o mandorle, circa 3–4 noci)', 20, ALIM, 'secca'],
-    ['Cena', 'Carne o pesce magro (peso a crudo, senza scarti)', c, ALIM, 'carne'],
-    ['Cena', 'Pane', pane, ALIM, 'pane'],
-    ['Cena', 'Verdura', 150, ALIM, 'verdura'],
-    ['Cena', 'Olio extravergine d\'oliva (circa 2–3 cucchiai)', olio2x, ALIM, 'olio'],
-    ['Cena', 'Frutta fresca (1 porzione)', 150, ALIM, 'frutta']
-  ].filter(r => r[2] > 0);
-  const scambi = [];
-  scambi.push(`Al posto della pasta: <strong>riso ${r5(pasta * T.pasta.k / ALIM.riso.k)} g</strong> (peso a crudo).`);
-  const prot = c * ALIM.carne.p / 100;
-  const uova = Math.round(prot / (50 * ALIM.uovo.p / 100) * 2) / 2;
-  scambi.push(`Al posto di ${c} g di carne (cena): <strong>pesce magro ${r5(c * ALIM.carne.p / ALIM.pesce.p)} g</strong>` +
-    (uova >= 1 && uova <= 3 ? `, oppure <strong>${String(uova).replace('.', ',')} uova</strong>` : '') +
-    `, oppure <strong>lenticchie secche ${r5(prot / (ALIM.lenticchie.p / 100))} g</strong> (peso a secco), oppure <strong>mozzarella ${r5(prot / (ALIM.mozz.p / 100))} g</strong>.`);
-  return { righe, scambi, prodotti: C ? [COMM.pasta, COMM.fette, COMM.biscotto] : [],
-           q: { pasta, pane, fette, c, latte: 200, yog: 125, verd: 150, olio1, olio2: olio2x, dolce, frutta: 150, secca: 20, parm: 10 } };
-}
-
 function buildMenuHtml(giorni, GIORNI) {
   let sumP = 0, sumK = 0, sumC = 0, sumN = 0;
   const html = giorni.map((righe, i) => {
@@ -1307,218 +1262,172 @@ function buildMenuHtml(giorni, GIORNI) {
   return { html, mediaP: sumP / 7, mediaK: sumK / 7, mediaC: sumC / 7, mediaN: sumN / 7 };
 }
 
-function menuStandard(mode, q, noZ) {
-  const C = mode === 'commerciali';
-  const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
-  const F1 = ['Mela', 'Pera', 'Arancia', 'Mela', 'Kiwi', 'Pera', 'Mandarini'];
-  const F2 = ['Pera', 'Arancia', 'Mela', 'Pera', 'Mela', 'Banana', 'Mela'];
-  const CTRL = ['Zucchine grigliate', 'Insalata mista', 'Broccoli al vapore', 'Pomodori e lattuga', 'Peperoni alla griglia', 'Fagiolini lessi', 'Melanzane grigliate'];
-  const pranzi = [
-    ['Spaghetti al pomodoro e basilico', 'pasta', 'Insalata mista', true],
-    ['Risotto alle zucchine', 'riso', 'Carote alla julienne', true],
-    ['Penne all\'arrabbiata', 'pasta', 'Finocchi crudi', false],
-    ['Fusilli con zucchine e pomodorini', 'pasta', 'Spinaci saltati in padella', true],
-    ['Spaghetti aglio, olio e peperoncino', 'pasta', 'Insalata di lattuga e pomodori', false],
-    ['Risotto alle verdure di stagione', 'riso', 'Cavolfiore lessato', true],
-    ['Pasta alla Norma (melanzane e pomodoro)', 'pasta', 'Insalata di rucola', true]
-  ];
-  const cene = ['pollo', 'pesce', 'lenticchie', 'uova', 'pesce', 'mozzarella', 'vitello'];
-  const T = { pasta: C ? COMM.pasta : ALIM.pasta, fette: C ? COMM.fette : ALIM.fette };
-  const riso = r5(q.pasta * T.pasta.k / ALIM.riso.k);
-  const kFette = q.fette * T.fette.k / 100;
-  const biscG = r5(kFette / (COMM.biscotto.k / 100));
-  const cornG = r5(kFette / (ALIM.cornetto.k / 100));
-  const prot = q.c * ALIM.carne.p / 100;
-  const giorni = GIORNI.map(() => []);
-  const add = (i, pasto, voce, g, tab, key, qtxt) => { if (g > 0) giorni[i].push([pasto, voce, g, tab, key, qtxt]); };
-  const secondo = (tipo, i) => {
-    if (tipo === 'pesce') return [i === 1 ? 'Filetto di merluzzo al forno con limone e prezzemolo' : 'Orata al forno con limone e rosmarino', r5(q.c * ALIM.carne.p / ALIM.pesce.p), ALIM, 'pesce'];
-    if (tipo === 'lenticchie') { const g = r5(prot / (ALIM.lenticchie.p / 100)); return ['Zuppa di lenticchie con sedano e carote', g, ALIM, 'lenticchie', `${g} g (peso a secco)`]; }
-    if (tipo === 'mozzarella') return ['Mozzarella con pomodori e basilico', r5(prot / (ALIM.mozz.p / 100)), ALIM, 'mozz'];
-    if (tipo === 'uova') {
-      const protE = 50 * ALIM.uovo.p / 100, n = Math.round(prot / protE);
-      if (n >= 2 && n <= 3) return ['Frittata in padella antiaderente, con zucchine', n * 50, ALIM, 'uovo', `${n} ${n === 1 ? 'uovo' : 'uova'} (≈ ${n * 50} g)`];
-      return ['Fettine di tacchino al limone', q.c, ALIM, 'carne'];
-    }
-    const nomi = { pollo: 'Petto di pollo ai ferri con limone e rosmarino', vitello: 'Vitello magro alla piastra' };
-    return [nomi[tipo], q.c, ALIM, 'carne'];
+
+
+// ============================================================
+// v2.5 — COMORBILITÀ, PESO DI RIFERIMENTO, CUCCHIAI
+// Le condizioni associate (modificatori e opzioni «con diabete / con insufficienza renale…»)
+// agiscono su alimenti, grammature e menù, non solo sul testo.
+// ============================================================
+function comorb() {
+  const s = selectedOptions, m = activeModifiers, n = currentSetting;
+  const has = (...a) => a.some(x => s.has(x));
+  const dm = n === 3 || m.has('diabetico') || has('sc_dm', 'cv_dm', 'dislip_dm', 'obesita_dm');
+  return {
+    dm,
+    na: n === 4 || n === 10 || m.has('iposodico') || has('cv_ipert', 'ascite_epatica'),
+    ckd: n !== 5 && (m.has('ckd') || has('sc_ckd', 'obesita_ckd')),
+    iper: m.has('ipercalorico'),
+    integrali: dm && ![2, 5, 7, 8].includes(n)   // cereali raffinati se consistenza modificata / basso residuo / malnutrizione / CKD
   };
-  for (let i = 0; i < 7; i++) {
-    add(i, 'Colazione', 'Latte parzialmente scremato (con caffè o orzo)', q.latte, ALIM, 'latte');
-    if (!noZ && (i === 1 || i === 5)) {
-      if (C) add(i, 'Colazione', 'Biscotti Mulino Bianco Macine, al posto di fette biscottate e marmellata', biscG, COMM, 'biscotto');
-      else add(i, 'Colazione', 'Cornetto semplice (vuoto), al posto di fette biscottate e marmellata', cornG, ALIM, 'cornetto');
-    } else {
-      add(i, 'Colazione', C ? COMM.fette.nome : 'Fette biscottate', q.fette, C ? COMM : ALIM, 'fette');
-      add(i, 'Colazione', 'Marmellata o miele', q.dolce, ALIM, 'dolce');
-    }
-    add(i, 'Spuntino', F1[i], q.frutta, ALIM, 'frutta');
-    const [piatto, cer, verd, parm] = pranzi[i];
-    if (cer === 'riso') add(i, 'Pranzo', `${piatto} (riso a crudo)`, riso, ALIM, 'riso');
-    else add(i, 'Pranzo', `${piatto} (${C ? 'pasta Barilla' : 'pasta'} a crudo)`, q.pasta, C ? COMM : ALIM, 'pasta');
-    if (parm) add(i, 'Pranzo', 'Parmigiano Reggiano grattugiato', q.parm, ALIM, 'parm');
-    add(i, 'Pranzo', `Verdura: ${verd}`, q.verd, ALIM, 'verdura');
-    add(i, 'Pranzo', 'Olio extravergine d\'oliva a crudo', q.olio1, ALIM, 'olio');
-    add(i, 'Merenda', 'Yogurt bianco intero (1 vasetto)', q.yog, ALIM, 'yogurt');
-    add(i, 'Merenda', 'Frutta secca (noci o mandorle)', q.secca, ALIM, 'secca');
-    const s = secondo(cene[i], i);
-    add(i, 'Cena', s[0], s[1], s[2], s[3], s[4]);
-    add(i, 'Cena', 'Pane', q.pane, ALIM, 'pane');
-    add(i, 'Cena', `Contorno: ${CTRL[i]}`, q.verd, ALIM, 'verdura');
-    add(i, 'Cena', 'Olio extravergine d\'oliva a crudo', q.olio2, ALIM, 'olio');
-    add(i, 'Cena', F2[i], q.frutta, ALIM, 'frutta');
-  }
-  return buildMenuHtml(giorni, GIORNI);
 }
-
-
-// ------------------------------------------------------------
-// SCHEMA QUANTITÀ — DIETA IPERCALORICA-IPERPROTEICA (Setting 2)
-// ------------------------------------------------------------
-Object.assign(ALIM, {
-  latteI: { p: 3.3, k: 64 }    // latte intero (valori medi CREA/INRAN)
-});
-// Integratori nutrizionali orali (ONS): valori da etichetta per 100 ml (consultati online, ottobre 2026)
-COMM.ons = { p: 9, k: 150, nome: 'Integratore nutrizionale orale – Fortimel Protein 200 ml (Nutricia): 300 kcal e 18 g di proteine per bottiglia', sale: '—', ml: true };
-COMM.onsEn = { p: 6, k: 150, nome: 'Alternativa: Fortimel Energy 200 ml (Nutricia): 300 kcal e 12 g di proteine per bottiglia', sale: '—', ml: true };
-
-function pianoIper(peso, gkg, noZ, kcalTarget, mode) {
-  const C = mode === 'commerciali';
-  const T = { pasta: C ? COMM.pasta : ALIM.pasta, fette: C ? COMM.fette : ALIM.fette };
-  const nONS = C ? (gkg >= 1.5 ? 2 : 1) : 0;
-  const P = peso * gkg;
-  const dolce = noZ ? 0 : 20, olio1 = 20, olio2 = 20;
-  // quote fisse giornaliere (g): latte intero colazione 200 + sera 150, frutta 2×150, verdura 2×150, parmigiano 15
-  const fissi = [['latteI', 200], ['frutta', 300], ['verdura', 300], ['parm', 15], ['dolce', dolce], ['olio', olio1 + olio2]];
-  if (nONS === 0) { fissi.push(['yogurt', 125], ['secca', 30], ['latteI', 150]); }
-  else {
-    fissi.push(['secca', 30]);
-    if (nONS === 1) fissi.push(['latteI', 150]);
-  }
-  let fixP = 0, fixK = 0;
-  fissi.forEach(([k, g]) => { fixP += g * ALIM[k].p / 100; fixK += g * ALIM[k].k / 100; });
-  fixP += nONS * 200 * COMM.ons.p / 100; fixK += nONS * 200 * COMM.ons.k / 100;
-  const base = { pasta: 90, pane: 80, fette: 40 };
-  const kB = base.pasta * T.pasta.k / 100 + base.pane * ALIM.pane.k / 100 + base.fette * T.fette.k / 100;
-  let f = 1, rTot = 60, kN = 0;
-  for (let i = 0; i < 6; i++) {
-    const cP = f * (base.pasta * T.pasta.p / 100 + base.pane * ALIM.pane.p / 100 + base.fette * T.fette.p / 100);
-    rTot = Math.min(300, Math.max(60, (P - fixP - cP) / (ALIM.carne.p / 100)));
-    kN = fixK + rTot * ALIM.carne.k / 100;
-    f = Math.min(1.5, Math.max(0.6, (kcalTarget - kN) / kB));
-  }
-  // se la quota proteica da secondi è alta, viene divisa tra pranzo (40%) e cena (60%)
-  const cena = rTot > 130 ? r5(rTot * 0.6) : r5(rTot);
-  const pranzoP = rTot > 130 ? r5(rTot * 0.4) : 0;
-  const deficit = kcalTarget - (kN + f * kB);
-  const olioExtra = deficit > 0 ? Math.min(30, r5(deficit / (ALIM.olio.k / 100))) : 0;
-  const o1 = olio1 + Math.round(olioExtra / 2 / 5) * 5, o2 = olio2 + olioExtra - Math.round(olioExtra / 2 / 5) * 5;
-  const pasta = Math.max(50, r10(base.pasta * f)), pane = r5(base.pane * f), fette = r5(base.fette * f);
-  const righe = [
-    ['Colazione', 'Latte intero (con caffè o orzo)', 200, ALIM, 'latteI'],
-    ['Colazione', C ? T.fette.nome : 'Fette biscottate', fette, C ? COMM : ALIM, 'fette'],
-    ['Colazione', 'Marmellata o miele', dolce, ALIM, 'dolce'],
-    ['Spuntino', 'Frutta fresca (1 porzione)', 150, ALIM, 'frutta'],
-    ['Spuntino', 'Frutta secca (noci o mandorle, circa 6–8 noci)', 30, ALIM, 'secca'],
-    ['Pranzo', (C ? 'Pasta di semola (Barilla)' : 'Pasta') + ', peso a crudo', pasta, C ? COMM : ALIM, 'pasta'],
-    ['Pranzo', 'Parmigiano Reggiano grattugiato', 15, ALIM, 'parm'],
-    ['Pranzo', 'Verdura', 150, ALIM, 'verdura'],
-    ['Pranzo', 'Olio extravergine d\'oliva a crudo', o1, ALIM, 'olio']
-  ];
-  if (pranzoP > 0) righe.push(['Pranzo', 'Secondo proteico (uova, pesce, legumi o formaggio; peso equivalente in carne)', pranzoP, ALIM, 'carne']);
-  if (nONS > 0) righe.push(['Merenda', 'Integratore orale Fortimel Protein (1 bottiglia da 200 ml)', 200, COMM, 'ons', '200 ml']);
-  else righe.push(['Merenda', 'Yogurt intero (1 vasetto)', 125, ALIM, 'yogurt']);
-  righe.push(['Cena', 'Carne o pesce magro (peso a crudo, senza scarti)', cena, ALIM, 'carne']);
-  righe.push(['Cena', 'Pane', pane, ALIM, 'pane']);
-  righe.push(['Cena', 'Verdura', 150, ALIM, 'verdura']);
-  righe.push(['Cena', 'Olio extravergine d\'oliva a crudo', o2, ALIM, 'olio']);
-  righe.push(['Cena', 'Frutta fresca (1 porzione)', 150, ALIM, 'frutta']);
-  if (nONS === 2) righe.push(['Spuntino serale', 'Integratore orale Fortimel Protein (1 bottiglia da 200 ml)', 200, COMM, 'ons', '200 ml']);
-  else righe.push(['Spuntino serale', 'Latte intero caldo', 150, ALIM, 'latteI']);
-  const righeF = righe.filter(r => r[2] > 0);
-  const scambi = [];
-  scambi.push(`Al posto della pasta: <strong>riso ${r5(pasta * T.pasta.k / ALIM.riso.k)} g</strong> (peso a crudo).`);
-  const prot = cena * ALIM.carne.p / 100;
-  const uova = Math.round(prot / (50 * ALIM.uovo.p / 100) * 2) / 2;
-  scambi.push(`Al posto di ${cena} g di carne (cena): <strong>pesce magro ${r5(cena * ALIM.carne.p / ALIM.pesce.p)} g</strong>` +
-    (uova >= 1 && uova <= 4 ? `, oppure <strong>${String(uova).replace('.', ',')} uova</strong>` : '') +
-    `, oppure <strong>lenticchie secche ${r5(prot / (ALIM.lenticchie.p / 100))} g</strong> (peso a secco), oppure <strong>mozzarella ${r5(prot / (ALIM.mozz.p / 100))} g</strong>.`);
-  scambi.push('<strong>Per arricchire senza aumentare le porzioni:</strong> aggiunga un cucchiaio di olio a ogni piatto, formaggio grattugiato nelle minestre e nei risotti, latte intero al posto dell\'acqua nelle creme di verdura, un uovo sodo o strapazzato nel pasto.');
-  return { righe: righeF, scambi, prodotti: C ? [COMM.pasta, COMM.fette, COMM.biscotto, COMM.ons, COMM.onsEn] : [],
-           q: { pasta, pane, fette, c: cena, pranzoP, nONS, latte: 200, verd: 150, o1, o2, dolce, frutta: 150, secca: 30, parm: 15 } };
+function pesoBMI25(alt) { return 25 * Math.pow(alt / 100, 2); }
+function bmiDi(peso, alt) { return peso && alt ? peso / Math.pow(alt / 100, 2) : null; }
+// Peso di riferimento: se BMI >= 30 peso aggiustato = peso a BMI 25 + 25% dell'eccesso; altrimenti peso reale
+function pesoRif(peso, alt) {
+  const b = bmiDi(peso, alt);
+  if (!b || b < 30) return peso;
+  const id = pesoBMI25(alt);
+  return id + 0.25 * (peso - id);
 }
-
-function menuIper(mode, q, noZ) {
-  const C = mode === 'commerciali';
-  const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
-  const F1 = ['Mela', 'Pera', 'Arancia', 'Mela', 'Kiwi', 'Pera', 'Mandarini'];
-  const F2 = ['Pera', 'Arancia', 'Mela', 'Pera', 'Mela', 'Banana', 'Mela'];
-  const CTRL = ['Zucchine grigliate', 'Insalata mista', 'Broccoli al vapore', 'Pomodori e lattuga', 'Peperoni alla griglia', 'Fagiolini lessi', 'Melanzane grigliate'];
-  const pranzi = [
-    ['Spaghetti al pomodoro e basilico', 'pasta', 'Insalata mista'],
-    ['Risotto alle zucchine mantecato con parmigiano', 'riso', 'Carote alla julienne'],
-    ['Penne al sugo di verdure', 'pasta', 'Finocchi crudi'],
-    ['Fusilli con zucchine e pomodorini', 'pasta', 'Spinaci saltati in padella'],
-    ['Pasta e fagiolini al pomodoro', 'pasta', 'Insalata di lattuga e pomodori'],
-    ['Risotto alle verdure di stagione', 'riso', 'Cavolfiore lessato'],
-    ['Pasta alla Norma (melanzane e pomodoro)', 'pasta', 'Insalata di rucola']
-  ];
-  const cene = ['pollo', 'pesce', 'lenticchie', 'uova', 'pesce', 'mozzarella', 'vitello'];
-  const pranziProt = ['uova', 'lenticchie', 'pesce', 'mozzarella', 'lenticchie', 'uova', 'pesce'];
-  const T = { pasta: C ? COMM.pasta : ALIM.pasta, fette: C ? COMM.fette : ALIM.fette };
-  const riso = r5(q.pasta * T.pasta.k / ALIM.riso.k);
-  const kFette = q.fette * T.fette.k / 100;
-  const biscG = r5(kFette / (COMM.biscotto.k / 100));
-  const cornG = r5(kFette / (ALIM.cornetto.k / 100));
-  const giorni = GIORNI.map(() => []);
-  const add = (i, pasto, voce, g, tab, key, qtxt) => { if (g > 0) giorni[i].push([pasto, voce, g, tab, key, qtxt]); };
-  const secondo = (tipo, i, gEq, pranzo) => {
-    const prot = gEq * ALIM.carne.p / 100;
-    if (tipo === 'pesce') return [pranzo ? 'Filetto di merluzzo al forno con limone' : (i === 1 ? 'Filetto di merluzzo al forno con limone e prezzemolo' : 'Orata al forno con limone e rosmarino'), r5(gEq * ALIM.carne.p / ALIM.pesce.p), ALIM, 'pesce'];
-    if (tipo === 'lenticchie') { const g = r5(prot / (ALIM.lenticchie.p / 100)); return [pranzo ? 'Lenticchie in umido con sedano e carote' : 'Zuppa di lenticchie con sedano e carote', g, ALIM, 'lenticchie', `${g} g (peso a secco)`]; }
-    if (tipo === 'mozzarella') return ['Mozzarella con pomodori e basilico', r5(prot / (ALIM.mozz.p / 100)), ALIM, 'mozz'];
-    if (tipo === 'uova') {
-      const n = Math.round(prot / (50 * ALIM.uovo.p / 100));
-      if (n >= 2 && n <= 4) return [pranzo ? 'Uova strapazzate con spinaci' : 'Frittata in padella antiaderente, con zucchine', n * 50, ALIM, 'uovo', `${n} uova (≈ ${n * 50} g)`];
-      return ['Fettine di tacchino al limone', gEq, ALIM, 'carne'];
+function pesoCalcolo(peso, alt, n) {
+  if (n === 9) return alt ? Math.min(peso, pesoBMI25(alt)) : peso;
+  return pesoRif(peso, alt);
+}
+function fmtN(x) { return String(x).replace('.', ','); }
+// 1 cucchiaio = 10 g di olio, ovunque
+function txtOlio(g) {
+  const h = Math.round(g / 5) / 2, i = Math.floor(h), mezzo = h > i;
+  return `${g} g (≈ ${i || ''}${mezzo ? '½' : ''} ${h > 1 ? 'cucchiai' : 'cucchiaio'})`;
+}
+// Condizioni per cui lo schema automatico non è sicuro: viene sospeso con spiegazione
+function schemaSospeso() {
+  const m = activeModifiers, n = currentSetting, s = selectedOptions, r = [];
+  const vai = (k, nome) => `scegliere il <strong>Setting ${k} (${nome})</strong> come principale e aggiungere le altre condizioni come modificatori`;
+  if (m.has('disfagia')) r.push('<strong>Disfagia:</strong> il menù di questo setting contiene cibi non sicuri (pane, frutta secca, verdure crude); ' + vai(7, 'Consistenza Modificata') + '.');
+  if (m.has('gi_basso_residuo')) r.push('<strong>Basso residuo:</strong> ' + (n === 7 ? 'associato alla consistenza modificata, il menù va definito con il dietista.' : 'il menù di questo setting contiene verdure crude, legumi o cereali integrali; ' + vai(8, 'Basso Residuo') + '.'));
+  if (m.has('epatico') || (n === 4 && s.has('ascite'))) r.push('<strong>Epatopatia / cirrosi:</strong> ' + (n === 7 || n === 8 ? 'energia, proteine e spuntino serale vanno definiti con il dietista.' : 'servono più energia, più proteine e lo spuntino serale; ' + vai(6, 'Epatopatia') + '.'));
+  if ((n === 2 || n === 6) && comorb().ckd) r.push('<strong>Nefropatia con ' + (n === 2 ? 'malnutrizione' : 'cirrosi') + ':</strong> i target proteici sono opposti; la quota va decisa dal medico con il nefrologo e il dietista.');
+  return r;
+}
+// Quote proteiche selezionabili in base alle condizioni associate
+function syncPlanUI() {
+  const cfg = PLAN_CFG[currentSetting];
+  if (!cfg) return;
+  const F = comorb(), sel = document.getElementById('plan_gkg');
+  let opts = cfg.gkg, def = cfg.gkgDef[planMode] || cfg.gkgDef.comuni;
+  if (F.ckd || currentSetting === 5) {
+    if (F.dm) { opts = ['0.8']; def = '0.8'; }
+    else if (F.ckd) { opts = ['0.6', '0.7', '0.8']; def = '0.8'; }
+  } else if (F.iper && !opts.every(v => +v >= 1.2)) { opts = ['1.2', '1.5']; def = '1.2'; }
+  const key = opts.join();
+  if (sel.dataset.key !== key || !sel.value) {
+    const old = sel.dataset.key ? sel.value : '';
+    sel.innerHTML = opts.map(v => `<option value="${v}">${fmtN(v)}</option>`).join('');
+    sel.value = sel.dataset.ripristina !== '1' && opts.includes(old) ? old : def;
+    // al ritorno alle opzioni del setting si ripristina il valore predefinito
+    sel.dataset.ripristina = opts === cfg.gkg ? '' : '1';
+    sel.dataset.key = key;
+  }
+  const nz = document.getElementById('plan_nozucc'), fix = !!cfg.nozFixed || F.dm;
+  if (fix && nz.dataset.fixed !== '1') { nz.dataset.prima = nz.checked ? '1' : ''; nz.checked = true; nz.disabled = true; nz.dataset.fixed = '1'; }
+  else if (!fix && nz.dataset.fixed === '1') { nz.checked = nz.dataset.prima === '1'; nz.disabled = false; nz.dataset.fixed = ''; }
+}
+// Adatta le voci dello schema alle condizioni associate
+function adattaItems(items, F, kcal) {
+  const magro = [1, 2, 3, 11, 12].includes(currentSetting) && kcal < (currentSetting === 2 ? 1900 : 1500);   // piani a basse calorie: meno condimenti
+  const nuovoK = k => {
+    if (F.na) {
+      if (/^(c_)?(fette|biscotto|cornetto)/.test(k)) k = /_i$/.test(k) ? 'pane_i_ns' : 'pane_ns';
+      else if (k === 'pane') k = 'pane_ns';
+      else if (k === 'pane_i' || k === 'c_pane_i') k = 'pane_i_ns';
+      else if (k === 'mozz') k = 'carne';
     }
-    const nomi = { pollo: 'Petto di pollo ai ferri con limone e rosmarino', vitello: 'Vitello magro alla piastra' };
-    return [nomi[tipo], gEq, ALIM, 'carne'];
+    if (F.integrali) k = ({ pasta: 'pasta_i', c_pasta: 'c_pasta_i', riso: 'riso_i', pane: 'pane_i', fette: 'fette_i', c_fette: 'c_fette_i', pane_ns: 'pane_i_ns' })[k] || k;
+    return k;
   };
-  for (let i = 0; i < 7; i++) {
-    add(i, 'Colazione', 'Latte intero (con caffè o orzo)', q.latte, ALIM, 'latteI');
-    if (!noZ && (i === 1 || i === 5)) {
-      if (C) add(i, 'Colazione', 'Biscotti Mulino Bianco Macine, al posto di fette biscottate e marmellata', biscG, COMM, 'biscotto');
-      else add(i, 'Colazione', 'Cornetto semplice (vuoto), al posto di fette biscottate e marmellata', cornG, ALIM, 'cornetto');
-    } else {
-      add(i, 'Colazione', C ? COMM.fette.nome : 'Fette biscottate', q.fette, C ? COMM : ALIM, 'fette');
-      add(i, 'Colazione', 'Marmellata o miele', q.dolce, ALIM, 'dolce');
+  const nuovoN = (t, k0, k1) => {
+    if (!t) return t;
+    if (F.na) {
+      t = t.replace(/ mantecato con parmigiano| con parmigiano/g, '');
+      if (k0 === 'mozz') return 'Petto di tacchino ai ferri con limone';
     }
-    add(i, 'Spuntino', F1[i], q.frutta, ALIM, 'frutta');
-    add(i, 'Spuntino', 'Frutta secca (noci o mandorle)', q.secca, ALIM, 'secca');
-    const [piatto, cer, verd] = pranzi[i];
-    if (cer === 'riso') add(i, 'Pranzo', `${piatto} (riso a crudo)`, riso, ALIM, 'riso');
-    else add(i, 'Pranzo', `${piatto} (${C ? 'pasta Barilla' : 'pasta'} a crudo)`, q.pasta, C ? COMM : ALIM, 'pasta');
-    add(i, 'Pranzo', 'Parmigiano Reggiano grattugiato', q.parm, ALIM, 'parm');
-    if (q.pranzoP > 0) { const s = secondo(pranziProt[i], i, q.pranzoP, true); add(i, 'Pranzo', s[0], s[1], s[2], s[3], s[4]); }
-    add(i, 'Pranzo', `Verdura: ${verd}`, q.verd, ALIM, 'verdura');
-    add(i, 'Pranzo', 'Olio extravergine d\'oliva a crudo', q.o1, ALIM, 'olio');
-    if (q.nONS > 0) add(i, 'Merenda', 'Integratore orale Fortimel Protein (1 bottiglia, da bere a piccoli sorsi)', 200, COMM, 'ons', '200 ml');
-    else add(i, 'Merenda', 'Yogurt intero (1 vasetto)', 125, ALIM, 'yogurt');
-    const s = secondo(cene[i], i, q.c, false);
-    add(i, 'Cena', s[0], s[1], s[2], s[3], s[4]);
-    add(i, 'Cena', 'Pane', q.pane, ALIM, 'pane');
-    add(i, 'Cena', `Contorno: ${CTRL[i]}`, q.verd, ALIM, 'verdura');
-    add(i, 'Cena', 'Olio extravergine d\'oliva a crudo', q.o2, ALIM, 'olio');
-    add(i, 'Cena', F2[i], q.frutta, ALIM, 'frutta');
-    if (q.nONS === 2) add(i, 'Spuntino serale', 'Integratore orale Fortimel Protein (1 bottiglia)', 200, COMM, 'ons', '200 ml');
-    else add(i, 'Spuntino serale', 'Latte intero caldo', 150, ALIM, 'latteI');
+    if (k0 === k1) return t;
+    if (k1 === 'pane_ns' || k1 === 'pane_i_ns') {
+      const int = k1 === 'pane_i_ns' ? ' integrale' : '';
+      return `Pane${int} senza sale (tipo toscano)` + (/fette|biscotto|cornetto/.test(k0) || /tostato/.test(t) ? ' tostato' : '') + (/serale/.test(t) ? ' (spuntino serale, da non saltare)' : '');
+    }
+    if (/integral/i.test(t)) return t;
+    if (/\((pasta Barilla|pasta|riso) a crudo/.test(t)) return t.replace(/\((pasta Barilla|pasta|riso) a crudo/, (_, x) => `(${x} integrale a crudo`);
+    if (/^Pasta di semola Barilla/.test(t)) return t.replace('Pasta di semola Barilla', 'Pasta integrale Barilla');
+    return t.replace(/^(Pasta|Pane|Fette biscottate)/, '$1 integrale').replace('Fette biscottate integrale', 'Fette biscottate integrali');
+  };
+  let out = items.map(it0 => {
+    const it = Object.assign({}, it0), arr = Array.isArray(it.k);
+    const k0s = arr ? it.k : [it.k], k1s = k0s.map(nuovoK);
+    if (Array.isArray(it.n)) it.n = it.n.map((t, i) => nuovoN(t, k0s[i % k0s.length], k1s[i % k1s.length]));
+    else if (arr && k0s.some((k, i) => k !== k1s[i])) it.n = k0s.map((k, i) => nuovoN(it.n, k, k1s[i]));
+    else it.n = nuovoN(it.n, k0s[0], k1s[0]);
+    if (it.pn) it.pn = nuovoN(it.pn, k0s[0], k1s[0]);
+    it.k = arr ? k1s : k1s[0];
+    if (it.pk) it.pk = nuovoK(it.pk);
+    const k = k1s[0];
+    if (F.na && k === 'parm') it.g = 0;
+    if (F.ckd) {   // meno fosforo e proteine fuori dai secondi
+      if (k === 'parm' || /yogurt/.test(k)) it.g = 0;
+      if (/^latte/.test(k)) it.g = Math.min(it.g, 100);
+      if (k === 'secca') { it.g = Math.min(it.g, 10); it.x = 0; }
+    }
+    if (magro && k === 'olio' && it.g > 10) it.g -= 5;
+    if (magro && k === 'secca') it.g = Math.min(it.g, 15);
+    if (F.iper && k === 'olio' && currentSetting !== 6) it.x = (it.x || 0) + 5;
+    return it;
+  }).filter(it => it.cer || it.pr || it.x || (Array.isArray(it.g) ? it.g.some(Boolean) : it.g > 0));
+  // diabete: il pane aggiuntivo è diviso tra pranzo e merenda, per non concentrare i carboidrati
+  if (F.dm) {
+    const p = out.find(it => it.pane2 && it.s === 'Pranzo');
+    if (p) {
+      const tot = p.x; p.x = Math.round(tot * 0.4);
+      let j = -1; out.forEach((it, x) => { if (it.s === 'Merenda') j = x; });
+      if (j < 0) out.forEach((it, x) => { if (it.s === 'Pranzo') j = x; });
+      out.splice(j + 1, 0, Object.assign({}, p, { s: 'Merenda', x: Math.round(tot * 0.5) }));
+    }
   }
-  return buildMenuHtml(giorni, GIORNI);
+  return out;
+}
+function notaAdattamenti(F, n) {
+  const r = [];
+  if (F.dm && n !== 3) r.push('<strong>diabete:</strong> niente zuccheri semplici' + (F.integrali ? ', cereali integrali' : '') + ', carboidrati indicati pasto per pasto');
+  if (F.na && n !== 4 && n !== 10) r.push('<strong>poco sale:</strong> pane senza sale al posto di pane comune e fette biscottate, niente parmigiano né mozzarella, nessun sale aggiunto');
+  if (F.ckd) r.push('<strong>malattia renale (non in dialisi):</strong> proteine ridotte, meno latte e frutta secca, niente yogurt e formaggi. Lo schema <strong>non vale per chi è in dialisi</strong>; se il potassio è alto, legumi, frutta e verdura vanno scelti con il nefrologo');
+  if (F.iper && n !== 2) r.push('<strong>arricchimento:</strong> più energia e proteine');
+  return r.length ? `<p><strong>Adattamenti già applicati allo schema e al menù</strong> — ${r.join('; ')}.</p>` : '';
+}
+// Ripartizione dell'energia attesa (% carboidrati, % grassi)
+const RIPARTO = { 1: [50, 55, 30, 35], 2: [45, 55, 30, 35], 3: [45, 50, 30, 35], 4: [50, 55, 30, 35], 6: [50, 55, 30, 35], 7: [45, 55, 30, 35], 8: [50, 60, 25, 35], 9: [40, 50, 25, 35], 10: [45, 55, 30, 35], 11: [45, 55, 30, 35], 12: [45, 55, 30, 35] };
+function riparto(righe) {
+  let k = 0, c = 0, l = 0;
+  for (const r of righe) { if (!r[3] || !r[4] || !(r[2] > 0)) continue; const o = r[3][r[4]]; if (o.f == null) return null; k += r[2] * o.k / 100; c += r[2] * o.c / 100; l += r[2] * o.f / 100; }
+  return { c: Math.round(c * 4 / k * 100), l: Math.round(l * 9 / k * 100) };
+}
+function testoRiparto(righe, n) {
+  const q = riparto(righe), t = RIPARTO[n];
+  if (!t) return { txt: '', warn: false };
+  if (!q) return { txt: ' Ripartizione carboidrati/grassi non calcolata (integratore orale nello schema).', warn: false };
+  const fuori = [];
+  if (q.c < t[0] - 2 || q.c > t[1] + 2) fuori.push(`carboidrati ${q.c}% (atteso ${t[0]}–${t[1]}%)`);
+  if (q.l < t[2] - 2 || q.l > t[3] + 2) fuori.push(`grassi ${q.l}% (atteso ${t[2]}–${t[3]}%)`);
+  return { txt: ` Energia da carboidrati ≈ ${q.c}%, da grassi ≈ ${q.l}%.` + (fuori.length ? ` ⚠️ Fuori dall'intervallo del setting: ${fuori.join(', ')}.` : ''), warn: fuori.length > 0 };
+}
+function notaPeso(peso, alt, n) {
+  const b = bmiDi(peso, alt);
+  if (!alt) return { txt: ' ⚠️ Altezza non inserita: il BMI non è calcolabile e lo schema usa il peso reale (rischio di sovrastima nell\'obeso).', warn: true };
+  if (b >= 30 && n !== 9) return { txt: ` ⚠️ BMI ${fmtN(b.toFixed(1))}: calcolo sul peso di riferimento (${pesoRif(peso, alt).toFixed(0)} kg), non su quello reale. Se è indicato il calo ponderale usare il Setting 9 (ipocalorica) e aggiungere le altre condizioni come modificatori.`, warn: true };
+  return { txt: '', warn: false };
 }
 
 // ------------------------------------------------------------
-// MOTORE GENERICO SCHEMA QUANTITÀ + MENÙ (Setting 3, 4, 6–12)
+// MOTORE GENERICO SCHEMA QUANTITÀ + MENÙ (tutti i setting tranne il 5)
 // ------------------------------------------------------------
 // Alimenti per 100 g di parte edibile CRUDA (valori medi arrotondati CREA/INRAN; legumi = peso a secco).
 // p = proteine (g), k = kcal, c = carboidrati disponibili (g), na = sodio (mg).
@@ -1531,6 +1440,8 @@ const GA = {
   pane:     { p: 8,    k: 270, c: 58, na: 520 },
   pane_i:   { p: 8,    k: 250, c: 43, na: 480 },
   pane_ns:  { p: 8,    k: 270, c: 58, na: 8 },
+  pane_i_ns:{ p: 8,    k: 250, c: 43, na: 10 },
+  cornetto: { p: 7.2,  k: 411, c: 55, na: 400 },
   fette:    { p: 11,   k: 410, c: 72, na: 560 },
   fette_i:  { p: 14,   k: 387, c: 60, na: 520 },
   semolino: { p: 11,   k: 350, c: 72, na: 5 },
@@ -1564,41 +1475,57 @@ const GA = {
   c_avena:   { p: 12,   k: 376, c: 62,   na: 5,   sale: '—',      nome: 'Fiocchi d\'avena – Quaker' }
 };
 
+// grassi (g/100 g): valori medi arrotondati; per i prodotti c_* stimati dall'energia in etichetta
+Object.entries({ pasta: 1.4, pasta_i: 2.5, riso: 0.4, riso_i: 1.9, pane: 0.4, pane_i: 1.3, pane_ns: 0.4, pane_i_ns: 1.3, cornetto: 18, fette: 6, fette_i: 6, semolino: 0.5, avena: 7, patate: 1, carne: 2.5, pesce: 1, azzurro: 8, uovo: 8.7, legumi: 2, mozz: 19.5, ricotta: 10.9, parm: 28, latte: 1.5, latteI: 3.6, yogurt: 3.9, verdura: 0.2, frutta: 0.2, banana: 0.3, olio: 99.9, secca: 60, dolce: 0 }).forEach(([k, f]) => { GA[k].f = f; });
+Object.keys(GA).filter(k => k.startsWith('c_')).forEach(k => { const o = GA[k]; o.f = Math.max(0, (o.k - 4 * o.p - 4 * o.c) / 9); });
+
 function gaGet(x, i) { return Array.isArray(x) ? x[i] : x; }
 // grammi dell'alimento "key" equivalenti, per proteine, a gEq g di carne
 function gaEq(key, gEq) {
   if (key === 'carne') return gEq;
   const prot = gEq * GA.carne.p / 100;
   if (key === 'uovo') { const n = Math.max(1, Math.min(4, Math.round(prot / (50 * GA.uovo.p / 100)))); return n * 50; }
-  return r5(prot / (GA[key].p / 100));
+  const g = r5(prot / (GA[key].p / 100));
+  return key === 'legumi' ? Math.min(100, g) : g;   // massimo 100 g di legumi secchi per pasto
 }
 function gaTxt(key, g, sl, slu) {
   if (key === 'uovo') { const n = g / 50; return `${n} ${n === 1 ? 'uovo' : 'uova'} (≈ ${g} g)`; }
   if (key === 'legumi') return `${g} g (peso a secco)`;
-  if (sl) return `${g} g (≈ ${Math.max(1, Math.round(g / sl))} ${slu || 'fette'})`;
+  if (key === 'olio') return txtOlio(g);
+  if (sl && /^(c_)?(fette|pane)(_i)?$/.test(key)) return `${g} g (≈ ${Math.max(1, Math.round(g / sl))} ${slu || 'fette'})`;
   return undefined;
 }
-// risolve f (scala cereali), rTot (grammi di carne-equivalente) ed energia residua con olio
+// risolve f (scala cereali) e rTot (grammi di carne-equivalente); l'energia che manca si copre
+// con pane, frutta secca e poco olio (ordine xo), entro il massimo x di ogni voce
 function gaSolve(items, peso, gkg, kcal, cfg) {
-  const P = peso * gkg;
-  let fixP = 0, fixK = 0, kB = 0;
-  const cer = [];
-  items.forEach(it => {
-    const k0 = Array.isArray(it.k) ? it.k[0] : it.k;
-    if (it.cer) { cer.push(it); kB += it.cer * GA[it.ref || k0].k / 100; }
-    else if (!it.pr) { fixP += it.g * GA[k0].p / 100; fixK += it.g * GA[k0].k / 100; }
+  const P = peso * gkg, extra = new Map();
+  const k0 = it => gaGet(it.k, 0);
+  const cer = items.filter(it => it.cer), fissi = items.filter(it => !it.cer && !it.pr);
+  const kB = cer.reduce((a, it) => a + it.cer * GA[it.ref || k0(it)].k / 100, 0);
+  const prShare = items.reduce((a, it) => a + (it.pr || 0), 0) || 1;
+  const calc = () => {
+    let fixP = 0, fixK = 0, f = 1, rTot = 0, kN = 0;
+    fissi.forEach(it => { const g = (gaGet(it.g, 0) || 0) + (extra.get(it) || 0), o = GA[k0(it)]; fixP += g * o.p / 100; fixK += g * o.k / 100; });
+    for (let n = 0; n < 10; n++) {
+      const cP = cer.reduce((a, it) => { const ref = GA[it.ref || k0(it)], o = GA[k0(it)]; return a + it.cer * f * ref.k / o.k * o.p / 100; }, 0);
+      rTot = Math.min(cfg.rMax || 300, Math.max(cfg.rMin || 60, (P - fixP - cP) / (GA.carne.p / 100) / prShare));
+      kN = fixK + rTot * prShare * GA.carne.k / 100;
+      f = Math.min(cfg.fHi || 1.4, Math.max(cfg.fLo || 0.5, (kcal - kN) / kB));
+    }
+    return { f, rTot, deficit: kcal - (kN + f * kB) };
+  };
+  let r = calc();
+  // il pane si aggiunge in due tempi (metà subito, metà alla fine) per tenere in equilibrio carboidrati e grassi
+  const passi = [];
+  fissi.filter(it => it.x).forEach(it => {
+    if (it.pane2) { const m = r5(it.x / 2); passi.push([1, it, m], [9, it, r5(it.x) - m]); }
+    else passi.push([it.xo || 5, it, it.x]);
   });
-  const prShare = items.filter(i => i.pr).reduce((a, i) => a + i.pr, 0);
-  let f = 1, rTot = cfg.rMin || 60, kN = 0;
-  for (let n = 0; n < 8; n++) {
-    const cP = cer.reduce((a, it) => { const k0 = Array.isArray(it.k) ? it.k[0] : it.k; const ref = GA[it.ref || k0], o = GA[k0]; return a + it.cer * f * ref.k / o.k * o.p / 100; }, 0);
-    rTot = Math.min(cfg.rMax || 300, Math.max(cfg.rMin || 60, (P - fixP - cP) / (GA.carne.p / 100) / (prShare || 1)));
-    kN = fixK + rTot * prShare * GA.carne.k / 100;
-    f = Math.min(cfg.fHi || 1.4, Math.max(cfg.fLo || 0.5, (kcal - kN) / kB));
-  }
-  const deficit = kcal - (kN + f * kB);
-  const oilx = deficit > 0 ? Math.min(cfg.oMax || 25, r5(deficit / (GA.olio.k / 100))) : 0;
-  return { f, rTot: r5(rTot), oilx };
+  passi.sort((a, b) => a[0] - b[0]).forEach(([, it, max]) => {
+    const g = Math.min(max, r5(r.deficit / (GA[k0(it)].k / 100)));
+    if (r.deficit > 25 && g > 0) { extra.set(it, (extra.get(it) || 0) + g); r = calc(); }
+  });
+  return { f: r.f, rTot: r5(r.rTot), extra };
 }
 function gaGrams(it, i, ctx, key) {
   if (it.pr) return gaEq(key, r5(ctx.rTot * it.pr));
@@ -1608,7 +1535,7 @@ function gaGrams(it, i, ctx, key) {
     const mul = it.mul ? it.mul[i] : 1;
     return Math.max(mul ? (it.min || 0) : 0, (it.rn === 10 ? r10 : r5)(it.cer * mul * ctx.f * ref.k / o.k));
   }
-  return it.g + (it.oilx ? ctx.oilx : 0);
+  return (gaGet(it.g, i) || 0) + (ctx.extra.get(it) || 0);
 }
 function gaPlan(items, peso, gkg, kcal, cfg) {
   const ctx = gaSolve(items, peso, gkg, kcal, cfg);
@@ -1638,6 +1565,10 @@ function gaMenu(items, ctx) {
 }
 // scambi generici: cereale principale (riga con main:true) e secondo (riga con swap:true)
 function gaScambi(items, ctx, opt) {
+  const F = comorb();
+  opt = Object.assign({}, opt);
+  if (F.integrali && opt.riso === 'riso') { opt.riso = 'riso_i'; opt.risoLabel = 'riso integrale'; }
+  opt.swapKeys = (opt.swapKeys || ['pesce', 'uovo', 'mozz', 'legumi']).filter(k => !(k === 'mozz' && (F.na || F.ckd)));
   const sc = [];
   const m = items.find(i => i.main);
   if (m && opt.riso) {
@@ -1678,45 +1609,55 @@ function renderPlanGen(peso) {
   const sec = document.getElementById('doc-plan-section');
   const hint = document.getElementById('planHint');
   const alt = parseFloat(document.getElementById('altezza').value);
+  const F = comorb();
   const gkg = parseFloat(document.getElementById('plan_gkg').value);
-  const noZ = !!cfg.nozFixed || document.getElementById('plan_nozucc').checked;
+  const noZ = !!cfg.nozFixed || F.dm || document.getElementById('plan_nozucc').checked;
   const C = planMode === 'commerciali';
   const sel = selectedOptions;
-  planShow = { c: !!cfg.showC, na: !!cfg.showNa };
-  const items = cfg.items(C, noZ, sel);
-  const pRif = cfg.pesoFn ? cfg.pesoFn(peso, alt) : peso;
-  const kcalTarget = cfg.kcalFn ? cfg.kcalFn(peso, sel) : cfg.kcalKg * peso;
-  const pl = gaPlan(items, pRif, gkg, kcalTarget, cfg.solver || {});
+  const showC = !!cfg.showC || F.dm, showNa = !!cfg.showNa || F.na;
+  planShow = { c: showC, na: showNa };
+  const pRif = pesoCalcolo(peso, alt, currentSetting), rifDiverso = Math.abs(pRif - peso) > 0.5;
+  const kcalKg = F.iper ? Math.max(32.5, cfg.kcalKg || 0) : cfg.kcalKg;
+  const kcalTarget = cfg.kcalFn ? cfg.kcalFn(peso, sel) : kcalKg * pRif;
+  const items = adattaItems(cfg.items(C, noZ, sel, gkg), F, kcalTarget);
+  const pl = gaPlan(items, pRif, gkg, kcalTarget, Object.assign({}, cfg.solver, F.ckd ? { rMin: 20 } : {}));
   const tot = totaliPiano(pl.righe);
   const pct = Math.round(tot.k / kcalTarget * 100);
   const protStr = tot.p.toFixed(0), kcalStr = Math.round(tot.k / 10) * 10;
-  let msg = `📊 Schema: <strong>${protStr} g</strong> di proteine (${(tot.p / pRif).toFixed(2).replace('.', ',')} g/kg${cfg.pesoFn ? ' di peso di riferimento' : ''}) · <strong>${kcalStr} kcal</strong> (${pct}% di ${Math.round(kcalTarget / 10) * 10} kcal${cfg.kcalNote ? ', ' + cfg.kcalNote : ', punto medio di ' + cfg.rango}).`;
-  if (cfg.showC) msg += ` Carboidrati: <strong>${Math.round(tot.c)} g</strong> (${Math.round(tot.c * 4 / tot.k * 100)}% dell'energia).`;
-  if (cfg.showNa) msg += ` Sodio degli alimenti: <strong>≈ ${Math.round(tot.n / 10) * 10} mg</strong>/die (≈ ${(tot.n * 2.5 / 1000).toFixed(1).replace('.', ',')} g di sale), senza sale aggiunto.`;
+  let msg = `📊 Schema: <strong>${protStr} g</strong> di proteine (${(tot.p / pRif).toFixed(2).replace('.', ',')} g/kg${rifDiverso ? ' di peso di riferimento' : ''}) · <strong>${kcalStr} kcal</strong> (${pct}% di ${Math.round(kcalTarget / 10) * 10} kcal${cfg.kcalNote ? ', ' + cfg.kcalNote : ', punto medio di ' + (F.iper && cfg.kcalKg < 32.5 ? '30–35 kcal/kg' : cfg.rango)}).`;
+  if (showC) msg += ` Carboidrati: <strong>${Math.round(tot.c)} g</strong> (${Math.round(tot.c * 4 / tot.k * 100)}% dell'energia).`;
+  if (showNa) msg += ` Sodio degli alimenti: <strong>≈ ${Math.round(tot.n / 10) * 10} mg</strong>/die (≈ ${(tot.n * 2.5 / 1000).toFixed(1).replace('.', ',')} g di sale), senza sale aggiunto.`;
   let cls = 'alert-box alert-teal';
-  if (pct < 85) { cls = 'alert-box alert-yellow'; msg += ' ⚠️ Energia sotto target anche con il massimo di cereali previsto dallo schema: concordare con il medico o il dietista un aumento delle porzioni o un\'integrazione.'; }
-  else if (pct > 115) { cls = 'alert-box alert-yellow'; msg += ' ⚠️ Energia sopra target (porzioni minime dello schema): ridurre olio o frutta secca se utile.'; }
+  const giallo = o => { if (o.warn) cls = 'alert-box alert-yellow'; msg += o.txt; };
+  giallo(testoRiparto(pl.righe, currentSetting));
+  giallo(notaPeso(peso, alt, currentSetting));
+  if (pct < 90) giallo({ warn: true, txt: bmiDi(peso, alt) >= 25 ? ' ⚠️ Energia sotto il target con le porzioni massime dello schema: in un paziente in sovrappeso può essere appropriato; altrimenti concordare un aumento con il dietista.' : ' ⚠️ Energia sotto il target anche con le porzioni massime dello schema: concordare con il medico o il dietista un aumento delle porzioni o un\'integrazione.' });
+  else if (pct > 115) { cls = 'alert-box alert-yellow'; msg += ' ⚠️ Energia sopra target (porzioni minime dello schema): ridurre frutta secca o pane se utile.'; }
   if (tot.p < 0.9 * pRif * gkg) { cls = 'alert-box alert-yellow'; msg += ' ⚠️ Proteine sotto il target scelto (limite di porzione dei secondi): valutare integratori orali o consulenza dietistica.'; }
+  if (F.ckd && tot.p > 1.1 * pRif * gkg) giallo({ warn: true, txt: ' ⚠️ Proteine sopra il limite renale scelto: valutare prodotti aproteici (Setting 5).' });
+  if (F.ckd) msg += ' ℹ️ Schema valido solo per paziente NON in dialisi.';
+  if (F.dm && F.ckd) msg += ' ℹ️ Diabete con nefropatia: proteine fissate a 0,8 g/kg, senza scendere sotto (ADA 2027).';
+  if (F.na && tot.n > 2000) giallo({ warn: true, txt: ' ⚠️ Sodio degli alimenti sopra 2 g/die.' });
   if (cfg.hintExtra) msg += cfg.hintExtra(tot, pl, sel, peso, pRif);
   hint.className = cls; hint.innerHTML = msg;
 
-  const cols = (cfg.showC ? 1 : 0) + (cfg.showNa ? 1 : 0);
+  const cols = (showC ? 1 : 0) + (showNa ? 1 : 0);
   let prev = '';
   const body = pl.righe.map(r => {
     const first = r[0] !== prev; prev = r[0];
     const o = r[3][r[4]];
     return `<tr><td>${first ? '<strong>' + r[0] + '</strong>' : ''}</td><td>${r[1]}</td><td>${r[5] ? r[5] : r[2] + ' g'}</td>` +
-      (cfg.showC ? `<td>${r[2] * o.c / 100 >= 0.5 ? Math.round(r[2] * o.c / 100) + ' g' : '—'}</td>` : '') +
-      (cfg.showNa ? `<td>${r[2] * o.na / 100 >= 5 ? Math.round(r[2] * o.na / 100 / 5) * 5 + ' mg' : '—'}</td>` : '') + `</tr>`;
+      (showC ? `<td>${r[2] * o.c / 100 >= 0.5 ? Math.round(r[2] * o.c / 100) + ' g' : '—'}</td>` : '') +
+      (showNa ? `<td>${r[2] * o.na / 100 >= 5 ? Math.round(r[2] * o.na / 100 / 5) * 5 + ' mg' : '—'}</td>` : '') + `</tr>`;
   }).join('');
-  let html = `<p>Schema indicativo per un target di circa <strong>${String(gkg).replace('.', ',')} g/kg/die</strong> di proteine, calcolato sul peso di <strong>${pRif.toFixed(0)} kg</strong>${cfg.pesoFn ? ' (peso di riferimento)' : ''}. ` +
+  let html = `<p>Schema indicativo per un target di circa <strong>${String(gkg).replace('.', ',')} g/kg/die</strong> di proteine, calcolato sul peso di <strong>${pRif.toFixed(0)} kg</strong>${rifDiverso ? ` (peso di riferimento; peso reale ${peso} kg)` : ''}. ` +
     `Le quantità si riferiscono agli alimenti <strong>crudi</strong>, al netto di scarti e ossa.</p>` +
-    `<table class="nutrient-table"><thead><tr><th>Pasto</th><th>Alimento</th><th>Quantità</th>${cfg.showC ? '<th>Carboidrati</th>' : ''}${cfg.showNa ? '<th>Sodio</th>' : ''}</tr></thead><tbody>${body}` +
-    `<tr><td colspan="2"><strong>Totale stimato</strong></td><td><strong>≈ ${protStr} g prot. · ≈ ${kcalStr} kcal</strong></td>${cfg.showC ? `<td><strong>≈ ${Math.round(tot.c)} g</strong></td>` : ''}${cfg.showNa ? `<td><strong>≈ ${Math.round(tot.n / 10) * 10} mg</strong></td>` : ''}</tr></tbody></table>`;
-  if (cfg.pastoCho) html += `<p><strong>Carboidrati per pasto:</strong> ` + choPerPasto(pl.righe).map(([n, g]) => `${n} ≈ ${Math.round(g)} g`).join(' · ') + `. Mantenga questa distribuzione ogni giorno, agli stessi orari${sel.has('insulina') ? '; in terapia insulinica la dose per ogni pasto va stabilita dal diabetologo in base a questi grammi di carboidrati, senza modificare le quantità di propria iniziativa' : ''}.</p>`;
+    `<table class="nutrient-table"><thead><tr><th>Pasto</th><th>Alimento</th><th>Quantità</th>${showC ? '<th>Carboidrati</th>' : ''}${showNa ? '<th>Sodio</th>' : ''}</tr></thead><tbody>${body}` +
+    `<tr><td colspan="2"><strong>Totale stimato</strong></td><td><strong>≈ ${protStr} g prot. · ≈ ${kcalStr} kcal</strong></td>${showC ? `<td><strong>≈ ${Math.round(tot.c)} g</strong></td>` : ''}${showNa ? `<td><strong>≈ ${Math.round(tot.n / 10) * 10} mg</strong></td>` : ''}</tr></tbody></table>`;
+  if (cfg.pastoCho || F.dm) html += `<p><strong>Carboidrati per pasto:</strong> ` + choPerPasto(pl.righe).map(([n, g]) => `${n} ≈ ${Math.round(g)} g`).join(' · ') + `. Mantenga questa distribuzione ogni giorno, agli stessi orari${sel.has('insulina') ? '; in terapia insulinica la dose per ogni pasto va stabilita dal diabetologo in base a questi grammi di carboidrati, senza modificare le quantità di propria iniziativa' : ''}.</p>`;
   const scambi = cfg.scambi ? cfg.scambi(items, pl.ctx, sel) : [];
   if (scambi.length) html += `<ul>${scambi.map(s => `<li>${s}</li>`).join('')}</ul>`;
-  html += `<p>Le quantità sono indicative: si adattino all'appetito e all'attività fisica, controllando il peso ogni 1–2 settimane.</p>`;
+  html += `<p>Le quantità sono indicative: si adattino all'appetito e all'attività fisica, controllando il peso ogni 1–2 settimane. Misura dell'olio: 1 cucchiaio = 10 g.</p>` + notaAdattamenti(F, currentSetting);
   if (cfg.note) html += cfg.note(sel, C);
   if (pl.prodotti.length) {
     html += `<p><strong>Prodotti commerciali utilizzati (valori da etichetta, per 100 g di prodotto):</strong></p>` +
@@ -1734,7 +1675,7 @@ function renderPlanGen(peso) {
     const intro = `<p>Menù indicativo su 7 giorni, costruito sulle quote giornaliere sopra riportate (peso <strong>${pRif.toFixed(0)} kg</strong>). I piatti possono essere scambiati tra i giorni; le quantità si riferiscono agli alimenti <strong>crudi</strong>. ` + (cfg.intro ? cfg.intro(sel) : '') + `</p>`;
     document.getElementById('doc-menu-body').innerHTML = intro + m.html;
     document.getElementById('doc-menu-section').style.display = 'block';
-    hint.innerHTML += `<br>🗓️ <a href="#" onclick="document.getElementById('doc-menu-section').scrollIntoView({behavior:'smooth'});return false;"><strong>Vai al menù settimanale ↓</strong></a> — media <strong>${m.mediaP.toFixed(0)} g</strong> di proteine${cfg.showC ? ', <strong>' + Math.round(m.mediaC) + ' g</strong> di carboidrati' : ''}${cfg.showNa ? ', sodio <strong>≈ ' + Math.round(m.mediaN / 10) * 10 + ' mg</strong>' : ''} e <strong>${Math.round(m.mediaK / 10) * 10} kcal</strong> al giorno.`;
+    hint.innerHTML += `<br>🗓️ <a href="#" onclick="document.getElementById('doc-menu-section').scrollIntoView({behavior:'smooth'});return false;"><strong>Vai al menù settimanale ↓</strong></a> — media <strong>${m.mediaP.toFixed(0)} g</strong> di proteine${showC ? ', <strong>' + Math.round(m.mediaC) + ' g</strong> di carboidrati' : ''}${showNa ? ', sodio <strong>≈ ' + Math.round(m.mediaN / 10) * 10 + ' mg</strong>' : ''} e <strong>${Math.round(m.mediaK / 10) * 10} kcal</strong> al giorno.`;
   }
 }
 
@@ -1745,6 +1686,84 @@ function choPerPasto(righe) {
 }
 
 // ------------------------------------------------------------
+// SETTING 1 — DIETA NORMALE  ·  SETTING 2 — IPERCALORICA-IPERPROTEICA
+// ------------------------------------------------------------
+const G12_CENE = ['carne', 'pesce', 'legumi', 'uovo', 'pesce', 'mozz', 'carne'];
+const G12_NCENE = ['Petto di pollo ai ferri con limone e rosmarino', 'Filetto di merluzzo al forno con limone e prezzemolo', 'Zuppa di lenticchie con sedano e carote', 'Frittata in padella antiaderente, con zucchine', 'Orata al forno con limone e rosmarino', 'Mozzarella con pomodori e basilico', 'Vitello magro alla piastra'];
+function g12Colazione(C, noZ, base) {
+  const F = C ? 'c_fette' : 'fette', B = C ? 'c_biscotto' : 'cornetto';
+  const alt = !noZ && !comorb().na;      // cornetto/biscotti due volte a settimana solo se zuccheri e sale non sono limitati
+  const Fn = C ? 'Fette biscottate Mulino Bianco' : 'Fette biscottate', Bn = (C ? 'Biscotti Mulino Bianco Macine' : 'Cornetto semplice (vuoto)') + ', al posto di fette biscottate e marmellata';
+  const g = i => alt && (i === 1 || i === 5), G = [0, 1, 2, 3, 4, 5, 6];
+  return [
+    { s: 'Colazione', pn: Fn, n: G.map(i => g(i) ? Bn : Fn), k: G.map(i => g(i) ? B : F), cer: base, sl: 9, slu: 'fette' },
+    { s: 'Colazione', n: 'Marmellata o miele', k: 'dolce', g: noZ ? 0 : G.map(i => g(i) ? 0 : 20) }
+  ];
+}
+GEN[1] = {
+  sub: '(dieta normale · adulto)', modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
+  gkg: ['0.8', '0.9', '1.0'], gkgDef: { comuni: '0.9', commerciali: '0.9' }, kcalKg: 27.5, rango: '25–30 kcal/kg',
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6 },
+  items(C, noZ) {
+    const P = C ? 'c_pasta' : 'pasta', rk = [P, 'riso', P, P, P, 'riso', P];
+    const pr = ['Spaghetti al pomodoro e basilico', 'Risotto alle zucchine', 'Penne all\'arrabbiata', 'Fusilli con zucchine e pomodorini', 'Spaghetti aglio, olio e peperoncino', 'Risotto alle verdure di stagione', 'Pasta alla Norma (melanzane e pomodoro)'];
+    return [
+      { s: 'Colazione', n: 'Latte parzialmente scremato (con caffè o orzo)', k: 'latte', g: 200 },
+      ...g12Colazione(C, noZ, 40),
+      { s: 'Spuntino', pn: 'Frutta fresca (1 porzione)', n: GF1, k: 'frutta', g: 150 },
+      { s: 'Pranzo', pn: (C ? 'Pasta di semola Barilla' : 'Pasta') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 90, rn: 10, main: true },
+      { s: 'Pranzo', n: 'Parmigiano Reggiano grattugiato', k: 'parm', g: 10 },
+      { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
+      { s: 'Pranzo', n: 'Pane', k: 'pane', g: 0, x: 100, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
+      { s: 'Merenda', pn: 'Yogurt bianco (1 vasetto)', n: 'Yogurt bianco (1 vasetto)', k: 'yogurt', g: 125 },
+      { s: 'Merenda', n: 'Frutta secca (noci o mandorle)', k: 'secca', g: 20, x: 10, xo: 2 },
+      { s: 'Cena', pn: 'Carne o pesce magro (peso a crudo, senza scarti)', pk: 'carne', n: G12_NCENE, k: G12_CENE, pr: 1, swap: true },
+      { s: 'Cena', n: 'Pane', k: 'pane', cer: 80 },
+      { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
+      { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 }
+    ];
+  },
+  scambi: (it, ctx) => gaScambi(it, ctx, { riso: 'riso' }),
+  intro: () => `Condisca con erbe aromatiche, limone e spezie, usando poco sale (preferibilmente iodato). Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.`,
+  note: (sel, C) => C && !comorb().na ? `<p>Le fette biscottate contengono sale (circa 1,4 g per 100 g): in caso di ipertensione o ritenzione idrica preferire il pane senza sale.</p>` : ''
+};
+GEN[2] = {
+  sub: '(dieta ricca di calorie e proteine · ≥65 anni / malnutrizione)', modi: [['comuni', 'Alimenti comuni arricchiti'], ['commerciali', 'Integratori orali (ONS) e prodotti commerciali']],
+  gkg: ['1.2', '1.5', '2.0'], gkgDef: { comuni: '1.2', commerciali: '1.2' }, kcalKg: 32.5, rango: '30–35 kcal/kg',
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 300, fHi: 1.35, fLo: 0.6 },
+  items(C, noZ, sel, gkg) {
+    const nONS = C ? (gkg >= 1.5 ? 2 : 1) : 0;
+    const P = C ? 'c_pasta' : 'pasta', rk = [P, 'riso', P, P, P, 'riso', P];
+    const pr = ['Spaghetti al pomodoro e basilico', 'Risotto alle zucchine mantecato con parmigiano', 'Penne al sugo di verdure', 'Fusilli con zucchine e pomodorini', 'Pasta e fagiolini al pomodoro', 'Risotto alle verdure di stagione', 'Pasta alla Norma (melanzane e pomodoro)'];
+    const ons = s => ({ s, n: 'Integratore orale Fortimel Protein (1 bottiglia da 200 ml, a piccoli sorsi)', k: 'c_ons', g: 200, q: '200 ml' });
+    return [
+      { s: 'Colazione', n: 'Latte intero (con caffè o orzo)', k: 'latteI', g: 200 },
+      ...g12Colazione(C, noZ, 40),
+      { s: 'Spuntino', pn: 'Frutta fresca (1 porzione)', n: GF1, k: 'frutta', g: 150 },
+      { s: 'Spuntino', n: 'Frutta secca (noci o mandorle)', k: 'secca', g: 20, x: 20, xo: 2 },
+      { s: 'Pranzo', pn: (C ? 'Pasta di semola Barilla' : 'Pasta') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 90, rn: 10, main: true },
+      { s: 'Pranzo', n: 'Parmigiano Reggiano grattugiato', k: 'parm', g: 15 },
+      { s: 'Pranzo', pn: 'Secondo proteico (uova, pesce, legumi o formaggio; peso equivalente in carne)', pk: 'carne', n: ['Uova strapazzate con spinaci', 'Lenticchie in umido con sedano e carote', 'Filetto di merluzzo al forno con limone', 'Mozzarella con pomodori e basilico', 'Lenticchie in umido con sedano e carote', 'Uova strapazzate con spinaci', 'Filetto di merluzzo al forno con limone'], k: ['uovo', 'legumi', 'pesce', 'mozz', 'legumi', 'uovo', 'pesce'], pr: 0.4 },
+      { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
+      { s: 'Pranzo', n: 'Pane', k: 'pane', g: 0, x: 100, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20, x: 10, xo: 3 },
+      nONS > 0 ? ons('Merenda') : { s: 'Merenda', n: 'Yogurt intero (1 vasetto)', k: 'yogurt', g: 125 },
+      { s: 'Cena', pn: 'Carne o pesce magro (peso a crudo, senza scarti)', pk: 'carne', n: G12_NCENE, k: G12_CENE, pr: 0.6, swap: true },
+      { s: 'Cena', n: 'Pane', k: 'pane', cer: 80 },
+      { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20, x: 10, xo: 3 },
+      { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 },
+      nONS === 2 ? ons('Spuntino serale') : { s: 'Spuntino serale', n: 'Latte intero caldo', k: 'latteI', g: 150 }
+    ];
+  },
+  scambi: (it, ctx) => gaScambi(it, ctx, { riso: 'riso' }).concat(['<strong>Per arricchire senza aumentare le porzioni:</strong> ' + (comorb().na ? 'ricotta' : 'formaggio grattugiato') + ' nelle minestre e nei risotti, latte intero al posto dell\'acqua nelle creme di verdura, un uovo sodo o strapazzato nel pasto.']),
+  intro: () => `Faccia 5–6 pasti al giorno, in piccole porzioni. Se l'appetito è scarso, inizi dalla parte più ricca del pasto (secondo, pane, olio) e lasci per ultima la verdura. Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.`,
+  note: (sel, C) => C ? `<p><strong>Integratori orali (ONS):</strong> da bere a piccoli sorsi <em>tra i pasti</em>, freschi, non al posto dei pasti. Alternativa: Fortimel Energy 200 ml (Nutricia), 300 kcal e 12 g di proteine per bottiglia. Sono alimenti a fini medici speciali: l'uso e la fornitura vanno concordati con il medico o l'ASL. Cautela in caso di insufficienza renale (contengono potassio e fosforo) e di diabete (contengono zuccheri: chiedere una formulazione adatta).</p>` : ''
+};
+
+// ------------------------------------------------------------
 // SETTING 3 — DIETA PER DIABETE
 // ------------------------------------------------------------
 const GSEC3 = ['Petto di pollo ai ferri con limone e rosmarino', 'Filetto di merluzzo al forno con limone e prezzemolo', 'Zuppa di lenticchie con sedano e carote', 'Frittata in padella antiaderente, con zucchine', 'Orata al forno con limone e rosmarino', 'Mozzarella con pomodori e basilico', 'Vitello magro alla piastra'];
@@ -1753,30 +1772,31 @@ GEN[3] = {
   modi: [['comuni', 'Alimenti comuni (cereali integrali)'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['0.8', '1.0', '1.2'], gkgDef: { comuni: '1.0', commerciali: '1.0' }, kcalKg: 27.5, rango: '25–30 kcal/kg',
   nozLabel: 'Senza zuccheri semplici (sempre attivo nel diabete)', nozFixed: true,
-  showC: true, pastoCho: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6, oMax: 25 },
+  showC: true, pastoCho: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6 },
   items(C) {
     const P = C ? 'c_pasta_i' : 'pasta_i', F = C ? 'c_fette_i' : 'fette_i', B = C ? 'c_pane_i' : 'pane_i', Y = C ? 'c_yogurt' : 'yogurt';
     const pr = ['Spaghetti integrali al pomodoro e basilico', 'Risotto integrale alle zucchine', 'Penne integrali con broccoli', 'Fusilli integrali con zucchine e pomodorini', 'Spaghetti integrali aglio, olio e peperoncino', 'Riso integrale con verdure di stagione', 'Pasta integrale alla Norma (melanzane e pomodoro)'];
     const rk = [P, 'riso_i', P, P, P, 'riso_i', P];
     return [
       { s: 'Colazione', n: 'Latte parzialmente scremato (con caffè o orzo, senza zucchero)', k: 'latte', g: 200 },
-      { s: 'Colazione', pn: 'Fette biscottate integrali', n: C ? 'Fette biscottate integrali Mulino Bianco' : 'Fette biscottate integrali', k: F, cer: 40, sl: 9, slu: 'fette' },
+      { s: 'Colazione', pn: 'Fette biscottate integrali', n: C ? 'Fette biscottate integrali Mulino Bianco' : 'Fette biscottate integrali', k: F, cer: 50, sl: 9, slu: 'fette' },
       { s: 'Spuntino', pn: 'Frutta fresca intera (1 porzione)', n: GF1, k: 'frutta', g: 150 },
-      { s: 'Pranzo', pn: (C ? 'Pasta integrale Barilla' : 'Pasta integrale') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso_i' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 90, rn: 10, main: true },
+      { s: 'Pranzo', pn: (C ? 'Pasta integrale Barilla' : 'Pasta integrale') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso_i' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 80, rn: 10, main: true },
       { s: 'Pranzo', n: 'Parmigiano Reggiano grattugiato', k: 'parm', g: 10 },
       { s: 'Pranzo', pn: 'Verdura (da mangiare per prima)', n: GVR.map(v => `Verdura (da mangiare per prima): ${v}`), k: 'verdura', g: 150 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15 },
+      { s: 'Pranzo', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, g: 0, x: 100, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco naturale non zuccherato (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco naturale non zuccherato (1 vasetto)', k: Y, g: C ? 150 : 125 },
-      { s: 'Merenda', n: 'Frutta secca (noci o mandorle, 3–4 noci)', k: 'secca', g: 20 },
+      { s: 'Merenda', n: 'Frutta secca (noci o mandorle, sgusciate)', k: 'secca', g: 20, x: 10, xo: 2 },
       { s: 'Cena', pn: 'Carne o pesce magro (peso a crudo, senza scarti)', pk: 'carne', n: GSEC3, k: ['carne', 'pesce', 'legumi', 'uovo', 'pesce', 'mozz', 'carne'], pr: 1, swap: true },
-      { s: 'Cena', pn: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, cer: 80, sl: C ? 20 : 0, slu: 'fette', mul: [1, 1, 0, 1, 1, 1, 1] },
+      { s: 'Cena', pn: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, cer: 90, sl: C ? 20 : 0, slu: 'fette', mul: [1, 1, 0.5, 1, 1, 1, 1] },
       { s: 'Cena', pn: 'Verdura (da mangiare per prima)', n: GCT.map(v => `Contorno (da mangiare per primo): ${v}`), k: 'verdura', g: 150 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta fresca intera (1 porzione)', n: GF2, k: 'frutta', g: 150 }
     ];
   },
-  scambi: (it, ctx) => gaScambi(it, ctx, { riso: 'riso_i', risoLabel: 'riso integrale', swapKeys: ['pesce', 'uovo', 'mozz', 'legumi'], legumiNote: '; contengono carboidrati: in quel caso tolga il pane' }).concat(['<strong>Frutta (150 g = 1 porzione):</strong> 1 mela, 1 pera o 1 arancia medie, 2 kiwi, 2–3 mandarini; la preferisca intera, non spremuta né frullata. Eviti uva, fichi, cachi e banane molto mature, o li consumi in quantità minime.']),
-  intro: () => `Faccia 3 pasti principali e 2 spuntini a orari regolari, senza saltarne nessuno. Inizi pranzo e cena con la verdura: sazia e aiuta a contenere l'aumento della glicemia dopo il pasto. Caffè e latte senza zucchero. Nel giorno con i legumi il pane si elimina, perché i legumi sono già una fonte di carboidrati. Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.`,
+  scambi: (it, ctx) => gaScambi(it, ctx, { riso: 'riso_i', risoLabel: 'riso integrale', swapKeys: ['pesce', 'uovo', 'mozz', 'legumi'], legumiNote: '; contengono carboidrati: in quel caso dimezzi il pane' }).concat(['<strong>Frutta (150 g = 1 porzione):</strong> 1 mela, 1 pera o 1 arancia medie, 2 kiwi, 2–3 mandarini; la preferisca intera, non spremuta né frullata. Eviti uva, fichi, cachi e banane molto mature, o li consumi in quantità minime.']),
+  intro: () => `Faccia 3 pasti principali e 2 spuntini a orari regolari, senza saltarne nessuno. Inizi pranzo e cena con la verdura: sazia e aiuta a contenere l'aumento della glicemia dopo il pasto. Caffè e latte senza zucchero. Nel giorno con i legumi il pane si dimezza, perché i legumi sono già una fonte di carboidrati. Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.`,
   note: (sel, C) => C ? `<p>Per il diabete scelga sempre la versione <strong>integrale</strong> e senza zuccheri aggiunti, verificando in etichetta carboidrati e fibre. Le fette biscottate contengono sale (circa 1,3 g per 100 g): in caso di ipertensione preferire il pane poco salato.</p>` : ''
 };
 
@@ -1787,7 +1807,7 @@ GEN[4] = {
   sub: '(dieta povera di sale · senza sale aggiunto)',
   modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['0.8', '1.0', '1.2'], gkgDef: { comuni: '1.0', commerciali: '1.0' }, kcalKg: 27.5, rango: '25–30 kcal/kg',
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6, oMax: 25 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6 },
   items(C, noZ) {
     const P = C ? 'c_pasta' : 'pasta', Y = C ? 'c_yogurt' : 'yogurt';
     const pr = ['Spaghetti al pomodoro fresco e basilico', 'Risotto alle zucchine', 'Penne con verdure e limone', 'Fusilli con zucchine e pomodorini', 'Spaghetti aglio, olio e peperoncino', 'Risotto alle verdure di stagione', 'Pasta con melanzane e pomodoro fresco'];
@@ -1799,13 +1819,14 @@ GEN[4] = {
       { s: 'Spuntino', pn: 'Frutta fresca (1 porzione)', n: GF1, k: 'frutta', g: 150 },
       { s: 'Pranzo', pn: (C ? 'Pasta di semola Barilla' : 'Pasta') + ', peso a crudo, cotta senza sale', n: pr.map((x, i) => `${x} (${rk[i] === 'riso' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo, cotta senza sale)`), k: rk, cer: 90, rn: 10, main: true },
       { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Pranzo', pn: 'Olio extravergine d\'oliva (con limone o erbe aromatiche)', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 20 },
+      { s: 'Pranzo', n: 'Pane senza sale (tipo toscano)', k: 'pane_ns', g: 0, x: 100, xo: 1, pane2: true },
+      { s: 'Pranzo', pn: 'Olio extravergine d\'oliva (con limone o erbe aromatiche)', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco (1 vasetto)', k: Y, g: C ? 150 : 125 },
-      { s: 'Merenda', n: 'Frutta secca non salata (noci o mandorle)', k: 'secca', g: 20 },
+      { s: 'Merenda', n: 'Frutta secca non salata (noci o mandorle)', k: 'secca', g: 20, x: 10, xo: 2 },
       { s: 'Cena', pn: 'Carne o pesce fresco (peso a crudo, senza scarti)', pk: 'carne', n: ['Petto di pollo ai ferri con limone e rosmarino', 'Filetto di merluzzo al forno con limone e prezzemolo', 'Zuppa di lenticchie (senza dado) con sedano e carote', 'Frittata in padella antiaderente, con zucchine (senza sale)', 'Orata al forno con limone e rosmarino', 'Fettine di tacchino al limone', 'Vitello magro alla piastra'], k: ['carne', 'pesce', 'legumi', 'uovo', 'pesce', 'carne', 'carne'], pr: 1, swap: true },
       { s: 'Cena', pn: 'Pane senza sale (tipo toscano)', n: 'Pane senza sale (tipo toscano)', k: 'pane_ns', cer: 80 },
       { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 20, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 }
     ];
   },
@@ -1824,7 +1845,7 @@ GEN[6] = {
   sub: '(malattia del fegato / cirrosi · 6 pasti, con spuntino serale)',
   modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['1.2', '1.3', '1.5'], gkgDef: { comuni: '1.3', commerciali: '1.3' }, kcalKg: 37.5, rango: '35–40 kcal/kg',
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 80, rMax: 320, fHi: 1.4, fLo: 0.6, oMax: 30 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 80, rMax: 320, fHi: 1.3, fLo: 0.6 },
   items(C, noZ, sel) {
     const asc = sel.has('ascite_epatica'), enc = sel.has('encefalopatia');
     const P = C ? 'c_pasta' : 'pasta', Y = C ? 'c_yogurt' : 'yogurt';
@@ -1846,13 +1867,14 @@ GEN[6] = {
       { s: 'Pranzo', n: 'Parmigiano Reggiano grattugiato', k: 'parm', g: asc ? 0 : 10 },
       { s: 'Pranzo', pn: 'Secondo proteico (uova, legumi, pesce o carne; peso equivalente in carne)', pk: 'carne', n: nm(nP, kP), k: kP, pr: 0.4 },
       { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20 },
+      { s: 'Pranzo', n: asc ? 'Pane senza sale' : 'Pane', k: asc ? 'pane_ns' : 'pane', g: 0, x: 60, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt intero (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt intero (1 vasetto)', k: Y, g: C ? 150 : 125 },
-      { s: 'Merenda', n: 'Frutta secca (noci o mandorle)', k: 'secca', g: 20 },
+      { s: 'Merenda', n: 'Frutta secca (noci o mandorle)', k: 'secca', g: 20, x: 10, xo: 2 },
       { s: 'Cena', pn: 'Carne o pesce (peso a crudo, senza scarti)', pk: 'carne', n: nm(nC, kC), k: kC, pr: 0.6, swap: true },
       { s: 'Cena', pn: asc ? 'Pane senza sale' : 'Pane', n: asc ? 'Pane senza sale' : 'Pane', k: asc ? 'pane_ns' : 'pane', cer: 80 },
       { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 },
       { s: 'Spuntino serale', pn: asc ? 'Pane senza sale tostato (importante!)' : (C ? 'Fette biscottate Mulino Bianco (importante!)' : 'Fette biscottate (importante!)'), n: Fn + ' (spuntino serale, da non saltare)', k: F, cer: 30, sl: asc ? 0 : 9, slu: 'fette' },
       { s: 'Spuntino serale', n: 'Ricotta (da spalmare sul pane o sulle fette)', k: 'ricotta', g: 60 }
@@ -1871,7 +1893,7 @@ GEN[8] = {
   sub: '(basso residuo · cereali raffinati, verdure cotte, pasti piccoli e frequenti)',
   modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['1.0', '1.1', '1.2'], gkgDef: { comuni: '1.0', commerciali: '1.0' }, kcalKg: 27.5, rango: '25–30 kcal/kg',
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 200, fHi: 1.4, fLo: 0.6, oMax: 20 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 200, fHi: 1.4, fLo: 0.6 },
   items(C, noZ) {
     const P = C ? 'c_pasta' : 'pasta', F = C ? 'c_fette' : 'fette', Y = C ? 'c_yogurt' : 'yogurt';
     const pk = [P, 'riso', P, 'riso', P, 'riso', P];
@@ -1891,12 +1913,13 @@ GEN[8] = {
       { s: 'Pranzo', pn: (C ? 'Pasta Barilla' : 'Pasta') + ' o riso in bianco, peso a crudo', n: pn.map((x, i) => `${x} (${pk[i] === 'riso' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: pk, cer: 80, rn: 10, main: true },
       { s: 'Pranzo', pn: 'Carne o pesce bollito/al vapore (peso a crudo)', pk: 'carne', n: nP, k: kP, pr: 0.5 },
       { s: 'Pranzo', pn: 'Verdura cotta (carote o zucchine)', n: VC.map(v => `Verdura cotta: ${v}`), k: 'verdura', g: 120 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15 },
+      { s: 'Pranzo', n: 'Pane bianco tostato', k: 'pane', g: 0, x: 60, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Merenda', n: 'Mela cotta senza buccia', k: 'frutta', g: 130 },
       { s: 'Cena', pn: 'Carne o pesce bollito/al vapore (peso a crudo)', pk: 'carne', n: nC, k: kC, pr: 0.5, swap: true },
       { s: 'Cena', pn: 'Patate lesse, pane bianco tostato o riso in bianco', n: cn, k: ck, ref: 'pane', cer: 70 },
       { s: 'Cena', pn: 'Verdura cotta (carote o zucchine)', n: VC.map(v => `Contorno cotto: ${v}`), k: 'verdura', g: 120 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Spuntino serale', pn: 'Semolino in brodo di verdure leggero', n: 'Semolino in brodo di verdure leggero', k: 'semolino', cer: 25 }
     ];
   },
@@ -1915,8 +1938,7 @@ GEN[9] = {
   gkg: ['1.0', '1.2'], gkgDef: { comuni: '1.2', commerciali: '1.2' },
   kcalFn: (peso) => Math.min(1800, Math.max(1200, Math.round(20 * peso / 50) * 50)),
   kcalNote: 'circa 20 kcal/kg, tra 1200 e 1800 kcal: deficit stimato 500–700 kcal',
-  pesoFn: (peso, alt) => alt ? Math.min(peso, 25 * Math.pow(alt / 100, 2)) : peso,
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 180, fHi: 1.5, fLo: 0.5, oMax: 15 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 180, fHi: 1.5, fLo: 0.5 },
   items(C, noZ) {
     const P = C ? 'c_pasta_i' : 'pasta_i', F = C ? 'c_fette_i' : 'fette_i', B = C ? 'c_pane_i' : 'pane_i', Y = C ? 'c_yogurt' : 'yogurt';
     const pr = ['Spaghetti integrali al pomodoro e basilico', 'Riso integrale con zucchine', 'Penne integrali con broccoli', 'Fusilli integrali con zucchine e pomodorini', 'Pasta e fagiolini al pomodoro', 'Riso integrale con verdure di stagione', 'Pasta integrale alla Norma (senza frittura)'];
@@ -1927,13 +1949,13 @@ GEN[9] = {
       { s: 'Spuntino', pn: 'Frutta fresca (1 porzione)', n: GF1, k: 'frutta', g: 150 },
       { s: 'Pranzo', pn: (C ? 'Pasta integrale Barilla' : 'Pasta integrale') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso_i' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 70, rn: 10, main: true },
       { s: 'Pranzo', pn: 'Verdura in abbondanza (da mangiare per prima)', n: GVR.map(v => `Verdura (da mangiare per prima): ${v}`), k: 'verdura', g: 250 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo (circa 1 cucchiaio)', k: 'olio', g: 10 },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 10, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco magro (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco magro (1 vasetto)', k: Y, g: C ? 150 : 125 },
-      { s: 'Merenda', n: 'Frutta secca (3 noci)', k: 'secca', g: 15 },
+      { s: 'Merenda', n: 'Frutta secca (noci, 15 g sgusciate)', k: 'secca', g: 15 },
       { s: 'Cena', pn: 'Carne o pesce magro (peso a crudo, senza scarti)', pk: 'carne', n: ['Petto di pollo ai ferri con limone e rosmarino', 'Filetto di merluzzo al forno con limone e prezzemolo', 'Zuppa di lenticchie con sedano e carote', 'Frittata in padella antiaderente, con zucchine', 'Orata al forno con limone e rosmarino', 'Fettine di tacchino al limone', 'Vitello magro alla piastra'], k: ['carne', 'pesce', 'legumi', 'uovo', 'pesce', 'carne', 'carne'], pr: 1, swap: true },
       { s: 'Cena', pn: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, cer: 40, sl: C ? 20 : 0, slu: 'fette', mul: [1, 1, 0, 1, 1, 1, 1] },
       { s: 'Cena', pn: 'Verdura in abbondanza (da mangiare per prima)', n: GCT.map(v => `Contorno (da mangiare per primo): ${v}`), k: 'verdura', g: 250 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo (circa 1 cucchiaio)', k: 'olio', g: 10, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 10, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 }
     ];
   },
@@ -1949,7 +1971,7 @@ GEN[10] = {
   sub: '(scompenso cardiaco · senza sale aggiunto, pasti moderati)',
   modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['1.0', '1.1', '1.2'], gkgDef: { comuni: '1.0', commerciali: '1.0' }, kcalKg: 27.5, rango: '25–30 kcal/kg',
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6, oMax: 25 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', showNa: true, solver: { rMin: 60, rMax: 200, fHi: 1.3, fLo: 0.6 },
   items(C, noZ) {
     const P = C ? 'c_pasta' : 'pasta', Y = C ? 'c_yogurt' : 'yogurt';
     const pr = ['Spaghetti al pomodoro fresco e basilico', 'Risotto alle zucchine', 'Penne con verdure e limone', 'Fusilli con zucchine e pomodorini', 'Spaghetti aglio, olio e peperoncino', 'Risotto alle verdure di stagione', 'Pasta con melanzane e pomodoro fresco'];
@@ -1962,13 +1984,14 @@ GEN[10] = {
       { s: 'Pranzo', pn: (C ? 'Pasta di semola Barilla' : 'Pasta') + ', peso a crudo, cotta senza sale', n: pr.map((x, i) => `${x} (${rk[i] === 'riso' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo, cotta senza sale)`), k: rk, cer: 80, rn: 10, main: true },
       { s: 'Pranzo', pn: 'Secondo proteico (carne, pesce, uova o legumi; peso equivalente in carne)', pk: 'carne', n: ['Petto di pollo ai ferri con limone', 'Filetto di merluzzo al forno con limone', 'Lenticchie in umido (senza dado) con sedano e carote', 'Uova strapazzate con spinaci (senza sale)', 'Orata al forno con limone e rosmarino', 'Fettine di tacchino al limone', 'Vitello magro alla piastra'], k: ['carne', 'pesce', 'legumi', 'uovo', 'pesce', 'carne', 'carne'], pr: 0.5 },
       { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15 },
+      { s: 'Pranzo', n: 'Pane senza sale (tipo toscano)', k: 'pane_ns', g: 0, x: 100, xo: 1, pane2: true },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco (1 vasetto)', k: Y, g: C ? 150 : 125 },
-      { s: 'Merenda', n: 'Frutta secca non salata (noci o mandorle)', k: 'secca', g: 15 },
+      { s: 'Merenda', n: 'Frutta secca non salata (noci o mandorle)', k: 'secca', g: 20, x: 10, xo: 2 },
       { s: 'Cena', pn: 'Carne o pesce fresco (peso a crudo, senza scarti)', pk: 'carne', n: ['Pesce al forno con limone e prezzemolo', 'Petto di pollo ai ferri con limone e rosmarino', 'Frittata in padella antiaderente, con zucchine (senza sale)', 'Orata al forno con limone e rosmarino', 'Fettine di tacchino al limone', 'Filetto di merluzzo al forno con limone', 'Petto di pollo ai ferri con limone e rosmarino'], k: ['pesce', 'carne', 'uovo', 'pesce', 'carne', 'pesce', 'carne'], pr: 0.5, swap: true },
       { s: 'Cena', pn: 'Pane senza sale (tipo toscano)', n: 'Pane senza sale (tipo toscano)', k: 'pane_ns', cer: 60 },
       { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo, con limone o erbe aromatiche', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 120 }
     ];
   },
@@ -2003,17 +2026,18 @@ function medItems(C, noZ, avena) {
     { s: 'Pranzo', pn: (C ? 'Pasta integrale Barilla' : 'Pasta integrale') + ', peso a crudo', n: pr.map((x, i) => `${x} (${rk[i] === 'riso_i' ? 'riso' : C ? 'pasta Barilla' : 'pasta'} a crudo)`), k: rk, cer: 80, rn: 10, main: true },
     { s: 'Pranzo', pn: 'Secondo proteico (legumi, pesce, carne bianca o uova; peso equivalente in carne)', pk: 'carne', n: nP, k: kP, pr: 0.4 },
     { s: 'Pranzo', pn: 'Verdura', n: GVR.map(v => `Verdura: ${v}`), k: 'verdura', g: 200 },
-    { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 20 },
+      { s: 'Pranzo', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, g: 0, x: 100, xo: 1, pane2: true },
+    { s: 'Pranzo', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
     { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco magro (1 vasetto)', n: C ? 'Yogurt greco bianco 0% Fage Total (1 vasetto)' : 'Yogurt bianco magro (1 vasetto)', k: Y, g: C ? 150 : 125 },
-    { s: 'Merenda', n: 'Noci (una piccola manciata, circa 4–5 noci)', k: 'secca', g: 30 },
+    { s: 'Merenda', n: 'Noci (una piccola manciata, sgusciate)', k: 'secca', g: 20, x: 10, xo: 2 },
     { s: 'Cena', pn: 'Pesce, carne bianca, uova o legumi (peso equivalente in carne)', pk: 'carne', n: nC, k: kC, pr: 0.6, swap: true },
     { s: 'Cena', pn: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', n: C ? 'Pane integrale a fette (Pan Carré Integrale)' : 'Pane integrale', k: B, cer: 60, sl: C ? 20 : 0, slu: 'fette', mul: [1, 1, 1, 0, 1, 1, 1] },
     { s: 'Cena', pn: 'Verdura', n: GCT.map(v => `Contorno: ${v}`), k: 'verdura', g: 200 },
-    { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, oilx: true },
+    { s: 'Cena', n: 'Olio extravergine d\'oliva a crudo', k: 'olio', g: 15, x: 5, xo: 3 },
     { s: 'Cena', pn: 'Frutta fresca (1 porzione)', n: GF2, k: 'frutta', g: 150 }
   ];
 }
-const MED_SOLVER = { rMin: 60, rMax: 220, fHi: 1.3, fLo: 0.6, oMax: 20 };
+const MED_SOLVER = { rMin: 60, rMax: 220, fHi: 1.3, fLo: 0.6 };
 const MED_SCAMBI = (it, ctx) => gaScambi(it, ctx, { riso: 'riso_i', risoLabel: 'riso integrale', swapKeys: ['azzurro', 'pesce', 'uovo', 'legumi'], legumiNote: '; nel giorno con i legumi a pranzo e a cena riduca il pane' });
 GEN[11] = {
   sub: '(cardioprotettiva · stile mediterraneo)',
@@ -2049,7 +2073,7 @@ GEN[7] = {
   sub: '(consistenza modificata IDDSI · scegliere il livello prescritto)',
   modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
   gkg: ['1.0', '1.2', '1.5'], gkgDef: { comuni: '1.2', commerciali: '1.2' }, kcalKg: 30, rango: '25–35 kcal/kg',
-  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 250, fHi: 1.4, fLo: 0.6, oMax: 15 },
+  nozLabel: 'Senza zuccheri semplici (es. diabete)', solver: { rMin: 60, rMax: 250, fHi: 1.45, fLo: 0.6 },
   items(C, noZ, sel) {
     const L = disfLivello(sel), puree = L <= 4, Y = C ? 'c_yogurt' : 'yogurt';
     const pk = puree ? 'semolino' : 'pasta';
@@ -2077,12 +2101,12 @@ GEN[7] = {
       { s: 'Pranzo', n: 'Parmigiano Reggiano grattugiato nel piatto', k: 'parm', g: 10 },
       { s: 'Pranzo', pn: 'Carne, pesce, uova o legumi con la consistenza prescritta (peso equivalente in carne)', pk: 'carne', n: kP.map(k => nm[k]), k: kP, pr: 0.5 },
       { s: 'Pranzo', pn: 'Verdura con la consistenza prescritta', n: VV.map(v => `Verdura: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Pranzo', n: 'Olio extravergine d\'oliva, aggiunto crudo nel piatto', k: 'olio', g: 20 },
+      { s: 'Pranzo', n: 'Olio extravergine d\'oliva, aggiunto crudo nel piatto', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Merenda', pn: C ? 'Yogurt greco bianco 0% Fage Total (cremoso, senza pezzi)' : 'Yogurt intero cremoso, senza pezzi', n: C ? 'Yogurt greco bianco 0% Fage Total (cremoso, senza pezzi)' : 'Yogurt intero cremoso, senza pezzi', k: Y, g: C ? 150 : 125 },
       { s: 'Cena', pn: 'Carne, pesce, uova o legumi con la consistenza prescritta (peso equivalente in carne)', pk: 'carne', n: kC.map(k => nm[k]), k: kC, pr: 0.5, swap: true },
       { s: 'Cena', pn: 'Purè di patate (consistenza prescritta)', n: puree ? 'Purè di patate liscio, con olio' : 'Purè di patate morbido, con olio', k: 'patate', cer: 70, ref: 'pane' },
       { s: 'Cena', pn: 'Verdura con la consistenza prescritta', n: VV.slice(3).concat(VV.slice(0, 3)).map(v => `Contorno: ${v}`), k: 'verdura', g: 150 },
-      { s: 'Cena', n: 'Olio extravergine d\'oliva, aggiunto crudo nel piatto', k: 'olio', g: 20, oilx: true },
+      { s: 'Cena', n: 'Olio extravergine d\'oliva, aggiunto crudo nel piatto', k: 'olio', g: 15, x: 5, xo: 3 },
       { s: 'Cena', pn: 'Frutta cotta o matura, frullata o schiacciata', n: FR.slice(2).concat(FR.slice(0, 2)), k: FK.slice(2).concat(FK.slice(0, 2)), g: 150 }
     ];
     if (sel.has('ons_disf')) items.push({ s: 'Spuntino serale', n: 'Integratore orale Fortimel Protein (1 bottiglia da 200 ml), addensato alla consistenza prescritta', k: 'c_ons', g: 200, q: '200 ml' });
@@ -2099,10 +2123,6 @@ GEN[7] = {
 // Configurazione dello schema quantità per setting
 // ------------------------------------------------------------
 const PLAN_CFG = {
-  1: { sub: '(dieta normale · adulto)', modi: [['comuni', 'Alimenti comuni'], ['commerciali', 'Prodotti commerciali']],
-       gkg: ['0.8', '0.9', '1.0'], gkgDef: { comuni: '0.9', commerciali: '0.9' }, kcalKg: 27.5, rango: '25–30 kcal/kg', nozLabel: 'Senza zuccheri semplici (es. diabete)' },
-  2: { sub: '(dieta ricca di calorie e proteine · ≥65 anni / malnutrizione)', modi: [['comuni', 'Alimenti comuni arricchiti'], ['commerciali', 'Integratori orali (ONS) e prodotti commerciali']],
-       gkg: ['1.2', '1.5', '2.0'], gkgDef: { comuni: '1.2', commerciali: '1.2' }, kcalKg: 32.5, rango: '30–35 kcal/kg', nozLabel: 'Senza zuccheri semplici (es. diabete)' },
   5: { sub: '(paziente non in dialisi)', modi: [['comuni', 'Alimenti comuni'], ['aproteici', 'Prodotti aproteici']],
        gkg: ['0.6', '0.7', '0.8'], gkgDef: { comuni: '0.8', aproteici: '0.6' }, kcalKg: 32.5, rango: '30–35 kcal/kg', nozLabel: 'Senza zuccheri semplici (diabete)' }
 };
@@ -2117,19 +2137,16 @@ function configurePlanUI(n) {
   document.getElementById('planSub').textContent = cfg.sub;
   document.getElementById('planModes').innerHTML = cfg.modi.map(m =>
     `<label class="cb-chip"><input type="radio" name="plan_mode" value="${m[0]}" ${m[0] === 'comuni' ? 'checked' : ''} onchange="setPlanMode('${m[0]}')"> ${m[1]}</label>`).join('');
-  document.getElementById('plan_gkg').innerHTML = cfg.gkg.map(v => `<option value="${v}">${v.replace('.', ',')}</option>`).join('');
-  document.getElementById('plan_gkg').value = cfg.gkgDef.comuni;
+  document.getElementById('plan_gkg').dataset.key = '';
   document.getElementById('plan_nozucc_label').textContent = cfg.nozLabel;
-  const nz = document.getElementById('plan_nozucc');
-  if (cfg.nozFixed) { nz.checked = true; nz.disabled = true; nz.dataset.fixed = '1'; }
-  else { if (nz.dataset.fixed === '1') nz.checked = false; nz.disabled = false; nz.dataset.fixed = ''; }
+  syncPlanUI();
   block.style.display = 'block';
 }
 
 function setPlanMode(m) {
   planMode = m;
   const cfg = PLAN_CFG[currentSetting];
-  if (cfg) document.getElementById('plan_gkg').value = cfg.gkgDef[m];
+  if (cfg) document.getElementById('plan_gkg').dataset.key = '';
   updateDoc();
 }
 
@@ -2140,7 +2157,7 @@ function renderPlan(peso) {
   document.getElementById('doc-menu-section').style.display = 'none';
   const cfg = PLAN_CFG[currentSetting];
   if (!cfg) { hint.style.display = 'none'; return; }
-  const S1 = currentSetting === 1, S2 = currentSetting === 2, STD = S1 || S2;
+  syncPlanUI();
   hint.style.display = 'block';
   if (!peso) {
     hint.className = 'alert-box alert-yellow';
@@ -2149,18 +2166,28 @@ function renderPlan(peso) {
     sec.style.display = 'block';
     return;
   }
+  const stop = schemaSospeso();
+  if (stop.length) {
+    hint.className = 'alert-box alert-yellow';
+    hint.innerHTML = '⛔ <strong>Schema e menù sospesi.</strong><br>' + stop.map(x => '• ' + x).join('<br>');
+    document.getElementById('doc-plan-body').innerHTML = '<p style="color:#C05621"><strong>Schema quantità e menù:</strong> da definire con il medico o il dietista per la presenza di più condizioni associate.</p>';
+    sec.style.display = 'block';
+    return;
+  }
   if (GEN[currentSetting]) { renderPlanGen(peso); return; }
-  if (!STD && (selectedOptions.has('hd') || selectedOptions.has('pd'))) {
+  if ((selectedOptions.has('hd') || selectedOptions.has('pd'))) {
     hint.className = 'alert-box alert-yellow';
     hint.innerHTML = '⚠️ Paziente in dialisi: il fabbisogno proteico è più alto (circa 1,0–1,5 g/kg) e questo schema ipoproteico non è applicabile.';
     return;
   }
   const gkg = parseFloat(document.getElementById('plan_gkg').value);
-  const noZ = document.getElementById('plan_nozucc').checked;
+  const F = comorb(), alt = parseFloat(document.getElementById('altezza').value);
+  const noZ = F.dm || document.getElementById('plan_nozucc').checked;
+  const pReale = peso;
+  peso = Math.round(pesoCalcolo(peso, alt, 5) * 2) / 2;
   const kcalTarget = cfg.kcalKg * peso;
-  const pl = S1 ? pianoStandard(peso, gkg, noZ, kcalTarget, planMode)
-                : S2 ? pianoIper(peso, gkg, noZ, kcalTarget, planMode)
-                : (planMode === 'aproteici' ? pianoAproteici(peso, gkg, noZ, kcalTarget) : pianoComuni(peso, gkg, noZ));
+  const pl = planMode === 'aproteici' ? pianoAproteici(peso, gkg, noZ, kcalTarget) : pianoComuni(peso, gkg, noZ);
+  pl.righe = adattaRighe5(pl.righe, F);
   const tot = totaliPiano(pl.righe);
   const pct = Math.round(tot.k / kcalTarget * 100);
   const protStr = tot.p.toFixed(0), kcalStr = Math.round(tot.k / 10) * 10;
@@ -2169,17 +2196,14 @@ function renderPlan(peso) {
   let cls = 'alert-box alert-teal';
   if (pct < 85) {
     cls = 'alert-box alert-yellow';
-    if (S1) msg += ' ⚠️ Energia sotto target anche con il massimo di cereali previsto dallo schema: valutare integrazione energetica (es. Setting 2).';
-    else if (S2) msg += ' ⚠️ Energia sotto target anche con il massimo di cereali e di olio previsto dallo schema: valutare integratori orali (ONS) aggiuntivi o consulenza dietistica.';
-    else msg += planMode === 'comuni'
+    msg += planMode === 'comuni'
       ? ' ⚠️ Con alimenti comuni il fabbisogno energetico non è raggiungibile entro il limite proteico: valutare la modalità con prodotti aproteici (o integrazione energetica non proteica).'
       : ' ⚠️ Energia sotto target anche con il massimo di prodotti aproteici previsto dallo schema: valutare integrazione energetica.';
-  } else if (S1 && pct > 115) {
-    cls = 'alert-box alert-yellow';
-    msg += ' ⚠️ Energia sopra target (porzioni minime dello schema): ridurre olio o frutta secca se il paziente è in sovrappeso.';
   }
-  if (S2 && tot.p < 0.9 * peso * gkg) msg += ' ⚠️ Proteine sotto il target scelto (limite di porzione dei secondi): valutare integratori orali (ONS) o consulenza dietistica.';
-  if (!STD && parseFloat(gkg) <= 0.6 && planMode === 'comuni') {
+  const np = notaPeso(pReale, alt, 5);
+  if (np.warn) { cls = 'alert-box alert-yellow'; msg += np.txt; }
+  if (F.dm) msg += ' ℹ️ Diabete con nefropatia: proteine fissate a 0,8 g/kg, senza scendere sotto (ADA 2027).';
+  if (parseFloat(gkg) <= 0.6 && planMode === 'comuni') {
     msg += ' ℹ️ A 0,6 g/kg con alimenti comuni l\'apporto energetico è molto limitato: di norma si associano prodotti aproteici.';
   }
   hint.className = cls; hint.innerHTML = msg;
@@ -2189,25 +2213,14 @@ function renderPlan(peso) {
     const first = r[0] !== prev; prev = r[0];
     return `<tr><td>${first ? '<strong>' + r[0] + '</strong>' : ''}</td><td>${r[1]}</td><td>${r[5] ? r[5] : r[2] + ' g'}</td></tr>`;
   }).join('');
-  let html = `<p>Schema indicativo per un target di circa <strong>${String(gkg).replace('.', ',')} g/kg/die</strong> di proteine, calcolato sul peso di <strong>${peso} kg</strong>. ` +
+  let html = `<p>Schema indicativo per un target di circa <strong>${String(gkg).replace('.', ',')} g/kg/die</strong> di proteine, calcolato sul peso di <strong>${peso} kg</strong>${Math.abs(peso - pReale) > 0.5 ? ` (peso di riferimento; peso reale ${pReale} kg)` : ''}. ` +
              `Le quantità si riferiscono agli alimenti <strong>crudi</strong>, al netto di scarti e ossa.</p>` +
              `<table class="nutrient-table"><thead><tr><th>Pasto</th><th>Alimento</th><th>Quantità</th></tr></thead><tbody>${body}` +
              `<tr><td colspan="2"><strong>Totale stimato</strong></td><td><strong>≈ ${protStr} g proteine · ≈ ${kcalStr} kcal</strong></td></tr></tbody></table>`;
   if (pl.scambi.length) html += `<ul>${pl.scambi.map(s => `<li>${s}</li>`).join('')}</ul>`;
   if (pct < 85) html += `<p style="color:#C05621"><strong>Attenzione:</strong> con questo schema l'apporto energetico è inferiore al fabbisogno stimato (circa ${pct}%): concordi con il medico eventuali integrazioni.</p>`;
-  if (STD) {
-    html += `<p>Le quantità sono indicative: si adattino all'appetito e all'attività fisica, controllando il peso ogni 1–2 settimane. Scelga preferibilmente alimenti freschi e poco salati.</p>`;
-    if (planMode === 'commerciali') {
-      html += `<p><strong>Prodotti commerciali utilizzati (valori da etichetta, per 100 g${S2 ? ' o 100 ml' : ''} di prodotto):</strong></p>` +
-              `<table class="nutrient-table"><thead><tr><th>Prodotto</th><th>Energia</th><th>Proteine</th><th>Sale</th></tr></thead><tbody>` +
-              pl.prodotti.map(p => `<tr><td>${p.nome}</td><td>${p.k} kcal</td><td>${String(p.p).replace('.', ',')} g</td><td>${p.sale}</td></tr>`).join('') +
-              `</tbody></table>` +
-              `<ul><li>Le marche sono indicate solo a titolo di esempio: prodotti equivalenti di altre marche sono utilizzabili previa verifica in etichetta di energia, proteine e sale.</li>` +
-              `<li>Le fette biscottate contengono sale (circa 1,4 g per 100 g): in caso di ipertensione o ritenzione idrica preferire il pane poco salato.</li>` +
-              `<li>Gli altri alimenti (latte, yogurt, formaggi, carne, pesce, legumi, verdura, frutta) sono riportati con valori medi delle tabelle CREA: verificare l'etichetta se si usano prodotti confezionati.</li>` +
-              (S2 ? `<li><strong>Integratori orali (ONS):</strong> da bere a piccoli sorsi <em>tra i pasti</em>, freschi, non al posto dei pasti. Sono alimenti a fini medici speciali: l'uso e la fornitura vanno concordati con il medico o l'ASL. Cautela in caso di insufficienza renale (contengono potassio e fosforo) e di diabete (contengono zuccheri: chiedere una formulazione adatta).</li>` : '') + `</ul>`;
-    }
-  } else {
+  {
+    html += notaAdattamenti5(F);
     html += `<p><strong>Non aggiunga</strong> altri alimenti ricchi di proteine non previsti dallo schema (latte e latticini, formaggi, salumi, legumi) salvo diversa indicazione del nefrologo.</p>`;
     if (planMode === 'aproteici') {
       html += `<p><strong>Prodotti aproteici (esempi, per 100 g di prodotto):</strong></p>` +
@@ -2220,16 +2233,14 @@ function renderPlan(peso) {
     }
   }
   html += `<p style="font-size:0.74rem;color:#718096">Valori medi indicativi (tabelle CREA/INRAN; etichette dei produttori). ` +
-          (STD ? `Lo schema va adattato dal medico/dietista alle condizioni cliniche del paziente.` : `Lo schema va adattato dal nefrologo/dietista alla funzione renale, al potassio e al fosforo.`) + `</p>`;
+          `Lo schema va adattato dal nefrologo/dietista alla funzione renale, al potassio e al fosforo.` + `</p>`;
   document.getElementById('doc-plan-body').innerHTML = html;
   sec.style.display = 'block';
 
   if (document.getElementById('plan_menu').checked) {
-    const m = S1 ? menuStandard(planMode, pl.q, noZ) : S2 ? menuIper(planMode, pl.q, noZ) : menuSettimanale(planMode, pl.q, noZ);
+    const m = menuSettimanale(planMode, pl.q, noZ, F);
     let intro = `<p>Menù indicativo su 7 giorni, costruito sulle quote giornaliere sopra riportate (peso <strong>${peso} kg</strong>). I piatti possono essere scambiati tra i giorni; le quantità si riferiscono agli alimenti <strong>crudi</strong>. `;
-    intro += S2 ? `Faccia 5–6 pasti al giorno, in piccole porzioni. Se l'appetito è scarso, inizi dalla parte più ricca del pasto (secondo, formaggio, olio) e lasci per ultima la verdura. Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.</p>`
-         : S1 ? `Condisca con erbe aromatiche, limone e spezie, usando poco sale (preferibilmente iodato). Pesce almeno 2–3 volte a settimana, carne rossa non più di una volta.</p>`
-                : `Condisca con erbe aromatiche, limone e spezie al posto del sale. Se il medico ha indicato di ridurre il potassio, lessi le verdure in abbondante acqua e getti l'acqua di cottura.</p>`;
+    intro += `Condisca con erbe aromatiche, limone e spezie al posto del sale. Se il medico ha indicato di ridurre il potassio, lessi le verdure in abbondante acqua e getti l'acqua di cottura.</p>`;
     document.getElementById('doc-menu-body').innerHTML = intro + m.html;
     document.getElementById('doc-menu-section').style.display = 'block';
     hint.innerHTML += `<br>🗓️ <a href="#" onclick="document.getElementById('doc-menu-section').scrollIntoView({behavior:'smooth'});return false;"><strong>Vai al menù settimanale ↓</strong></a> — media <strong>${m.mediaP.toFixed(0)} g</strong> di proteine e <strong>${Math.round(m.mediaK / 10) * 10} kcal</strong> al giorno.`;
@@ -2271,7 +2282,7 @@ const MODIFICATORI = [
     titolo: 'Modificatore: Gestione del Diabete Mellito',
     corpo: `<p><strong>Indicazione aggiuntiva:</strong> distribuzione regolare dei carboidrati per il controllo glicemico.</p>
     <ul>
-      <li>Mantenere la stessa quantità di carboidrati ad ogni pasto (schema "consistente")</li>
+      <li>Mantenere ogni giorno la stessa quantità di carboidrati allo stesso pasto (schema "consistente")</li>
       <li>Preferire fonti a basso indice glicemico: cereali integrali, legumi, verdure</li>
       <li>Evitare zuccheri semplici, bevande zuccherate, succhi di frutta</li>
       <li>Monitoraggio glicemico domiciliare secondo schema terapeutico</li>
@@ -2284,13 +2295,13 @@ const MODIFICATORI = [
     escludiSe: [5],
     conflittoNote: {
       con: [2, 6],
-      testo: '⚠️ Conflitto proteico: il setting principale prevede proteine ≥1.2 g/kg/die, incompatibile con la restrizione nefrologica. Adottare il target proteico della nefropatia come prioritario e concordare con il nefrologo.'
+      testo: '⚠️ Conflitto proteico: il setting principale prevede proteine ≥1.2 g/kg/die, incompatibile con la restrizione nefrologica. Nella malnutrizione e nella cirrosi le proteine non vanno ridotte automaticamente: la quota va decisa con il nefrologo e il dietista.'
     },
     titolo: 'Modificatore: Adattamento per Malattia Renale',
     corpo: `<p><strong>Indicazione aggiuntiva:</strong> modulazione dell'apporto proteico in base alla funzione renale residua.</p>
     <ul>
-      <li>Non in dialisi (eGFR &lt;30 mL/min): limitare le proteine a 0.6–0.8 g/kg/die</li>
-      <li>In emodialisi o dialisi peritoneale: proteine 1.2–1.5 g/kg/die per compensare le perdite</li>
+      <li>Non in dialisi: proteine 0.6–0.8 g/kg/die; se è presente diabete 0.8 g/kg/die, senza scendere sotto</li>
+      <li>In emodialisi o dialisi peritoneale: proteine 1.0–1.5 g/kg/die per compensare le perdite (lo schema quantità di questo documento non è applicabile)</li>
       <li>Limitare alimenti ad alto contenuto di potassio (banane, kiwi, patate, legumi) se iperkaliemia</li>
       <li>Limitare fosforo (latticini, formaggi, cola) se iperfosfatemia</li>
       <li>Follow-up nefrologico entro 2–4 settimane dalla dimissione</li>
@@ -2308,7 +2319,7 @@ const MODIFICATORI = [
     corpo: `<p><strong>Indicazione aggiuntiva:</strong> attenzione nutrizionale specifica per l'epatopatia cronica.</p>
     <ul>
       <li><strong>Non restringere le proteine</strong> neppure in presenza di encefalopatia epatica</li>
-      <li>Frazionare i pasti in 4–6 al giorno + spuntino serale tardo (es. crackers + affettato magro o yogurt proteico)</li>
+      <li>Frazionare i pasti in 4–6 al giorno + spuntino serale tardo (es. pane tostato + ricotta o yogurt proteico)</li>
       <li>Astensione assoluta dall'alcol in qualsiasi forma</li>
       <li>Evitare alimenti crudi a rischio microbiologico (ostriche, carpacci, sushi)</li>
       <li>Se encefalopatia: favorire proteine di origine vegetale (legumi, soia) se tollerate</li>
@@ -2530,8 +2541,9 @@ function toggleOption(id, checked) {
   updateDoc();
 }
 
-function calcFabbisogni(peso, n) {
-  if (!peso || !n) return null;
+function calcFabbisogni(pesoReale, n) {
+  if (!pesoReale || !n) return null;
+  const F = comorb(), peso = pesoCalcolo(pesoReale, parseFloat(document.getElementById('altezza').value), n);
   const s = SETTINGS[n];
 
   // kcal target per setting
@@ -2546,16 +2558,16 @@ function calcFabbisogni(peso, n) {
   const hasHyper = activeModifiers.has('ipercalorico');
 
   let prot_min, prot_max;
-  if (activeModifiers.has('ckd') && n !== 5) {
-    prot_min = 0.6; prot_max = 0.8;
+  if (F.ckd && n !== 2 && n !== 6) {
+    prot_min = F.dm ? 0.8 : 0.6; prot_max = 0.8;
   } else {
     if (n === 1)  { prot_min = 0.8; prot_max = 1.0; }
     else if (n === 2) { const alto = selectedOptions.has('alto_rischio'); prot_min = alto ? 1.5 : 1.2; prot_max = alto ? 2.0 : 1.5; }
     else if (n === 3) { prot_min = 0.8; prot_max = 1.2; }
     else if (n === 4) { prot_min = 0.8; prot_max = 1.2; }
     else if (n === 5) {
-      if (selectedOptions.has('hd') || selectedOptions.has('pd')) { prot_min = 1.2; prot_max = 1.5; }
-      else { prot_min = 0.6; prot_max = 0.8; }
+      if (selectedOptions.has('hd') || selectedOptions.has('pd')) { prot_min = 1.0; prot_max = 1.5; }
+      else { prot_min = F.dm ? 0.8 : 0.6; prot_max = 0.8; }
     }
     else if (n === 6)  { prot_min = 1.2; prot_max = 1.5; }
     else if (n === 7)  { prot_min = 1.0; prot_max = 1.5; }
@@ -2566,9 +2578,10 @@ function calcFabbisogni(peso, n) {
     else if (n === 12) { prot_min = 0.8; prot_max = 1.0; }
     else { prot_min = 0.8; prot_max = 1.0; }
   }
-  if (hasHyper && prot_min < 1.2 && !activeModifiers.has('ckd') && n !== 5) { prot_min = 1.2; prot_max = Math.max(prot_max, 1.5); }
+  if (hasHyper && prot_min < 1.2 && !F.ckd && n !== 5) { prot_min = 1.2; prot_max = Math.max(prot_max, 1.5); }
 
-  return {
+  if (n === 9) { const k = GEN[9].kcalFn(pesoReale); return { kcal: `≈ ${k}`, prot: (prot_min === prot_max ? '' : (prot_min * peso).toFixed(0) + '–') + (prot_max * peso).toFixed(0), peso }; }
+  const r = {
     // L'arricchimento calorico non deve mai ridurre un target già più alto (es. setting 6)
     kcal_min: Math.round((hasHyper ? Math.max(kcal_min, 30) : kcal_min) * peso),
     kcal_max: Math.round((hasHyper ? Math.max(kcal_max, 35) : kcal_max) * peso),
@@ -2577,6 +2590,8 @@ function calcFabbisogni(peso, n) {
     energia_target: s.energia_target,
     proteine_target: s.proteine_target
   };
+  r.kcal = `${r.kcal_min}–${r.kcal_max}`; r.prot = r.prot_min === r.prot_max ? r.prot_max : `${r.prot_min}–${r.prot_max}`; r.peso = peso;
+  return r;
 }
 
 function updateDoc() {
@@ -2642,8 +2657,8 @@ function updateDoc() {
 
       // Nota se conflitto proteico CKD + ipercalorico
       let notaConflitto = '';
-      if (activeModifiers.has('ckd') && (activeModifiers.has('ipercalorico') || [2,6].includes(currentSetting))) {
-        notaConflitto = `<tr><td colspan="3" style="color:#C05621;font-size:0.75rem;font-style:italic">⚠️ Target proteico adattato alla funzione renale — verificare con il nefrologo</td></tr>`;
+      if (comorb().ckd) {
+        notaConflitto = `<tr><td colspan="3" style="color:#C05621;font-size:0.75rem;font-style:italic">⚠️ ${[2,6].includes(currentSetting) ? 'Target proteico in conflitto con la malattia renale: da decidere con il nefrologo' : 'Target proteico adattato alla funzione renale (non in dialisi) — verificare con il nefrologo'}</td></tr>`;
       }
 
       // Note di cautela sul calcolo
@@ -2656,12 +2671,14 @@ function updateDoc() {
         notaCalcolo += notaRow('In presenza di edemi/ascite usare il peso secco (post-diuresi) come peso di riferimento');
       }
       if (currentSetting === 9) {
-        notaCalcolo += notaRow('Valori calcolati sul peso attuale: in obesità valutare peso ideale/aggiustato');
+        notaCalcolo += notaRow('Energia calcolata sul peso reale (circa 20 kcal/kg, tra 1200 e 1800 kcal); proteine sul peso per BMI 25');
       }
 
+      if (currentSetting !== 9 && Math.abs(fab.peso - peso) > 0.5) notaCalcolo += notaRow(`BMI ≥ 30: valori calcolati sul peso di riferimento (${fab.peso.toFixed(0)} kg), non sul peso reale`);
+
       document.getElementById('doc-nutrient-body').innerHTML = `
-        <tr><td>Energia</td><td>${s.energia_target}</td><td>${fab.kcal_min}–${fab.kcal_max} kcal/die</td></tr>
-        <tr><td>Proteine</td><td>${s.proteine_target}</td><td>${fab.prot_min}–${fab.prot_max} g/die</td></tr>
+        <tr><td>Energia</td><td>${activeModifiers.has('ipercalorico') && ![5,6].includes(currentSetting) ? '30–35 kcal/kg/die (arricchimento)' : s.energia_target}</td><td>${fab.kcal} kcal/die</td></tr>
+        <tr><td>Proteine</td><td>${comorb().ckd && ![2,6].includes(currentSetting) ? (comorb().dm ? '0.8 g/kg/die (malattia renale con diabete)' : '0.6–0.8 g/kg/die (malattia renale)') : activeModifiers.has('ipercalorico') && currentSetting !== 5 ? '≥1.2 g/kg/die (arricchimento)' : s.proteine_target}</td><td>${fab.prot} g/die</td></tr>
         <tr><td>Carboidrati</td><td>${s.carboidrati}</td><td>—</td></tr>
         <tr><td>Lipidi</td><td>${s.lipidi}</td><td>—</td></tr>
         ${notaConflitto}
@@ -2670,9 +2687,9 @@ function updateDoc() {
 
       document.getElementById('calcSection').style.display = 'block';
       document.getElementById('calcBox').innerHTML = `
-        <div class="calc-row"><span>Energia</span><span>${fab.kcal_min}–${fab.kcal_max} kcal/die</span></div>
-        <div class="calc-row"><span>Proteine</span><span>${fab.prot_min}–${fab.prot_max} g/die</span></div>
-        <div class="calc-row"><span>Peso di riferimento</span><span>${peso} kg</span></div>
+        <div class="calc-row"><span>Energia</span><span>${fab.kcal} kcal/die</span></div>
+        <div class="calc-row"><span>Proteine</span><span>${fab.prot} g/die</span></div>
+        <div class="calc-row"><span>Peso di riferimento</span><span>${fab.peso.toFixed(0)} kg${Math.abs(fab.peso - peso) > 0.5 ? ' (reale ' + peso + ' kg)' : ''}</span></div>
       `;
     } else {
       document.getElementById('doc-fabbisogni-section').style.display = 'none';
@@ -2848,7 +2865,7 @@ updateDoc();
 @media print{html:not(.ctf-print) #ctf-btn,html:not(.ctf-print) #ctf-root{display:none!important}}
 </style>
 <script id="ctf-data">
-window.CTFLOW = {"app": "Piano Dietetico alla Dimissione", "title": "Piano dietetico alla dimissione", "src": "LARN 2014; ESPEN; linee guida CREA 2018", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Dati del paziente", "k": "start", "s": "età, peso, altezza, diagnosi", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "Fabbisogno", "k": "step", "s": "energia e proteine g/kg/die", "d": "Adattare all’età, allo stato nutrizionale e alla funzione renale.", "w": 3}, {"id": "c", "r": 2, "c": 0, "t": "Condizioni cliniche", "k": "dec", "s": "diabete, IRC, scompenso, dislipidemia", "d": "Le condizioni selezionate modificano zuccheri, sale, proteine, potassio e grassi.", "w": 3}, {"id": "d", "r": 3, "c": 0, "t": "Restrizioni", "k": "tx", "s": "senza zuccheri semplici, iposodica, ecc."}, {"id": "e", "r": 3, "c": 1, "t": "Menù settimanale", "k": "tx", "s": "7 giorni, se richiesto"}, {"id": "f", "r": 3, "c": 2, "t": "Rischio di malnutrizione?", "k": "dec", "s": "calo ponderale, scarso intake"}, {"id": "g", "r": 4, "c": 2, "t": "Supplementi", "k": "warn", "s": "e follow-up nutrizionale"}, {"id": "h", "r": 4, "c": 0, "t": "Stampa del piano", "k": "ok", "s": "con follow-up e bibliografia", "w": 2}], "edges": [["a", "b"], ["b", "c"], ["c", "d"], ["c", "e"], ["c", "f"], ["f", "g", "sì"], ["d", "h"], ["e", "h"], ["g", "h"]]};
+window.CTFLOW = {"app": "Piano Dietetico alla Dimissione", "title": "Piano dietetico alla dimissione", "src": "LARN 2024; ESPEN; linee guida CREA 2018", "nodes": [{"id": "a", "r": 0, "c": 0, "t": "Dati del paziente", "k": "start", "s": "età, peso, altezza, diagnosi", "w": 3}, {"id": "b", "r": 1, "c": 0, "t": "Fabbisogno", "k": "step", "s": "energia e proteine g/kg/die", "d": "Adattare all’età, allo stato nutrizionale e alla funzione renale.", "w": 3}, {"id": "c", "r": 2, "c": 0, "t": "Condizioni cliniche", "k": "dec", "s": "diabete, IRC, scompenso, dislipidemia", "d": "Le condizioni selezionate modificano zuccheri, sale, proteine, potassio e grassi.", "w": 3}, {"id": "d", "r": 3, "c": 0, "t": "Restrizioni", "k": "tx", "s": "senza zuccheri semplici, iposodica, ecc."}, {"id": "e", "r": 3, "c": 1, "t": "Menù settimanale", "k": "tx", "s": "7 giorni, se richiesto"}, {"id": "f", "r": 3, "c": 2, "t": "Rischio di malnutrizione?", "k": "dec", "s": "calo ponderale, scarso intake"}, {"id": "g", "r": 4, "c": 2, "t": "Supplementi", "k": "warn", "s": "e follow-up nutrizionale"}, {"id": "h", "r": 4, "c": 0, "t": "Stampa del piano", "k": "ok", "s": "con follow-up e bibliografia", "w": 2}], "edges": [["a", "b"], ["b", "c"], ["c", "d"], ["c", "e"], ["c", "f"], ["f", "g", "sì"], ["d", "h"], ["e", "h"], ["g", "h"]]};
 </script>
 <script id="ctf-engine">
 (function(){
